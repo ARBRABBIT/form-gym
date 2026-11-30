@@ -895,55 +895,6 @@ const checkInCards = [
   },
 ] as const;
 
-function CheckInBackdrop({
-  tone,
-}: {
-  tone: (typeof checkInCards)[number]["tone"];
-}) {
-  return (
-    <svg
-      className="checkin-backdrop"
-      viewBox="0 0 160 160"
-      preserveAspectRatio="xMidYMid slice"
-      aria-hidden="true"
-    >
-      {tone === "sleep" && (
-        <g>
-          <path
-            d="M92 28 A42 42 0 1 0 128 92 A31 31 0 1 1 92 28 Z"
-            fill="rgb(144 132 216 / 44%)"
-          />
-          <circle cx="114" cy="42" r="6" fill="rgb(176 164 236 / 70%)" />
-          <circle cx="126" cy="58" r="4" fill="rgb(176 164 236 / 65%)" />
-        </g>
-      )}
-      {tone === "steps" && (
-        <g>
-          <circle cx="84" cy="30" r="11" fill="rgb(224 142 136 / 52%)" />
-          <path
-            d="M80 46 L72 86"
-            stroke="rgb(220 132 142 / 50%)"
-            strokeWidth="16"
-            strokeLinecap="round"
-          />
-          <path
-            d="M78 54 L56 72 M80 54 L104 70"
-            stroke="rgb(224 142 146 / 44%)"
-            strokeWidth="10"
-            strokeLinecap="round"
-          />
-          <path
-            d="M72 86 L50 132 M74 86 L104 130"
-            stroke="rgb(212 128 148 / 48%)"
-            strokeWidth="12"
-            strokeLinecap="round"
-          />
-        </g>
-      )}
-    </svg>
-  );
-}
-
 function CheckInVisual({
   tone,
   raw,
@@ -993,6 +944,7 @@ export function DailyCheckInSection(p: ScreenProps) {
     <>
       <Section
         title={p.trainerMode ? "Member’s daily check-in" : "Your daily check-in"}
+        className={p.trainerMode ? "daily-checkin-section" : ""}
       >
         {p.trainerMode ? (
           <div className="checkin-cards-grid">
@@ -1014,7 +966,6 @@ export function DailyCheckInSection(p: ScreenProps) {
                     setEditingKey(card.key);
                   }}
                 >
-                  <CheckInBackdrop tone={card.tone} />
                   <div className="checkin-card-head">
                     <div className="checkin-card-title">
                       <span className="checkin-card-label">{card.label}</span>

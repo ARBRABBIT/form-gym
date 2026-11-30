@@ -481,3 +481,13 @@ Local account mode keeps the existing account form and glass styling. Its
 supporting text explicitly says accounts and journals are saved in this browser
 only and removed when browser data is cleared. Sharing copy describes same-browser
 accounts; save status and footer must not claim cross-device synchronization.
+
+
+## Trainer daily check-in consistency
+
+Sleep and Steps sit directly beneath a plain section heading, without a nested
+glass panel. Preserve their lavender and rose gradients, metric typography,
+waveform/dots and editing actions. Remove the blurred moon/person illustrations.
+Use the body-composition card's 28px corners and feathered white edge lighting:
+inset 0 0 10px 3px white at 90%, plus inset 0 0 30px 7px warm white at 40%.
+The white rim is soft and stationary, following the health cards above.
