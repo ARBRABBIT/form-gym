@@ -5,15 +5,17 @@ import { ChevronLeft, ChevronRight } from "./icons";
 import gsap from "gsap";
 import { TODAY, daysInMonth, formatDate } from "@/lib/model";
 
-export default function DateStrip({ value, onChange, hasPlan }: {
+export default function DateStrip({ value, onChange, hasPlan, maxDate = TODAY, label }: {
   value: string;
   onChange: (date: string) => void;
   hasPlan: (date: string) => boolean;
+  maxDate?: string;
+  label?: string;
 }) {
   const month = value.slice(0, 7);
   const selected = Number(value.slice(8)) - 1;
-  const count = month === TODAY.slice(0, 7)
-    ? Math.min(daysInMonth(month), Math.max(6, Number(TODAY.slice(8)) + 2))
+  const count = month === maxDate.slice(0, 7)
+    ? Math.min(daysInMonth(month), Math.max(6, Number(maxDate.slice(8)) + 2))
     : daysInMonth(month);
   const track = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ first: false, last: true });
@@ -155,7 +157,7 @@ export default function DateStrip({ value, onChange, hasPlan }: {
   return <div className="week-strip scrollable-date-strip" data-nav-tone="dark">
     <button className="icon-button" aria-label="Earlier dates" disabled={edges.first} onClick={() => scroll(-1)}><ChevronLeft size={18}/></button>
     <div className="date-strip-window" data-first={edges.first} data-last={edges.last}>
-    <div className="date-strip-track" ref={track} role="group" aria-label={`Dates for ${formatDate(value, { month:"long", year:"numeric" })}`} onScroll={updateEdges}
+    <div className="date-strip-track" ref={track} role="group" aria-label={label || `Dates for ${formatDate(value, { month:"long", year:"numeric" })}`} onScroll={updateEdges}
       data-dragging={dragging}
       onPointerDown={event => {
         wheelTarget.current = null;
@@ -187,13 +189,13 @@ export default function DateStrip({ value, onChange, hasPlan }: {
       onClickCapture={event => { if (suppressClick.current) { event.preventDefault(); event.stopPropagation(); suppressClick.current = false; } }}>
       {Array.from({length:count}, (_, i) => {
         const key = keyFor(i);
-        return <button key={key} type="button" className={`week-day ${value === key ? "selected" : ""}`} disabled={key > TODAY}
+        return <button key={key} type="button" className={`week-day ${value === key ? "selected" : ""}`} disabled={key > maxDate} data-date={key}
           data-distance={Math.min(Math.abs(i - selected), 3)}
           title={hasPlan(key) ? "Workout planned" : undefined}
           aria-label={formatDate(key)} aria-current={key === TODAY ? "date" : undefined} aria-pressed={value === key} tabIndex={value === key ? 0 : -1}
           onClick={() => onChange(key)}
           onKeyDown={event => {
-            const last = month === TODAY.slice(0, 7) ? Number(TODAY.slice(8)) - 1 : count - 1;
+            const last = month === maxDate.slice(0, 7) ? Number(maxDate.slice(8)) - 1 : count - 1;
             const next = { ArrowLeft:Math.max(0,i-1), ArrowRight:Math.min(last,i+1), Home:0, End:last }[event.key];
             if (next !== undefined) {
               event.preventDefault();

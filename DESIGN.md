@@ -489,5 +489,14 @@ Sleep and Steps sit directly beneath a plain section heading, without a nested
 glass panel. Preserve their lavender and rose gradients, metric typography,
 waveform/dots and editing actions. Remove the blurred moon/person illustrations.
 Use the body-composition card's 28px corners and feathered white edge lighting:
-inset 0 0 10px 3px white at 90%, plus inset 0 0 30px 7px warm white at 40%.
+inset 0 0 16px 5px white at 100%, plus inset 0 0 40px 10px warm white at 65%.
 The white rim is soft and stationary, following the health cards above.
+
+
+## Shared member/trainer date selector
+
+The trainer Overview reuses the member DateStrip component and its existing
+indigo-to-cyan glass surface, large centered selected numeral, faded neighboring
+dates, side arrows and weekday/month caption. Keep the trainer header calendar
+and selected date shared across its sections. Trainer planning retains future
+dates through 2100; the member selector keeps its existing today limit.

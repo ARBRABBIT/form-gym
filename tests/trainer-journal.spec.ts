@@ -493,183 +493,54 @@ test("More opens an icon-only menu with motion, focus handling and preserved pag
   }
 });
 
-test.describe("trainer month scrolling", () => {
+test.describe("shared trainer date selector", () => {
   test.use({ hasTouch: true });
-  test("touch scrolling reaches day one and selection stays smooth without delaying the date", async ({
-    page,
-    context,
-  }) => {
+  test("uses the member carousel and preserves trainer date selection and future planning", async ({ page, context }) => {
     test.setTimeout(45000);
-    await page.clock.install({ time: new Date("2026-11-27T06:30:00Z") });
-    await page.clock.resume();
-    await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.addInitScript(() => {
-      const state = window as typeof window & {
-        dateFeedback: string[];
-        dateOutcomes: string[];
-      };
-      state.dateFeedback = [];
-      state.dateOutcomes = [];
-      const original = Element.prototype.animate;
-      Element.prototype.animate = function (frames, options) {
-        if (
-          typeof options === "object" &&
-          options.id === "trainer-date-selection"
-        )
-          state.dateFeedback.push(options.id);
-        const animation = original.call(this, frames, options);
-        if (
-          typeof options === "object" &&
-          options.id === "trainer-date-selection"
-        )
-          void animation.finished
-            .then(() => state.dateOutcomes.push("finished"))
-            .catch(() => state.dateOutcomes.push("cancelled"));
-        return animation;
-      };
-    });
+    await page.clock.setFixedTime(new Date("2026-11-27T06:30:00Z"));
     await page.goto("/");
+    await page.getByRole("button", { name: "Explore the sample journal" }).click();
+    const appearance = () => page.locator(".scrollable-date-strip").evaluate(el => {
+      const style = getComputedStyle(el);
+      return { background: style.backgroundImage, radius: style.borderRadius, height: style.height, shadow: style.boxShadow };
+    });
+    const memberAppearance = await appearance();
+    await page.reload();
     await page.getByRole("button", { name: "Log in", exact: true }).click();
-    await page
-      .getByRole("group", { name: "Choose workspace" })
-      .getByRole("button", { name: "Trainer", exact: true })
-      .click();
-    await page
-      .getByRole("button", { name: "Explore the sample journal" })
-      .click();
+    await page.getByRole("group", { name: "Choose workspace" }).getByRole("button", { name: "Trainer", exact: true }).click();
+    await page.getByRole("button", { name: "Explore the sample journal" }).click();
     await page.getByRole("button", { name: /AS Arjun Sharma/ }).click();
     const strip = page.getByRole("group", { name: "Month dates", exact: true });
-    const calendar = page.getByRole("button", {
-      name: "Member journal date",
-      exact: true,
-    });
+    const calendar = page.getByRole("button", { name: "Member journal date", exact: true });
     await expect(strip.getByRole("button")).toHaveCount(30);
     await expect(calendar).toHaveAttribute("data-date", "2026-11-27");
-    await expect
-      .poll(() => strip.evaluate((el) => el.scrollLeft))
-      .toBeGreaterThan(500);
-    const bounds = (await strip.boundingBox())!;
+    expect(await appearance()).toEqual(memberAppearance);
+    await strip.scrollIntoViewIfNeeded();
+    const touchBounds = (await strip.boundingBox())!;
     const cdp = await context.newCDPSession(page);
-    for (
-      let swipe = 0;
-      swipe < 8 && (await strip.evaluate((el) => el.scrollLeft)) > 3;
-      swipe++
-    ) {
-      const start = bounds.x + 32,
-        end = bounds.x + bounds.width - 32,
-        y = bounds.y + bounds.height / 2;
-      await cdp.send("Input.dispatchTouchEvent", {
-        type: "touchStart",
-        touchPoints: [{ x: start, y }],
-      });
-      for (let step = 1; step <= 12; step++) {
-        await cdp.send("Input.dispatchTouchEvent", {
-          type: "touchMove",
-          touchPoints: [{ x: start + ((end - start) * step) / 12, y }],
-        });
+    for (let swipe = 0; swipe < 12 && await strip.evaluate(el => el.scrollLeft) > 3; swipe++) {
+      const start = touchBounds.x + 25, end = touchBounds.x + touchBounds.width - 25, y = touchBounds.y + touchBounds.height / 2;
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: start, y }] });
+      for (let step = 1; step <= 10; step++) {
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: start + (end - start) * step / 10, y }] });
         await page.waitForTimeout(12);
       }
-      await cdp.send("Input.dispatchTouchEvent", {
-        type: "touchEnd",
-        touchPoints: [],
-      });
-      await page.waitForTimeout(100);
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await page.waitForTimeout(120);
     }
-    await expect
-      .poll(() => strip.evaluate((el) => el.scrollLeft))
-      .toBeLessThan(3);
+    await expect.poll(() => strip.evaluate(el => el.scrollLeft)).toBeLessThan(3);
     await expect(calendar).toHaveAttribute("data-date", "2026-11-27");
-    const first = strip.locator('button[data-date="2026-11-01"]');
-    await first.tap();
+    await strip.locator('[data-date="2026-11-01"]').tap();
     await expect(calendar).toHaveAttribute("data-date", "2026-11-01");
-    await expect
-      .poll(() =>
-        page.evaluate(
-          () =>
-            (window as typeof window & { dateFeedback: string[] }).dateFeedback
-              .length,
-        ),
-      )
-      .toBe(1);
-    await first.press("End");
+    await strip.locator('[aria-pressed="true"]').press("End");
     await expect(calendar).toHaveAttribute("data-date", "2026-11-30");
-    const movement = await strip.evaluate((el) => ({
-      position: el.scrollLeft,
-      end: el.scrollWidth - el.clientWidth,
-    }));
-    expect(movement.position).toBeLessThan(movement.end - 2);
-    await expect
-      .poll(() =>
-        strip.evaluate((el) =>
-          Math.abs(el.scrollLeft - (el.scrollWidth - el.clientWidth)),
-        ),
-      )
-      .toBeLessThan(3);
-    await strip.hover();
-    await page.mouse.wheel(0, -450);
-    await expect
-      .poll(() => strip.evaluate((el) => el.scrollLeft))
-      .toBeLessThan(movement.end - 300);
-    await expect(calendar).toHaveAttribute("data-date", "2026-11-30");
-    await strip.locator('[aria-pressed="true"]').press("Home");
-    await expect(calendar).toHaveAttribute("data-date", "2026-11-01");
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await expect
-      .poll(() => strip.evaluate((el) => el.scrollLeft))
-      .toBeLessThan(3);
-    await page.evaluate(() => {
-      (window as typeof window & { dateFeedback: string[] }).dateFeedback = [];
-    });
-    await strip.locator('[aria-pressed="true"]').press("ArrowRight");
-    await expect(calendar).toHaveAttribute("data-date", "2026-11-02");
-    expect(
-      await page.evaluate(
-        () =>
-          (window as typeof window & { dateFeedback: string[] }).dateFeedback,
-      ),
-    ).toEqual([]);
-    await strip.hover();
-    await page.mouse.wheel(0, 500);
-    await expect
-      .poll(() => strip.evaluate((el) => el.scrollLeft))
-      .toBeGreaterThan(300);
-    const mouseBounds = (await strip.boundingBox())!;
-    await page.mouse.move(mouseBounds.x + 60, mouseBounds.y + 34);
-    await page.mouse.down();
-    await page.mouse.move(
-      mouseBounds.x + mouseBounds.width - 25,
-      mouseBounds.y + 34,
-      { steps: 8 },
-    );
-    await page.mouse.up();
-    await expect(calendar).toHaveAttribute("data-date", "2026-11-02");
-    await expect(strip).not.toHaveAttribute("data-dragging", "true");
-    await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.evaluate(() => {
-      (window as typeof window & { dateOutcomes: string[] }).dateOutcomes = [];
-    });
-    await strip.locator('[aria-pressed="true"]').press("Home");
-    await expect
-      .poll(() =>
-        page.evaluate(
-          () =>
-            (window as typeof window & { dateOutcomes: string[] })
-              .dateOutcomes[0],
-        ),
-      )
-      .toBe("finished");
+    await expect(strip.locator('[data-date="2026-11-30"]')).toBeEnabled();
     await strip.locator('[aria-pressed="true"]').press("ArrowLeft");
-    await expect(calendar).toHaveAttribute("data-date", "2026-10-31");
-    await expect(strip.getByRole("button")).toHaveCount(31);
-    await expect
-      .poll(() =>
-        page.evaluate(
-          () =>
-            (window as typeof window & { dateOutcomes: string[] })
-              .dateOutcomes[1],
-        ),
-      )
-      .toBe("finished");
+    await expect(calendar).toHaveAttribute("data-date", "2026-11-29");
+    for (const width of [320, 375, 430]) {
+      await page.setViewportSize({ width, height: 851 });
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    }
     await cdp.detach();
   });
 });

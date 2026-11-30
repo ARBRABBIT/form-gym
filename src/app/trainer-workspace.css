@@ -1348,7 +1348,7 @@
   border: 1px solid rgb(255 255 255 / 90%);
   border-radius: 28px;
   background: var(--detail-glass);
-  box-shadow: inset 0 0 10px 3px rgb(255 255 255 / 90%), inset 0 0 30px 7px rgb(255 250 242 / 40%);
+  box-shadow: inset 0 0 16px 5px rgb(255 255 255 / 100%), inset 0 0 40px 10px rgb(255 250 242 / 65%);
   text-align: left;
   font: inherit;
   cursor: pointer;
@@ -1732,4 +1732,12 @@
 .trainer-workspace .smart-bottle-panel .water-preview-toggle > span {
   border-color: rgb(76 114 126 / 25%);
   color: var(--text-secondary);
+}
+
+/* Reuse the member calendar's unfilled arrow controls inside journal screens. */
+.journal-detail-screen .trainer-shared-date-strip .scrollable-date-strip > .icon-button {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: #f2f7ff;
 }
