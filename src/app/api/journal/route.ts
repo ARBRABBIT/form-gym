@@ -20,6 +20,11 @@ export async function GET(request: NextRequest) {
   return json(readJournal(id) || { error: "Journal not found." });
 }
 const allowed = new Set([
+  "coachingAssessment",
+  "coachingSessions",
+  "coachingWeeklyFeedback",
+  "transformationCheckIns",
+  "transformationReviews",
   "onboarded",
   "onboardingDraft",
   "challengeAccepted",

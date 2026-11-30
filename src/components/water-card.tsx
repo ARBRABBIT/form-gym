@@ -1,17 +1,23 @@
 "use client";
 
-import { useId, useRef, type CSSProperties } from "react";
+import { useId, useRef, useState, type CSSProperties } from "react";
 import { useValueFeedback } from "@/lib/interaction-feedback";
 import { ArrowUpRight, Droplet, Minus, Plus } from "./icons";
 
 export default function WaterCard({ liters, onChange, onOpen }: { liters: number; onChange: (liters: number) => void; onOpen: () => void }) {
   const id = useId();
   const reading = useRef<HTMLParagraphElement>(null);
+  const [addPulse, setAddPulse] = useState(0);
   useValueFeedback(reading, liters);
   const change = (next: number) => onChange(Math.max(0, Math.round(next * 1e6) / 1e6));
+  const addWater = () => {
+    change(liters + .25);
+    setAddPulse(pulse => pulse + 1);
+  };
   return (
     <section className="water-intake-card" data-nav-tone="dark" aria-label="Water intake" style={{ "--water-level": `${18 + Math.min(liters, 6) / 6 * 55}%` } as CSSProperties}>
       <div className="water-liquid" aria-hidden="true">
+        {addPulse > 0 && <span key={addPulse} className="water-add-surface-pulse" />}
         <svg className="water-wave water-wave-back" viewBox="0 0 1200 600" preserveAspectRatio="none"><path d="M0 90 Q150 10 300 90 T600 90 T900 90 T1200 90 V600 H0Z" /></svg>
         <svg className="water-wave water-wave-front" viewBox="0 0 1200 600" preserveAspectRatio="none">
           <defs><linearGradient id={`${id}-water`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#00738e" /><stop offset="55%" stopColor="#00627e" /><stop offset="100%" stopColor="#04485d" /></linearGradient></defs>
@@ -65,7 +71,14 @@ export default function WaterCard({ liters, onChange, onOpen }: { liters: number
           <p ref={reading} className="water-card-reading" role="status" aria-live="polite" aria-atomic="true"><span>{liters.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</span><span> L</span></p>
           <div className="water-card-adjust">
             <button type="button" aria-label="Remove 250 ml" disabled={liters === 0} onClick={() => change(liters - .25)}><Minus size={18} /></button>
-            <button type="button" aria-label="Add 250 ml" onClick={() => change(liters + .25)}><Plus size={18} /></button>
+            <div className="water-add-control" data-pulse={addPulse || undefined}>
+              <button type="button" aria-label="Add 250 ml" onClick={addWater}>
+                <span key={addPulse} className="water-plus-symbol"><Plus size={18} /></span>
+              </button>
+              {addPulse > 0 && <span key={addPulse} className="water-add-cue" aria-hidden="true">
+                <span>+250 ml</span><i /><i /><i />
+              </span>}
+            </div>
           </div>
         </div>
         <p className="water-card-caption">Each marker = 1 L · Today’s journal</p>

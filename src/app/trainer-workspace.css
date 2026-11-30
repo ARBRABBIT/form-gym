@@ -1375,14 +1375,12 @@
     linear-gradient(145deg, #ecf7f6, #dcecef);
 }
 .checkin-tone-sleep {
-  background:
-    radial-gradient(circle at 50% 50%, rgb(186 178 228 / 52%), transparent 68%),
-    linear-gradient(145deg, #f1eef9, #e1e5f5);
+  background: var(--activity-sleep-surface);
+  box-shadow: var(--activity-card-rim);
 }
 .checkin-tone-steps {
-  background:
-    radial-gradient(circle at 50% 50%, rgb(232 190 198 / 50%), transparent 68%),
-    linear-gradient(145deg, #faf0ec, #f2e2e7);
+  background: var(--activity-steps-surface);
+  box-shadow: var(--activity-card-rim);
 }
 .checkin-tone-fat {
   background:
@@ -1741,3 +1739,10 @@
   box-shadow: none;
   color: #f2f7ff;
 }
+
+.checkin-tone-sleep,.checkin-tone-steps,
+:is(.checkin-tone-sleep,.checkin-tone-steps) :is(.checkin-card-label,.checkin-card-sub,.checkin-card-value,.checkin-card-value small){color:#fff}
+.checkin-tone-sleep .checkin-bars span{background:rgb(255 255 255 / 70%)}
+.checkin-tone-sleep .checkin-bars span.is-peak{background:#fff}
+.checkin-tone-steps .checkin-dots span{background:rgb(255 255 255 / 32%)}
+.checkin-tone-steps .checkin-dots span.is-active{background:#fff}

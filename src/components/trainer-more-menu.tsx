@@ -7,12 +7,15 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
-import { Droplet, BookOpen, Watch, X } from "./icons";
+import { Droplet, BookOpen, Watch, X, ClipboardList,CalendarDays,Users } from "./icons";
 import { lockModalBackground, useModalViewport } from "./modal-environment";
 const items = [
   ["water", "Water", Droplet],
   ["planner", "Journal", BookOpen],
   ["connections", "Devices", Watch],
+  ["assessment", "Assessment", ClipboardList],
+  ["session", "Session coaching", CalendarDays],
+  ["coach-feedback", "Coaching inbox", Users],
 ] as const;
 export default function TrainerMoreMenu({
   open,

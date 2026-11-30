@@ -131,3 +131,62 @@
   .home-dashboard .wellness-ledger > button > div { font-size: 11px; }
   .home-dashboard .training-title h3 { font-size: 28px; }
 }
+
+/* Shared surfaces keep member and trainer activity cards consistent. */
+:root{--activity-sleep-surface:radial-gradient(ellipse 85% 80% at 50% 20%,#b0a3cf 0%,#c0b9e3 52%,transparent 100%),radial-gradient(ellipse 85% 80% at 50% 78%,#b2b4d9 0%,transparent 100%),linear-gradient(180deg,#e9e8f7 0%,#b2b4d9 58%,#e0e6f3 100%);--activity-steps-surface:radial-gradient(ellipse 85% 80% at 50% 20%,#d98f9b 0%,#dfa4aa 52%,transparent 100%),radial-gradient(ellipse 85% 80% at 50% 78%,#e5b3bd 0%,transparent 100%),linear-gradient(180deg,#f5e8ed 0%,#dfa4aa 58%,#fcf5f0 100%);--activity-card-rim:inset 0 0 8px 2px rgb(255 255 255 / 86%),inset 0 0 26px 7px rgb(255 249 245 / 48%)}
+/* Sleep and steps: paired glass tiles from the member activity reference. */
+.daily-activity-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;container-type:inline-size;min-width:0;width:100%;max-width:720px;margin:22px auto 0}
+.activity-metric-card{position:relative;isolation:isolate;overflow:hidden;container-type:inline-size;aspect-ratio:1.1;min-width:0;width:100%;padding:clamp(14px,4cqi,30px);border:1.5px solid #fff;border-radius:clamp(25px,6cqi,48px);color:#303b50;text-align:left;cursor:pointer;box-shadow:var(--activity-card-rim);transition:box-shadow 180ms ease,translate 180ms ease}
+/* Broad colour fields and feathered rims follow the composition/health cards. */
+.activity-sleep-card{background:var(--activity-sleep-surface)}
+.activity-steps-card{background:var(--activity-steps-surface)}
+.activity-card-header{display:flex;flex-direction:column;gap:3px;position:relative}
+.activity-card-title{font-size:clamp(14px,9.8cqi,28px);font-weight:500;letter-spacing:-.5px;line-height:1.25}
+.activity-card-subtitle{font-size:clamp(11px,7.5cqi,22px);font-weight:400;color:#536781;line-height:1.35;letter-spacing:-.3px}
+.activity-card-reading{position:absolute;left:0;right:0;top:44%;display:flex;align-items:baseline;justify-content:center;gap:7px;padding:0 10px;white-space:nowrap}
+.activity-card-reading strong{font:400 clamp(30px,20cqi,60px)/1.15 var(--font-roboto-condensed),sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#303b50}
+.activity-card-reading>span{font:400 clamp(10px,7cqi,22px)/1.25 var(--font-urbanist),sans-serif;letter-spacing:-.3px;color:#536781}
+.activity-sleep-wave{position:absolute;top:67%;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:clamp(3px,2.5cqi,9px);width:42%;height:clamp(25px,20cqi,62px)}
+.activity-sleep-wave i{display:block;flex:1;max-width:4px;min-width:2px;border-radius:999px;background:#8096a66b}
+.activity-steps-dots{position:absolute;top:75%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:clamp(5px,3.8cqi,13px)}
+.activity-steps-dots i{display:block;width:clamp(4px,3.2cqi,10px);height:clamp(4px,3.2cqi,10px);border-radius:50%;background:#aca7b14d}
+.activity-steps-dots .activity-dot-strong{background:#60878e}
+.activity-sleep-wave[data-recorded=false],.activity-steps-dots[data-recorded=false]{opacity:.25}
+.activity-metric-card:focus-visible{outline:2px solid #738ca4;outline-offset:4px}
+.home-dashboard .wellness-ledger-single{grid-template-columns:minmax(0,1fr)}
+.home-dashboard .wellness-ledger-single>button{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0}
+.home-dashboard .wellness-ledger-single>button>div{margin:0}.home-dashboard .wellness-ledger-single strong{display:flex;align-items:baseline;gap:6px}
+.home-dashboard .wellness-ledger-single small{margin:0}
+@media(hover:hover){.activity-metric-card:hover{box-shadow:var(--activity-card-rim),0 4px 14px #52617a0b;translate:0 -2px}}
+@media(max-width:600px){.daily-activity-cards{gap:12px}.activity-card-header{gap:2px}.activity-card-reading{gap:4px}}
+@media(prefers-reduced-motion:reduce){.activity-metric-card{transition:none}.activity-metric-card:hover{translate:none}}
+.activity-metric-card{display:block}
+.activity-card-header{position:absolute;top:clamp(16px,11cqi,32px);left:clamp(16px,11cqi,32px);right:clamp(16px,11cqi,32px)}
+
+.activity-steps-card .activity-card-reading{top:48%}
+
+/* One gutter between the health, composition and activity card rows. */
+.home-dashboard{--home-card-gap:20px}
+.home-dashboard .health-summary-cards{gap:var(--home-card-gap)}
+.home-dashboard>.health-summary{margin-bottom:var(--home-card-gap)}
+.home-dashboard>.body-composition-card{margin-block:0}
+.home-dashboard>.daily-activity-cards{margin-top:var(--home-card-gap);column-gap:var(--home-card-gap)}
+@media(max-width:760px){.home-dashboard{--home-card-gap:10px}}
+/* Preserve the calendar's card gutter over the older first-section reset. */
+.home-dashboard .journal-aside > .month-section:first-child { padding-top: 24px; }
+@media (max-width: 760px) {
+  .home-dashboard .journal-aside > .month-section:first-child { padding-top: 22px; }
+}
+@media (max-width: 375px) {
+  .home-dashboard .journal-aside > .month-section:first-child { padding-top: 18px; }
+}
+
+/* Sleep and Steps use white text on their shared coloured glass surfaces. */
+.activity-metric-card,
+.activity-metric-card .activity-card-title,
+.activity-metric-card .activity-card-subtitle,
+.activity-metric-card .activity-card-reading strong,
+.activity-metric-card .activity-card-reading>span{color:#fff}
+.activity-sleep-wave i{background:rgb(255 255 255 / 70%)}
+.activity-steps-dots i{background:rgb(255 255 255 / 32%)}
+.activity-steps-dots .activity-dot-strong{background:#fff}

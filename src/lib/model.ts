@@ -106,6 +106,11 @@ export type WorkoutTemplate = {
 };
 export type SmartBottleProvider = "hidratespark-pro-2" | "larq-purevis-2" | "other";
 export type Store = {
+  coachingAssessment?: import("./trainer-coaching").CoachingAssessment;
+  coachingSessions?: import("./trainer-coaching").CoachingSession[];
+  coachingWeeklyFeedback?: import("./trainer-coaching").CoachingWeeklyFeedback[];
+  transformationCheckIns?: import("./transformation").TransformationCheckIn[];
+  transformationReviews?: import("./transformation").TransformationReview[];
   studio?: MemberWorkspaceState;
   memberJournals?: Record<string, Store>;
   reminderPreferences?: { enabled: boolean; time: string; timezone: string; tone: string };

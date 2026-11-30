@@ -7,8 +7,6 @@ import {
   CalendarDays,
   Plus,
   Scale,
-  Moon,
-  Footprints,
 } from "./icons";
 import type { ScreenProps } from "./journal-app";
 import {
@@ -26,6 +24,7 @@ import DateStrip from "./date-strip";
 import HealthOverview from "./health-overview";
 import BodyCompositionCard from "./body-composition-card";
 import WaterCard from "./water-card";
+import DailyActivityCards from "./daily-activity-cards";
 export default function Dashboard({
   data,
   update,
@@ -90,6 +89,7 @@ export default function Dashboard({
         setDate={setDate}
       />
       <BodyCompositionCard data={data} update={update} date={date} persistent={persistent} />
+      <DailyActivityCards sleep={n.metrics["Sleep (hours)"]} steps={n.metrics.Steps} onEdit={() => navigate("nutrition")} />
       <div className="journal-columns">
         <div className="journal-main">
           <section className="training-section">
@@ -258,7 +258,7 @@ export default function Dashboard({
                 Edit entry
               </TextLink>
             </header>
-            <div className="wellness-ledger">
+            <div className="wellness-ledger wellness-ledger-single">
               {[
                 {
                   icon: Scale,
@@ -266,22 +266,6 @@ export default function Dashboard({
                   value: weight || "—",
                   unit: "kg",
                   screen: "weight",
-                },
-                {
-                  icon: Moon,
-                  label: "Sleep",
-                  value: n.metrics["Sleep (hours)"] || "—",
-                  unit: "hrs",
-                  screen: "nutrition",
-                },
-                {
-                  icon: Footprints,
-                  label: "Steps",
-                  value: n.metrics.Steps
-                    ? Number(n.metrics.Steps).toLocaleString()
-                    : "—",
-                  unit: "steps",
-                  screen: "nutrition",
                 },
               ].map((item) => (
                 <button key={item.label} onClick={() => navigate(item.screen)}>

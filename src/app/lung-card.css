@@ -53,3 +53,14 @@
 .lung-chart-empty { display: grid; place-items: center; height: 38px; font-size: var(--health-card-caption-size); color: #fff3e3; }
 @media (min-width: 761px) { .lung-rate-chart, .lung-chart-empty { height: 50px; } }
 @media (max-width: 375px) { .lung-card-baseline { gap: 3px; } .lung-card-baseline strong { font-size: 12px; } }
+
+/* Desktop uses one aligned row; the compact mobile card stays unchanged. */
+@media(min-width:761px){
+ .home-dashboard .health-summary-lung{aspect-ratio:1;align-self:stretch}
+ .home-dashboard .lung-card-inner{justify-content:flex-start;min-height:0;padding:clamp(14px,6cqw,24px);gap:clamp(10px,5cqw,22px)}
+ .home-dashboard .lung-card-content{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);align-items:start;flex:1;min-height:0;column-gap:12px;row-gap:clamp(8px,5cqw,22px)}
+ .home-dashboard .lung-card-reading-link{grid-column:1;grid-row:1}
+ .home-dashboard .lung-card-trend{grid-column:2;grid-row:1;align-self:center}
+ .home-dashboard .lung-card-history{grid-column:1/-1;grid-row:2;align-self:stretch;justify-content:center;gap:clamp(4px,2.5cqw,12px)}
+ .home-dashboard .lung-rate-chart,.home-dashboard .lung-chart-empty{height:clamp(38px,24cqw,130px)}
+}

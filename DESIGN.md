@@ -500,3 +500,51 @@ indigo-to-cyan glass surface, large centered selected numeral, faded neighboring
 dates, side arrows and weekday/month caption. Keep the trainer header calendar
 and selected date shared across its sections. Trainer planning retains future
 dates through 2100; the member selector keeps its existing today limit.
+
+
+## Trainer weekly transformation reviews
+
+The selected member’s Progress tab opens weekly check-ins, with monthly measurements available as a separate tab. Reuse the existing lavender/teal glass panels, white rims, Urbanist labels, Roboto Condensed values, Hugeicons and 44px controls. A dated check-in holds optional Front/Side/Back photos, weight, body fat and circumference measurements in cm. Compare any two recorded dates at the same photo angle, retain missing readings as unavailable, and show numeric changes without judging their clinical meaning. Photos are resized into browser-local IndexedDB blobs; only opaque image references are included in journal data. State explicitly that photos do not sync to other devices. Confirm member agreement before attaching photos.
+
+Coach reviews combine measurement changes, actual journal workout logs, food logging coverage, logged-day calorie/protein averages and any assigned nutrition targets. Missing food dates never become zero intake or inferred non-adherence. The coach chooses a decision, records evidence and planned workout/diet changes, and sets a follow-up date. Saving a review does not silently modify a plan; explicit actions open the selected member’s workout editor, actual workout log, nutrition target editor or food diary. No synthetic weekly transformation data or photos are generated. Preserve other members’ records and existing monthly measurements.
+
+
+## Structured trainer coaching flow
+
+Trainer entry combines a Today view and searchable My members view using the existing lavender/teal glass panels, 28px card corners, white rims, Urbanist labels, Roboto Condensed counters and Hugeicons. Today shows real recorded appointments and a coaching task queue from each accessible member journal. Missing or unavailable summaries must not be interpreted as completed assessments or empty schedules. Queue actions open the relevant member and screen. All coach tools use the linked roster, including nutrition planning and coaching inbox; do not route these tools through the former hardcoded member selector.
+
+Member Overview contains a journey card with the recorded goal, assessment/plan/session/review steps and a context-sensitive next action. The five-step assessment covers Goals, Context, optional Baseline, Starting plan and Schedule, saving field changes as a draft. It records screening review status without granting medical clearance. Weekly transformation photos and measurements remain a separate dated record; a missing scan/photo does not block onboarding. Completed assessments record the first session and review schedule.
+
+Session coaching records pre-session member feedback, actual session outcome and next appointment; it never silently completes exercise sets. Weekly conversations capture subjective responses, barriers, wins and trainer notes, with a reviewed state and an action to compare transformation records. Preserve unsaved session/conversation drafts on navigation. Keep the existing Overview, Workouts, Food, Progress and More navigation. More retains icon-only glass tiles in a six-item two-row grid: Water, Journal, Devices, Assessment, Session coaching and Coaching inbox, plus the existing close control. All controls retain their accessible names and 44px minimum targets.
+
+Sample trainer assessments open with editable dummy goals, context and schedule. Label the dummy data clearly, fill only empty fields, and leave completion unset. In sample mode screening is explicitly simulated so the dummy flow can complete; saved accounts retain the screening review requirement. Validation takes the trainer to the step containing missing information. Saved accounts can explicitly choose Use dummy data using the existing secondary glass button.
+
+## Trainer member journey refinement
+
+The member journey uses the existing lavender/teal glass palette with a stronger editorial goal heading, a compact status capsule and an inset milestone panel. Replace the inline checklist with four equally spaced rounded glass stage tiles (Assessment, Plan, Sessions, Reviews), using checks for completed stages, a dark plum/teal active stage, and restrained numbered upcoming stages. Each tile opens its relevant coaching screen. Keep the main next-action button visually dominant and assessment details secondary. Below the journey, use three compact glass action tiles for Session coaching, Weekly conversation and Review progress, with Hugeicons and directional arrows. Retain existing content and actual completion state; do not add invented metrics or decorative circles. Use Urbanist labels, Roboto Condensed stage numbers, white borders and existing soft inset rims. On phones, tiles remain comfortably tappable and text wraps without horizontal scrolling.
+
+Sleep and Steps gradient spread: use broad full-surface radial fields with the existing lavender/blue and peach/rose colours, following the body-composition card’s 78% corner fades and feathered white rim. Replace small isolated gradient blobs and blurred silhouettes. Keep readings, typography, graphs, layout and edit actions unchanged. The rim remains visible on hover.
+
+Activity gradient refinement: follow Recovery/Lung’s centred diffusion rather than a diagonal corner accent. Sleep and Steps share an 85% × 75% radial colour field centred at 50%/42%, with a subtle lower glow and pale vertical base; preserve the established lavender/rose hues and feathered white inset rims.
+
+Activity gradient final spread: make the existing lavender and rose colours opaque across the full card, using the deeper existing #b0a3cf/#b2b4d9 and #d98f9b/#dfa4aa tones. Match Recovery’s 85% broad upper radial field with a lower colour field, rather than fading the colour to transparency over a near-white base. Use Recovery-style 8px/26px feathered inset lighting; the white rim must not wash out most of the surface.
+
+Member and trainer Sleep/Steps cards must share --activity-sleep-surface, --activity-steps-surface and --activity-card-rim. Trainer check-in cards retain their existing metric editing sheet and layout, but must not fall back to the older pale radial spots or broad white wash.
+
+Sleep and Steps text is white in both member and trainer cards: titles, subtitles, numeric readings and units. Preserve gradient surfaces and waveform/dot colours.
+
+Sleep waveform and Steps dots use white on member and trainer cards. Wave bars are 70% white with the trainer peak fully white; active dots are solid white and inactive dots 32% white. Preserve empty-state dimming and motion preferences.
+
+Starting workout review must resolve the same non-empty saved assignment used by its availability status. Prefer the assessment first-session date, then the selected date, then the next available assignment from the first session (latest saved date as fallback). Show its name and date in the existing training panel and navigate to that date before opening the editor. The journey Plan tile uses the same resolver. Empty assignments are not reviewable plans.
+
+Sample session preview: opening Session coaching in sample mode adds three clearly marked editable records (completed, partial and in-progress) with readiness, notes and follow-up appointments. Preserve existing dated records, isolate each member, and never generate actual workout sets. Saved accounts remain empty until coach entry. Session history uses existing coach-panel and task-list styles, and dated navigation must respect unsaved drafts.
+
+## Trainer coaching canvas
+
+Following the RonDesignLab health references (Spinetic, Neka and SuperPower), trainer assessments, session coaching and weekly conversations use a coaching canvas rather than long uniform form stacks. Retain the established lavender, rose, mint and dark plum/teal palette, broad radial glass surfaces, white feathered rims, Urbanist text, Roboto Condensed readings and Hugeicons. Use an editorial header with an actual step or saved status, a segmented journey rail, selectable goal/experience cards, duration chips, and a compact weekday strip. Choice controls must be actual accessible radios with visible selected states, keyboard support and 44px targets. Notes appear as distinct glass note cards with borderless text areas, labels and auto-sizing space, rather than repeated large rectangular inputs. Native date/time fields remain available in compact appointment tiles.
+
+Session coaching uses Before session and Wrap up panels with a state-preserving phase switch. Readiness is a five-choice visual meter with explicit subjective labels; it must not invent a health score. The workout summary derives exercise counts and time from the selected date's actual record. Outcomes are selectable glass cards. Dated history remains visible below as compact selectable session cards and respects unsaved edits. Weekly conversations show a two-by-two grid of subjective energy, sleep, stress and hunger cards, followed by focused wins, barriers and coaching note cards. Preserve every existing field, validation, save/review action, selected member, dated assignment behavior, sample labels and photo/privacy behavior. Use restrained selection/entry motion with reduced-motion support, no decorative rings or arbitrary charts, and no extra data or backend claims.
+
+Weekly feeling cards use a full-width 44px-tall native range control, five labelled levels (Very low to Very high) and an explicit unrecorded position. Show the selected verbal value prominently; zero is Not shared, not a health score. This avoids narrow touch targets inside paired mobile cards. Readiness choices wrap on narrow phones to retain 44px targets.
+
+Coach note cards begin as readable summaries, not exposed textareas. Tapping a card opens its editor inline; Done returns to the summary without pretending to save session or weekly drafts. Assessment keeps its existing auto-save behavior. Main session/weekly Save buttons and unsaved-navigation guards remain authoritative.

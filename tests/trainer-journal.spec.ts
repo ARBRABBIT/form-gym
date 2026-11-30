@@ -213,7 +213,7 @@ test("trainer has complete health, journal, food, water and progress navigation 
 
   for (const [label, heading] of [
     ["Nutrition & wellness", "Daily nutrition totals"],
-    ["Progress", "Body measurements over time"],
+    ["Progress", "Weekly transformation"],
     ["Connections", "Member connections"],
   ]) {
     await selectMemberSection(page, label);
@@ -406,7 +406,7 @@ test("More opens an icon-only menu with motion, focus handling and preserved pag
   });
   await expect(popup).toBeVisible();
   await expect(popup.getByRole("navigation").getByRole("button")).toHaveCount(
-    3,
+    6,
   );
   await expect
     .poll(() =>

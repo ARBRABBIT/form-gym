@@ -36,6 +36,8 @@ import {
   X,
 } from "./icons";
 import HealthOverview from "./health-overview";
+import TrainerTransformation,{TrainerNutritionPlan} from "./trainer-transformation";
+import {TrainerHome,MemberJourneyCard,CoachingQuickActions,TrainerAssessment,TrainerSession,TrainerWeeklyFeedback} from "./trainer-coaching-flow";
 import BodyCompositionCard from "./body-composition-card";
 import { Trainer, WorkoutScreen } from "./workouts";
 import WorkoutMuscleModel from "./workout-muscle-model";
@@ -44,7 +46,6 @@ import {
   Habits,
   Challenge,
   WeightTracker,
-  Results,
   Review,
   DailyCheckInSection,
   NutritionScreen,
@@ -56,6 +57,8 @@ import TrainerDateStrip from "./trainer-date-strip";
 import NavGlassOptics from "./nav-glass-optics";
 import MobileNavIcon from "./mobile-nav-icon";
 import TrainerMoreMenu from "./trainer-more-menu";
+import {requestWorkflowNavigation} from "@/lib/workflow-navigation";
+import {CoachingThread} from "./member-studio";
 import { playFeedback } from "@/lib/interaction-feedback";
 
 type Person = { id: string; name: string; email?: string };
@@ -88,6 +91,12 @@ const pageTitles: Record<string, string> = {
   actual: "Workout log",
   assignment: "Edit workout",
   "food-edit": "Edit food",
+  "nutrition-plan": "Nutrition plan",
+  assessment: "Member assessment",
+  session: "Session coaching",
+  baseline: "Baseline check-in",
+  "weekly-feedback": "Weekly feedback",
+  "coach-feedback": "Coaching inbox",
   "health-body": "Recovery",
   "health-blood": "Blood health",
   "health-lung": "Breathing",
@@ -112,6 +121,7 @@ export default function TrainerWorkspace(
     profileRequest?: number;
     searchQuery?: string;
     onClearSearch?: () => void;
+    landingAction?: string;
   },
 ) {
   const [people, setPeople] = useState<Person[]>([]),
@@ -127,6 +137,17 @@ export default function TrainerWorkspace(
   const selected = p.member?.id || "";
   const sync = useJournalSync(selected, !!p.account && !!selected);
   const query = p.searchQuery || "";
+  const [summaries,setSummaries]=useState<Record<string,Store|undefined>>({});
+  const [summaryLoading,setSummaryLoading]=useState(false);
+  const [summaryError,setSummaryError]=useState('');
+  const [summaryRevision,setSummaryRevision]=useState(0);
+  const rosterKey=people.map(person=>person.id).join('|');
+  useEffect(()=>{
+    if(!p.account||selected)return;
+    let active=true;setSummaryLoading(people.length>0);setSummaryError('');
+    void Promise.allSettled(people.map(async person=>{const response=await journalFetch(`/api/journal?memberId=${encodeURIComponent(person.id)}`,{cache:'no-store'});const body=await response.json();if(!response.ok)throw new Error(body.error||'Could not open a member summary.');return [person.id,body.data] as const;})).then(results=>{if(!active)return;setSummaries(Object.fromEntries(results.flatMap(result=>result.status==='fulfilled'?[result.value]:[])));if(results.some(result=>result.status==='rejected'))setSummaryError('Some member summaries could not be opened. Their coaching status is unavailable until you retry.');setSummaryLoading(false);});
+    return()=>{active=false;};
+  },[p.account?.id,rosterKey,selected,summaryRevision]);
   useEffect(() => {
     let active = true;
     if (p.searchQuery)
@@ -190,11 +211,13 @@ export default function TrainerWorkspace(
     (next: string, tab = false) => {
       setMoreOpen(false);
       if (next === view) return;
+      requestWorkflowNavigation(()=>{
       const scroll = window.scrollY;
       scrollPositions.current[view] = scroll;
       setTrail((current) => (tab ? [] : [...current, { view, scroll }]));
       restoreScroll.current = tab ? scrollPositions.current[next] || 0 : 0;
       setView(next);
+      });
     },
     [view],
   );
@@ -244,8 +267,8 @@ export default function TrainerWorkspace(
       backLabel: previous
         ? `Back to ${pageTitles[previous]}`
         : "Back to members",
-      dateLocked: ["food-edit", "assignment", "actual"].includes(view),
-      onBack: goBack,
+      dateLocked: ["food-edit", "assignment", "actual", "assessment"].includes(view),
+      onBack: ()=>requestWorkflowNavigation(goBack),
     });
   }, [
     selected,
@@ -261,7 +284,12 @@ export default function TrainerWorkspace(
   useEffect(() => {
     if (p.profileRequest && selected) openPage("profile");
   }, [p.profileRequest]);
-  const choose = (id: string) => {
+  const previousLandingAction=useRef(p.landingAction);
+  useEffect(()=>{
+    if(previousLandingAction.current!==p.landingAction&&p.landingAction&&selected)openPage(p.landingAction);
+    previousLandingAction.current=p.landingAction;
+  },[p.landingAction,selected,openPage]);
+  const choose = (id: string, next=p.landingAction||"overview") => {
     const chosen = roster.find((person) => person.id === id);
     if (chosen) p.onMemberChange({ id: chosen.id, name: chosen.name });
     p.onClearSearch?.();
@@ -269,8 +297,8 @@ export default function TrainerWorkspace(
     rosterScroll.current = window.scrollY;
     scrollPositions.current = {};
     restoreScroll.current = 0;
-    setTrail([]);
-    setView("overview");
+    setTrail(next==="overview"?[]:[{view:"overview",scroll:0}]);
+    setView(next);
     p.setDate(TODAY);
     window.scrollTo({ top: 0, behavior: "instant" });
   };
@@ -299,38 +327,9 @@ export default function TrainerWorkspace(
             </div>
           </Section>
         )}
-        <section className="trainer-roster" aria-label="My members">
-          {error && <p role="status">{error}</p>}
-          <div className="member-list">
-            {roster
-              .filter((m) => m.name.toLowerCase().includes(query.toLowerCase()))
-              .map((m) => (
-                <button key={m.id} onClick={() => choose(m.id)}>
-                  <span className="member-avatar">
-                    {m.name
-                      .split(/\s+/)
-                      .slice(0, 2)
-                      .map((s) => s[0])
-                      .join("")}
-                  </span>
-                  <div>
-                    <strong>{m.name}</strong>
-                    <span>{m.email || "Training & wellness journal"}</span>
-                  </div>
-                  <ArrowRight size={20} />
-                </button>
-              ))}
-          </div>
-          {!!roster.length &&
-            !roster.some((member) =>
-              member.name.toLowerCase().includes(query.toLowerCase()),
-            ) && <p className="empty-state">No members match “{query}”.</p>}
-          {!roster.length && (
-            <p className="empty-state">
-              No members linked yet. Share your trainer code to get started.
-            </p>
-          )}
-        </section>
+        {p.landingAction&&<p className="coach-notice">Choose a member to open {p.landingAction==='nutrition-plan'?'nutrition planning':'their coaching inbox'}.</p>}
+        <TrainerHome people={roster} journals={p.account?summaries:Object.fromEntries(roster.map(member=>[member.id,member.id==='alex'?p.data:p.data.memberJournals?.[member.id]||emptyJournal(member)]))} query={query} onChoose={choose} loading={summaryLoading} error={error||summaryError} onRetry={()=>setSummaryRevision(value=>value+1)}/>
+
       </>
     );
   if (!person || !data)
@@ -390,13 +389,13 @@ export default function TrainerWorkspace(
   const journal = journalDestinations.some(([id]) => id === view);
   const section = view.startsWith("health-")
     ? "overview"
-    : view === "weight"
+    : ["weight","baseline","weekly-feedback"].includes(view)
       ? "results"
-      : view === "actual" || view === "assignment"
+      : view === "actual" || view === "assignment" || view === "session"
         ? "workout"
-        : view === "food-edit"
+        : (view === "food-edit" || view === "nutrition-plan")
           ? "nutrition"
-          : journal || ["water", "connections", "profile"].includes(view)
+          : journal || ["water", "connections", "profile","assessment","coach-feedback"].includes(view)
             ? "more"
             : view;
   const nutrition = totalNutrition(data.nutrition[p.date] || emptyNutrition());
@@ -484,7 +483,7 @@ export default function TrainerWorkspace(
       {section === "results" && (
         <nav className="trainer-subnav" aria-label="Progress sections">
           {[
-            ["results", "Measurements & results"],
+            ["results", "Transformation"],
             ["weight", "Weight history"],
           ].map(([id, label]) => (
             <button
@@ -499,6 +498,8 @@ export default function TrainerWorkspace(
       )}
       {view === "overview" ? (
         <>
+          <MemberJourneyCard {...shared}/>
+          <CoachingQuickActions navigate={navigate}/>
           <div className="trainer-summary" aria-label="Member daily summary">
             <button
               type="button"
@@ -607,6 +608,16 @@ export default function TrainerWorkspace(
           <BodyCompositionCard {...shared} />
           <DailyCheckInSection {...shared} />
         </>
+      ) : view === "assessment" ? (
+        <TrainerAssessment key={selected} sample={!p.account} {...shared}/>
+      ) : view === "session" ? (
+        <TrainerSession key={`${selected}-${p.date}`} sample={!p.account} {...shared}/>
+      ) : view === "weekly-feedback" ? (
+        <TrainerWeeklyFeedback key={`${selected}-${p.date}`} {...shared}/>
+      ) : view === "coach-feedback" ? (
+        <div className="coach-weekly"><CoachingThread {...shared} memberId="alex" memberName={memberName||'Member'} trainer/><Button variant="secondary" onClick={()=>shared.update(s=>({...s,studio:s.studio?{...s.studio,messages:s.studio.messages.map(message=>message.author==='Member'&&message.date<=p.date?{...message,read:true}:message)}:s.studio}),'Member messages marked reviewed')}>Mark member messages reviewed</Button></div>
+      ) : view === "baseline" ? (
+        <TrainerTransformation key={`baseline-${selected}`} {...shared} startCheckIn/>
       ) : view.startsWith("health-") ? (
         <HealthOverview
           {...shared}
@@ -648,10 +659,12 @@ export default function TrainerWorkspace(
             else goBack();
           }}
         />
+      ) : view === "nutrition-plan" ? (
+        <TrainerNutritionPlan {...shared} />
       ) : view === "water" ? (
         <WaterScreen {...shared} />
       ) : view === "results" ? (
-        <Results {...shared} />
+        <TrainerTransformation key={selected} {...shared} />
       ) : view === "weight" ? (
         <WeightTracker {...shared} />
       ) : view === "planner" ? (

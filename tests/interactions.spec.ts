@@ -27,6 +27,9 @@ test('water feedback only runs on updates and rapid taps keep the real total', a
   expect(await calls(page)).toEqual([]);
   for (let i = 0; i < 4; i++) await card.getByRole('button', { name: 'Add 250 ml', exact: true }).click();
   await expect(reading).toHaveText(`${start+1} L`);
+  await expect(card.locator('.water-add-cue')).toHaveCount(1);
+  await expect(card.locator('.water-add-cue')).toContainText('+250 ml');
+  await expect.poll(() => card.locator('.water-add-cue').evaluate(el => Number(getComputedStyle(el).opacity))).toBe(0);
   await expect.poll(async () => (await calls(page)).filter(id => id === 'form-value-feedback').length).toBe(4);
   expect(await reading.evaluate(el => el.getAnimations().filter(a => a.id === 'form-value-feedback').length)).toBeLessThanOrEqual(1);
   await expect.poll(() => reading.evaluate(el => el.getAnimations().filter(a => a.id === 'form-value-feedback').length)).toBe(0);
@@ -90,6 +93,7 @@ test('changing the system motion preference stops value feedback and future anim
   await card.getByRole('button', { name: 'Add 250 ml', exact: true }).click();
   await expect.poll(async () => (await calls(page)).length).toBe(1);
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(card.locator('.water-add-cue')).toBeHidden();
   await expect.poll(() => card.locator('.water-card-reading').evaluate(el => el.getAnimations().filter(a=>a.id.startsWith('form-')).length)).toBe(0);
   await card.getByRole('button', { name: 'Add 250 ml', exact: true }).click();
   await expect(card.locator('.water-card-reading')).toHaveText('2.75 L');

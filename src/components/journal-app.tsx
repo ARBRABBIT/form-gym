@@ -63,7 +63,6 @@ import MobileNavIcon from "./mobile-nav-icon";
 import WaterScreen from "./water-screen";
 import NavGlassOptics from "./nav-glass-optics";
 import ProfileScreen from "./profile-screen";
-import TrainerStudio from "./trainer-studio";
 import MemberStudio, {workspace} from "./member-studio";
 import {requestWorkflowNavigation} from "@/lib/workflow-navigation";
 import DatePicker from "./date-picker";
@@ -462,14 +461,13 @@ export default function JournalApp() {
       return <HealthOverview {...props} detail={healthSection} />;
     if (view === "library" || view === "trainer-library")
       return <WorkoutLibrary {...props} />;
-    if (view === "trainer-nutrition") return <TrainerStudio {...props} mode="nutrition"/>;
-    if (view === "trainer-feedback") return <TrainerStudio {...props} mode="feedback"/>;
     if (["membership","classes","attendance","meal-plan","feedback","inbox"].includes(view)) return <MemberStudio {...props} view={view}/>;
     if (trainer)
       return (
         <TrainerWorkspace
           {...props}
           account={account}
+          landingAction={view==='trainer-nutrition'?'nutrition-plan':view==='trainer-feedback'?'coach-feedback':undefined}
           member={trainerMember}
           onNavigationChange={setTrainerNavigation}
           profileRequest={memberProfileRequest}
@@ -538,7 +536,7 @@ export default function JournalApp() {
             </div>
             <div>
               <strong>Training journal</strong>
-              <span>Member workspace</span>
+              <span>{trainer?"Trainer workspace":"Member workspace"}</span>
             </div>
           </div>
           <div className="side-section-label">YOUR JOURNAL</div>

@@ -96,6 +96,11 @@ const checks: Record<string, Check> = {
   logs: record(workout),
 };
 const optional: Record<string, Check> = {
+  coachingAssessment: fields({step:number,goal:text,motivation:text,milestone:text,experience:text,days:array(text),duration:text,equipment:text,limitations:text,screening:text,foodPreferences:text,notes:text,firstSession:text,firstTime:text,checkInDay:text,nextReview:text}),
+  coachingSessions: array(fields({id:text,date:text,time:text,status:text,energy:text,soreness:text,beforeNotes:text,afterNotes:text,nextAction:text,nextSession:text})),
+  coachingWeeklyFeedback: array(fields({id:text,date:text,energy:text,sleepQuality:text,stress:text,hunger:text,soreness:text,barriers:text,wins:text,coachNotes:text,reviewed:(v)=>typeof v==='boolean'})),
+  transformationCheckIns: array(fields({id:text,date:text,measurements:strings,photos:strings,notes:text,photoConsent:(v)=>typeof v==='boolean'})),
+  transformationReviews: array(fields({id:text,date:text,from:text,to:text,decision:text,observations:text,workoutChanges:text,nutritionChanges:text,nextReview:text})),
   baselineMeasurements: strings,
   setCompletions: record(record(array((v) => typeof v === "boolean"))),
   bodyCompositionScans: array(
