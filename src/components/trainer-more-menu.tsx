@@ -7,8 +7,9 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
-import { Droplet, BookOpen, Watch, X, ClipboardList,CalendarDays,Users } from "./icons";
+import { Droplet, BookOpen, Watch, ClipboardList,CalendarDays,Users } from "./icons";
 import { lockModalBackground, useModalViewport } from "./modal-environment";
+import MenuToggleIcon from "./menu-toggle-icon";
 const items = [
   ["water", "Water", Droplet],
   ["planner", "Journal", BookOpen],
@@ -178,7 +179,7 @@ export default function TrainerMoreMenu({
         aria-label="Close More menu"
         onClick={() => callbacks.current.onClose()}
       >
-        <X size={25} />
+        <MenuToggleIcon open={open} size={25} />
       </button>
     </div>,
     document.body,

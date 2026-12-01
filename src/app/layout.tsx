@@ -31,6 +31,16 @@ import "./trainer-transformation.css";
 import "./trainer-coaching.css";
 import "./trainer-coaching-canvas.css";
 import "./trainer-coaching-instruments.css";
+import "./trainer-coaching-spatial.css";
+import "./trainer-coaching-editorial.css";
+import "./workout-set-ledger.css";
+import "./food-entry-composer.css";
+import "./measurement-composer.css";
+import "./workout-session-composer.css";
+import "./selection-controls.css";
+import "./trainer-exercise-controls.css";
+import "./journey-progress-dial.css";
+import "./assessment-review-brief.css";
 
 const urbanist = localFont({
   src: "../../public/fonts/Urbanist-Variable.ttf",

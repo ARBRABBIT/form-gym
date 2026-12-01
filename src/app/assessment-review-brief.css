@@ -1,0 +1,27 @@
+/* The assessment summary is a coaching brief, with no editable-looking fields. */
+.coach-assessment-review.coach-review-brief>header{align-items:center;margin-bottom:20px}
+.coach-review-brief>header h2{margin-top:6px}
+.coach-review-brief .coach-goal-caption{color:#667c91;font-size:9px;letter-spacing:.16em}
+.coach-brief-index{color:#40566c;font:300 28px/1 var(--font-roboto-condensed),sans-serif;white-space:nowrap}
+.coach-brief-index small{font-size:13px;color:#667c91}
+.coach-assessment-review.coach-review-brief dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
+.coach-review-brief dl>.coach-brief-card{min-width:0;padding:20px;border:1px solid #ffffffd0;border-radius:24px;background:#ffffff90;box-shadow:inset 0 1px 3px #ffffff90}
+.coach-review-brief .coach-brief-card dt{display:flex;align-items:flex-start;gap:8px;color:#667c91;font:400 11px/1.5 var(--font-urbanist),sans-serif}
+.coach-brief-card dt svg{flex:0 0 18px}
+.coach-review-brief .coach-brief-card dd{margin:16px 0 0;font:400 15px/1.6 var(--font-urbanist),sans-serif;color:#40566c;overflow-wrap:anywhere;white-space:pre-wrap}
+.coach-review-brief dl>:is(.coach-brief-spotlight,.coach-brief-story,.coach-brief-milestone,.coach-brief-wide,.coach-brief-days){grid-column:1/-1}
+.coach-review-brief dl>.coach-brief-spotlight{padding:24px;background:radial-gradient(ellipse at 25% 0%,#dea0c7c0,transparent 70%),radial-gradient(ellipse at 75% 100%,#416e74,transparent 85%),#82728f;box-shadow:inset 0 1px 5px #ffffffa0}
+.coach-review-brief .coach-brief-spotlight dt{color:#ffffffe0}
+.coach-review-brief .coach-brief-spotlight dd{font-size:28px;line-height:1.2;letter-spacing:-.7px;color:#fff;margin-top:24px}
+.coach-review-brief dl>.coach-brief-milestone{background:radial-gradient(ellipse at 100% 100%,#c5e5df90,transparent 80%),#ffffff90}
+.coach-review-brief dl>.coach-brief-metric{background:radial-gradient(ellipse at 30% 20%,#d6cce780,transparent 80%),radial-gradient(ellipse at 100% 100%,#c5e5df80,transparent 85%),#ffffff70}
+.coach-brief-card .coach-brief-metric{font:400 32px/1 var(--font-roboto-condensed),sans-serif;letter-spacing:-.02em}
+.coach-brief-unit{margin-left:7px;font-size:11px;color:#667c91}
+.coach-review-brief .coach-brief-story dd,.coach-review-brief .coach-brief-milestone dd{line-height:1.7}
+.coach-brief-days{display:flex;gap:6px;flex-wrap:wrap;white-space:normal}
+.coach-brief-days>span{display:grid;place-items:center;flex:1 1 28px;min-width:28px;height:36px;border:1px solid #40566c18;border-radius:12px;color:#667c91;font-size:10px;background:#ffffff70}
+.coach-brief-days>span[data-selected=true]{background:#40566c;color:#fff;border-color:#40566c}
+.coach-brief-days>small{flex-basis:100%;margin-top:6px;font-size:11px;color:#667c91}
+.coach-review-brief .coach-brief-card[data-empty=true] dd{font-size:13px;color:#667c91;letter-spacing:0}
+.coach-review-brief .coach-brief-spotlight[data-empty=true] dd{color:#ffffffd0}
+@media(max-width:359px){.coach-review-brief dl>.coach-brief-card{padding:16px;border-radius:20px}.coach-review-brief .coach-brief-card dt{font-size:10px}.coach-review-brief .coach-brief-card dd{font-size:14px}.coach-review-brief .coach-brief-spotlight dd{font-size:26px}.coach-brief-days{gap:4px}.coach-brief-days>span{font-size:9px;min-width:24px;flex-basis:24px}}

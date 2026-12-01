@@ -154,3 +154,19 @@ test("unavailable WebGL assets leave a usable textual muscle summary", async ({ 
   await page.getByRole('button',{name:'Show workout muscles',exact:true}).click();
   await expect(card).toHaveAttribute('data-highlight-mode','planned');
  });
+
+test('read-only set ledger hides empty slots while completion keeps the original set indexes',async({page})=>{
+ await openWorkout(page);
+ const exercise=page.locator('.exercise-read').first();
+ const ledger=exercise.locator('.read-set-ledger');
+ await expect(ledger.locator('.set-row')).toHaveCount(3);
+ await expect(ledger.getByRole('spinbutton')).toHaveCount(0);
+ const third=ledger.getByRole('checkbox',{name:'Barbell bench press Set 3 complete',exact:true});
+ await third.check();
+ await expect(exercise.locator('summary')).toContainText('1 completed');
+ await expect(ledger.getByRole('checkbox',{name:'Barbell bench press Set 1 complete',exact:true})).not.toBeChecked();
+ await third.uncheck();
+ await expect(exercise.locator('summary')).toContainText('0 completed');
+ await page.getByRole('button',{name:'Start logging',exact:true}).click();
+ await expect(page.getByRole('spinbutton',{name:'Barbell bench press Set 4 Reps',exact:true})).toBeVisible();
+});

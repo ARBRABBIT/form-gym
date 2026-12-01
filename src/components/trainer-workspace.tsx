@@ -31,9 +31,7 @@ import {
   Dumbbell,
   Leaf,
   ChartNoAxesCombined,
-  Menu,
   Moon,
-  X,
 } from "./icons";
 import HealthOverview from "./health-overview";
 import TrainerTransformation,{TrainerNutritionPlan} from "./trainer-transformation";
@@ -53,10 +51,10 @@ import {
 import WaterScreen from "./water-screen";
 import SmartBottlePanel from "./smart-bottle-panel";
 import JournalSyncStatus from "./journal-sync-status";
-import TrainerDateStrip from "./trainer-date-strip";
 import NavGlassOptics from "./nav-glass-optics";
 import MobileNavIcon from "./mobile-nav-icon";
 import TrainerMoreMenu from "./trainer-more-menu";
+import MenuToggleIcon from "./menu-toggle-icon";
 import {requestWorkflowNavigation} from "@/lib/workflow-navigation";
 import {CoachingThread} from "./member-studio";
 import { playFeedback } from "@/lib/interaction-feedback";
@@ -93,6 +91,7 @@ const pageTitles: Record<string, string> = {
   "food-edit": "Edit food",
   "nutrition-plan": "Nutrition plan",
   assessment: "Member assessment",
+  "assessment-review": "Review assessment",
   session: "Session coaching",
   baseline: "Baseline check-in",
   "weekly-feedback": "Weekly feedback",
@@ -267,7 +266,7 @@ export default function TrainerWorkspace(
       backLabel: previous
         ? `Back to ${pageTitles[previous]}`
         : "Back to members",
-      dateLocked: ["food-edit", "assignment", "actual", "assessment"].includes(view),
+      dateLocked: ["food-edit", "assignment", "actual", "assessment", "assessment-review"].includes(view),
       onBack: ()=>requestWorkflowNavigation(goBack),
     });
   }, [
@@ -395,7 +394,7 @@ export default function TrainerWorkspace(
         ? "workout"
         : (view === "food-edit" || view === "nutrition-plan")
           ? "nutrition"
-          : journal || ["water", "connections", "profile","assessment","coach-feedback"].includes(view)
+          : journal || ["water", "connections", "profile","assessment","assessment-review","coach-feedback"].includes(view)
             ? "more"
             : view;
   const nutrition = totalNutrition(data.nutrition[p.date] || emptyNutrition());
@@ -404,9 +403,6 @@ export default function TrainerWorkspace(
     .sort((a, b) => b.date.localeCompare(a.date))[0];
   return (
     <div className="trainer-workspace">
-      {view === "overview" && (
-        <TrainerDateStrip value={p.date} onChange={p.setDate} data={data} />
-      )}
       {view === "overview" && (
         <p className="trainer-session-note">
           {p.account
@@ -464,7 +460,7 @@ export default function TrainerWorkspace(
             setMoreOpen((open) => !open);
           }}
         >
-          {moreOpen ? <X size={24} /> : <Menu size={24} />}
+          <MenuToggleIcon open={moreOpen} size={24} />
         </button>
       </nav>
       {journal && (
@@ -608,8 +604,8 @@ export default function TrainerWorkspace(
           <BodyCompositionCard {...shared} />
           <DailyCheckInSection {...shared} />
         </>
-      ) : view === "assessment" ? (
-        <TrainerAssessment key={selected} sample={!p.account} {...shared}/>
+      ) : view === "assessment" || view === "assessment-review" ? (
+        <TrainerAssessment key={`${selected}-${view}`} sample={!p.account} review={view==='assessment-review'} {...shared}/>
       ) : view === "session" ? (
         <TrainerSession key={`${selected}-${p.date}`} sample={!p.account} {...shared}/>
       ) : view === "weekly-feedback" ? (

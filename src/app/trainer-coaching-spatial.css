@@ -1,0 +1,198 @@
+/* Restored spatial coaching instruments and their responsive workspaces. */
+.coach-assessment-workspace,.coach-session-workspace,.coach-weekly-workspace{min-width:0}
+.coach-canvas .coach-assessment-hero,.coach-canvas .coach-weekly-hero{isolation:isolate}
+.coach-canvas .coach-canvas-hero::before{content:"";position:absolute;inset:7px;border-radius:22px;border:1px solid #ffffff16;border-top-color:#ffffff40;pointer-events:none;z-index:-1}
+.coach-assessment-display{display:grid;grid-template-columns:minmax(0,1fr) 174px;align-items:center;gap:3px;margin-top:13px;min-width:0}
+.coach-assessment-focus{min-width:0;padding-right:5px}
+.coach-canvas .coach-assessment-focus .coach-instrument-caption{margin-top:0;font-size:8px;letter-spacing:1.4px}
+.coach-canvas .coach-assessment-focus h2{font-size:32px;line-height:1.04;font-weight:400;letter-spacing:-1.2px;margin:11px 0 22px;max-width:9ch}
+.coach-canvas .coach-assessment-focus .coach-instrument-context{border:0;padding:0;gap:7px}
+.coach-canvas .coach-assessment-focus .coach-instrument-context span{font-size:8px;display:inline-flex;align-items:baseline;gap:3px}
+.coach-canvas .coach-assessment-focus .coach-instrument-context strong{font-size:23px;font-weight:300;margin:0 3px 0 0}
+.coach-canvas .coach-assessment-hero .coach-hero-caption{padding-top:16px;margin-top:9px;border-top:1px solid #ffffff25;font-size:9px}
+.coach-glass-dial{position:relative;width:100%;aspect-ratio:1;max-width:245px;justify-self:center;min-width:0;color:#fff}
+.coach-glass-dial svg{display:block;width:100%;height:100%;overflow:visible}
+.coach-dial-guide{fill:none;stroke:#ffffff27;stroke-width:.8;stroke-linecap:round}
+.coach-dial-tick{stroke:#ffffff55;stroke-width:.8;stroke-linecap:round}
+.coach-dial-segment-border{fill:none;stroke:#ffffff70;stroke-width:17;stroke-linecap:round}
+.coach-dial-segment{fill:none;stroke:#ffffff12;stroke-width:14.5;stroke-linecap:round}
+.coach-dial-segment-light{fill:none;stroke:#ffffff55;stroke-width:1;stroke-linecap:round}
+.coach-glass-dial g[data-active=true] .coach-dial-segment{stroke:#ffffffcf;filter:drop-shadow(0 1px 3px #ffffff30)}
+.coach-glass-dial g[data-active=true] .coach-dial-segment-light{stroke:#fff}
+.coach-glass-dial::before{content:"";position:absolute;left:26%;top:26%;width:48%;height:48%;border:1px solid #ffffff50;border-radius:50%;background:radial-gradient(ellipse at 25% 0%,#ffffff32,#ffffff08 70%);box-shadow:inset 0 1px 8px #ffffff30,0 5px 15px #10233210;pointer-events:none}
+.coach-dial-reading{position:absolute;inset:32% 21% auto;display:flex;align-items:baseline;justify-content:center;gap:3px;flex-wrap:wrap;text-align:center;color:#fff;pointer-events:none}
+.coach-dial-reading strong{font:300 clamp(34px,4vw,48px)/1 var(--font-roboto-condensed),sans-serif;letter-spacing:-1.7px}
+.coach-dial-reading>span{font:300 15px/1 var(--font-roboto-condensed),sans-serif;color:#ffffff9c}
+.coach-dial-reading small{flex:1 0 100%;font:400 9px/1.35 var(--font-urbanist),sans-serif;color:#ffffffc0;max-width:90px;margin:7px auto 0;overflow-wrap:anywhere}
+.coach-canvas .coach-assessment-workspace>.coach-panel,.coach-canvas .coach-session-workspace>.coach-panel,.coach-canvas .coach-weekly-workspace>.coach-panel{border:0;background:transparent;box-shadow:none;border-radius:0;padding:12px 3px 0;margin-bottom:25px;overflow:visible}
+.coach-canvas .coach-assessment-workspace>.coach-notice{border:0;background:transparent;box-shadow:none;padding:0 5px;font-size:10px;line-height:1.5;color:#718398;margin:0 0 17px}
+.coach-canvas .coach-session-spotlight{display:block;min-width:0}
+.coach-canvas .coach-session-spotlight .coach-instrument-caption{margin-top:16px;font-size:8px}
+.coach-canvas .coach-session-spotlight h2{font-size:33px;line-height:1.06;letter-spacing:-1.2px;font-weight:400;margin:10px 0 10px;max-width:20ch}
+.coach-session-spotlight p{font-size:10px;line-height:1.5;color:#ffffff90;margin:0}
+.coach-session-scene{position:relative;min-width:0;height:207px;margin:15px -5px 0;isolation:isolate}
+.coach-scene-light{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#ffffff12,transparent 70%);pointer-events:none}
+.coach-canvas .coach-session-scene .coach-session-art{position:absolute;left:50%;top:-16px;width:245px;height:245px;object-fit:contain;transform:translateX(-50%) rotate(-13deg);filter:drop-shadow(0 14px 13px #10233240);max-width:none;z-index:1}
+.coach-canvas .coach-session-scene .coach-session-facts{position:absolute;inset:0;display:block;padding:0;margin:0;border:0;pointer-events:none;z-index:2}
+.coach-canvas .coach-session-scene .coach-session-facts>div{position:absolute;display:grid;grid-template-columns:18px minmax(0,1fr);align-items:center;gap:5px;min-width:104px;padding:12px 13px;border:1px solid #ffffff70;border-radius:20px;background:linear-gradient(145deg,#ffffff24,#ffffff09);box-shadow:inset 0 1px 5px #ffffff40,0 5px 12px #1023321c;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.coach-canvas .coach-session-scene .coach-session-facts>div:first-child{left:0;top:12px}
+.coach-canvas .coach-session-scene .coach-session-facts>div:last-child{right:0;bottom:10px}
+.coach-canvas .coach-session-scene .coach-session-facts strong{font:300 33px/1 var(--font-roboto-condensed),sans-serif;color:#fff;letter-spacing:-.5px}
+.coach-canvas .coach-session-scene .coach-session-facts span{grid-column:1/-1;font-size:8px;line-height:1.3;color:#ffffffb0}
+.coach-canvas .coach-session-scene .coach-session-facts svg{width:14px;color:#fff;opacity:.8}
+.coach-canvas .coach-session-hero .coach-exercise-preview{margin-top:0;margin-bottom:18px;gap:5px}
+.coach-canvas .coach-session-hero .coach-exercise-preview span{font-size:8px;line-height:1.4;padding:5px 8px;background:#ffffff0a;border-color:#ffffff30}
+.coach-canvas .coach-session-hero>.btn{border-radius:999px;min-height:52px;padding:5px 6px 5px 19px;background:linear-gradient(120deg,#ffffff15,#ffffff07);box-shadow:inset 0 1px 5px #ffffff60;border-color:#ffffff50;gap:12px;letter-spacing:-.2px}
+.coach-canvas .coach-session-hero>.btn>svg{width:38px;height:38px;padding:10px;box-sizing:border-box;border:1px solid #fff;border-radius:50%;background:#fff;color:#40566c;flex-shrink:0}
+.coach-canvas .coach-main-action>.btn{padding:6px 7px 6px 18px;min-height:54px;border-radius:999px;background:linear-gradient(120deg,#40566c,#416e74);font-weight:400;gap:10px;box-shadow:inset 0 1px 6px #ffffff60}
+.coach-canvas .coach-main-action>.btn>svg{width:38px;height:38px;padding:10px;box-sizing:border-box;border:1px solid #fff;border-radius:50%;background:#fff;color:#40566c;flex-shrink:0}
+.coach-weekly-display{display:grid;grid-template-columns:minmax(0,1fr) 170px;align-items:center;gap:7px;margin:20px 0 17px}
+.coach-weekly-display>div:first-child{min-width:0}
+.coach-canvas .coach-weekly-display .coach-instrument-caption{font-size:8px;line-height:1.5;margin-top:0;max-width:15ch}
+.coach-canvas .coach-weekly-display h2{font-size:31px;line-height:1.05;font-weight:400;letter-spacing:-1.1px;margin:10px 0 18px;max-width:11ch}
+.coach-canvas .coach-weekly-display .coach-stage-tag{font-size:8px;line-height:1.4;border-radius:11px;padding:6px 8px;min-height:0;white-space:normal;max-width:140px;background:#ffffff0c;border-color:#ffffff40}
+.coach-canvas .coach-weekly-hero .coach-response-map{border-top:1px solid #ffffff25;padding-top:20px;color:#ffffff70;gap:10px}
+.coach-canvas .coach-response-map i{height:2px;box-shadow:none;background:#ffffff25}
+.coach-canvas .coach-response-map>span[data-recorded=true] i{background:#ffffffd0}
+.coach-canvas .coach-weekly-workspace .coach-weekly-intro{margin-top:25px}
+.coach-canvas .coach-weekly-workspace .coach-review-actions{border-top:1px solid #40566c18;padding-top:23px}
+.coach-canvas .coach-note-preview{box-shadow:inset 0 1px 4px #ffffff80,0 3px 10px #40566c03}
+.coach-canvas .coach-note-card[data-editing=true]{box-shadow:0 5px 20px #40566c0a}
+.coach-canvas .coach-choice-cards .coach-choice[data-selected=true]{box-shadow:inset 0 1px 7px #ffffff90,0 4px 14px #40566c0a}
+.coach-canvas .coach-phase-switch{box-shadow:inset 0 1px 4px #fff,0 3px 9px #40566c03}
+.coach-canvas .coach-phase-switch button[aria-pressed=true]{box-shadow:inset 0 0 3px #fff,0 2px 7px #40566c09}
+@media(min-width:1100px){
+ .coach-assessment,.coach-session,.coach-weekly{display:grid;grid-template-columns:minmax(280px,.85fr) minmax(0,1.15fr);column-gap:25px;align-items:start}
+ .coach-canvas .coach-canvas-hero{position:sticky;top:24px;margin:0;align-self:start;min-width:0}
+ .coach-assessment-workspace,.coach-session-workspace,.coach-weekly-workspace{grid-column:2;grid-row:1;min-width:0}
+ .coach-session>.coach-demo-caption{grid-column:1/-1;grid-row:1;margin-bottom:18px}
+ .coach-session>.coach-canvas-hero,.coach-session>.coach-session-workspace{grid-row:2}
+ .coach-session>.coach-history-panel{grid-column:1/-1;margin-top:25px}
+ .coach-canvas .coach-assessment-workspace>.coach-panel{padding-top:5px}
+ .coach-canvas .coach-session-workspace>.coach-panel{padding-top:10px}
+ .coach-canvas .coach-feeling-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .coach-canvas .coach-weekly-workspace .coach-weekly-intro{margin-top:0}
+ .coach-canvas .coach-assessment-display,.coach-canvas .coach-weekly-display{grid-template-columns:minmax(0,1fr) minmax(125px,1fr);gap:4px}
+ .coach-canvas .coach-assessment-focus h2{font-size:32px}
+ .coach-canvas .coach-weekly-display h2{font-size:30px}
+ .coach-canvas .coach-assessment-hero,.coach-canvas .coach-weekly-hero{padding:23px 19px}
+ .coach-canvas .coach-note-grid,.coach-canvas .coach-weekly-notes{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .coach-canvas .coach-plan-grid{grid-template-columns:1fr}
+ .coach-canvas .coach-session .coach-session-history{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:1500px){.coach-assessment,.coach-session,.coach-weekly{column-gap:32px}.coach-canvas .coach-assessment-display,.coach-canvas .coach-weekly-display{grid-template-columns:minmax(0,1fr) 190px}.coach-canvas .coach-canvas-hero{top:30px}}
+@media(max-width:600px){
+ .coach-assessment-display{grid-template-columns:minmax(0,1fr) 166px;gap:0}
+ .coach-weekly-display{grid-template-columns:minmax(0,1fr) 160px;gap:3px}
+ .coach-canvas .coach-assessment-focus h2{font-size:30px;margin-bottom:19px}
+ .coach-canvas .coach-weekly-display h2{font-size:29px;line-height:1.05;max-width:10ch}
+ .coach-canvas .coach-assessment-hero .coach-hero-caption{padding-top:14px;margin-top:5px}
+ .coach-canvas .coach-session-spotlight h2{font-size:30px}
+ .coach-canvas .coach-session-scene{height:203px;margin-inline:-3px}
+ .coach-canvas .coach-session-scene .coach-session-art{width:239px;height:239px;top:-14px}
+ .coach-canvas .coach-session-scene .coach-session-facts>div{min-width:99px;padding:11px 12px;border-radius:19px}
+ .coach-canvas .coach-session-scene .coach-session-facts strong{font-size:31px}
+ .coach-canvas .coach-assessment-workspace>.coach-panel,.coach-canvas .coach-session-workspace>.coach-panel,.coach-canvas .coach-weekly-workspace>.coach-panel{padding:8px 3px 0}
+ .coach-canvas .coach-weekly-workspace .coach-review-actions{padding-top:21px}
+ .coach-canvas .coach-glass-dial .coach-dial-reading strong{font-size:43px}
+ .coach-canvas .coach-dial-reading>span{font-size:13px}
+ .coach-canvas .coach-dial-reading small{font-size:8px;line-height:1.35;margin-top:6px}
+}
+@media(max-width:360px){
+ .coach-assessment-display{grid-template-columns:minmax(0,1fr) 139px}
+ .coach-weekly-display{grid-template-columns:minmax(0,1fr) 137px;gap:0}
+ .coach-canvas .coach-assessment-focus h2{font-size:27px;margin:10px 0 17px}
+ .coach-canvas .coach-assessment-focus .coach-instrument-caption{font-size:7px;letter-spacing:1px}
+ .coach-canvas .coach-assessment-focus .coach-instrument-context span{font-size:7px}
+ .coach-canvas .coach-assessment-focus .coach-instrument-context strong{font-size:20px}
+ .coach-canvas .coach-weekly-display h2{font-size:26px}
+ .coach-canvas .coach-weekly-display .coach-instrument-caption{font-size:7px;letter-spacing:1px}
+ .coach-canvas .coach-weekly-display .coach-stage-tag{font-size:7px;padding:5px 6px}
+ .coach-canvas .coach-glass-dial .coach-dial-reading strong{font-size:36px}
+ .coach-canvas .coach-dial-reading>span{font-size:11px}
+ .coach-canvas .coach-dial-reading small{font-size:7px;margin-top:4px}
+ .coach-canvas .coach-session-spotlight h2{font-size:28px}
+ .coach-canvas .coach-session-scene .coach-session-art{width:220px;height:220px;top:-5px}
+ .coach-canvas .coach-session-scene .coach-session-facts>div{min-width:90px;padding:10px;border-radius:18px}
+ .coach-canvas .coach-session-scene .coach-session-facts strong{font-size:28px}
+}
+@media(prefers-reduced-motion:reduce){.coach-canvas .coach-session-scene .coach-session-art{transform:translateX(-50%)}}
+.coach-canvas .coach-schedule-card,.coach-canvas .coach-readiness-card{container-type:inline-size}
+@container(max-width:338px){.coach-canvas .coach-days{grid-template-columns:repeat(4,minmax(44px,1fr));gap:7px}}
+@container(max-width:260px){.coach-canvas .coach-choice-meter .coach-choice-options{grid-template-columns:repeat(3,minmax(44px,1fr))}.coach-canvas .coach-choice-meter .coach-choice:last-child{grid-column:2/4}}
+
+/* Existing anatomical mesh, with display-only planned focus. */
+.coach-canvas .coach-anatomy-scene{height:340px;margin-top:8px}
+.coach-anatomy-scene .muscle-viewer-compact{height:100%;width:100%;position:relative}
+.coach-anatomy-scene .muscle-viewer-compact .muscle-stage{height:100%;min-height:0;background:transparent;border:0;border-radius:0;box-shadow:none}
+.coach-anatomy-scene .muscle-stage::before,.coach-anatomy-scene .muscle-stage::after{display:none}
+.coach-anatomy-scene canvas{touch-action:pan-y;cursor:default}
+.coach-anatomy-scene .muscle-view-hint{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.coach-anatomy-scene .muscle-viewer-loading,.coach-anatomy-loading{background:transparent;color:#ffffffb0;display:grid;place-items:center;height:100%;font-size:12px}
+.coach-anatomy-scene .muscle-viewer-fallback{background:transparent;color:#ffffffb0}
+.coach-anatomy-scene .muscle-viewer-fallback img{height:220px;max-width:100%;object-fit:contain;opacity:.8}
+.coach-anatomy-scene .muscle-viewer-fallback p{font-size:11px}
+.coach-canvas .coach-anatomy-scene .coach-session-facts>div{background:linear-gradient(140deg,#ffffff12,#40566c30);border-color:#ffffff24;box-shadow:inset 0 1px 0 #ffffff20;min-width:88px;padding:12px}
+.coach-planned-focus{border-top:1px solid #ffffff18;padding-top:16px;margin-bottom:18px}
+.coach-planned-focus>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:#fff}
+.coach-planned-focus small{font-size:9px;color:#ffffffb0}
+.coach-planned-focus i{display:inline-block;width:5px;height:5px;border-radius:50%;background:#20cf60;vertical-align:middle}
+.coach-planned-focus i:last-child{background:#9aebb4}
+.coach-focus-choices{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.coach-focus-choices button{min-height:44px;padding:8px 12px;border:1px solid #ffffff22;border-radius:999px;background:#ffffff04;color:#fff;font:inherit;font-size:11px}
+.coach-focus-choices button[aria-pressed=true]{background:#fff;color:#40566c;border-color:#fff}
+.coach-planned-focus>p{font-size:11px;color:#ffffffb0}
+@media(max-width:600px){.coach-canvas .coach-anatomy-scene{height:320px}.coach-canvas .coach-canvas-hero{border-radius:26px}.coach-canvas .coach-note-card{border-radius:22px}}
+@media(prefers-reduced-motion:reduce){.coach-canvas *{scroll-behavior:auto}}
+
+.coach-anatomy-scene .muscle-viewer-compact .muscle-stage{min-width:0;overflow:hidden}
+
+/* Light spatial composition: one focal instrument, quieter working controls. */
+.coach-canvas .coach-canvas-hero{border-radius:28px;box-shadow:inset 0 0 10px 2px #ffffff80,inset 0 1px 1px #ffffffb0}
+.coach-canvas .coach-canvas-hero::before{display:none}
+.coach-canvas .coach-assessment-display,.coach-canvas .coach-weekly-display{display:flex;flex-direction:column;gap:0;margin-top:24px;text-align:center}
+.coach-canvas .coach-assessment-focus{padding:0;align-self:stretch}
+.coach-canvas .coach-assessment-focus .coach-instrument-caption,.coach-canvas .coach-weekly-display .coach-instrument-caption{font-size:9px;letter-spacing:1.6px;max-width:none}
+.coach-canvas .coach-assessment-focus h2,.coach-canvas .coach-weekly-display h2{font-size:34px;line-height:1.08;letter-spacing:-1px;font-weight:400;max-width:none;margin:10px 0 0}
+.coach-canvas .coach-weekly-display h2 br{display:none}
+.coach-canvas .coach-weekly-display>div:first-child{width:100%}
+.coach-canvas .coach-weekly-display .coach-stage-tag{display:inline-flex;margin-top:14px;font-size:10px;padding:7px 12px;border-radius:999px;max-width:none}
+.coach-canvas .coach-glass-dial{width:min(100%,290px);max-width:290px;flex-shrink:0;margin:10px auto 0}
+.coach-canvas .coach-glass-dial .coach-dial-reading strong{font-size:64px;letter-spacing:-2px;font-weight:300}
+.coach-canvas .coach-dial-reading>span{font-size:19px}
+.coach-canvas .coach-dial-reading small{font-size:11px;margin-top:10px;max-width:110px}
+.coach-canvas .coach-dial-segment-border{stroke:#ffffff48;stroke-width:17}
+.coach-canvas .coach-dial-segment{stroke:#ffffff15}
+.coach-canvas .coach-glass-dial::before{background:radial-gradient(ellipse at 30% 0%,#ffffff25,#ffffff04 80%);box-shadow:inset 0 1px 6px #ffffff35;border-color:#ffffff45}
+.coach-canvas .coach-instrument-context{display:grid;grid-template-columns:1fr 1fr;align-self:stretch;border:0;padding:0;gap:12px;margin-top:-9px;text-align:left}
+.coach-canvas .coach-instrument-context>span{display:flex;align-items:baseline;justify-content:center;gap:6px;padding:14px 10px;border:1px solid #ffffff45;border-radius:999px;background:linear-gradient(135deg,#ffffff22,#ffffff08);box-shadow:inset 0 1px 2px #ffffff40;backdrop-filter:blur(10px);font-size:10px;color:#ffffffc5}
+.coach-canvas .coach-instrument-context strong{font:300 30px/1 var(--font-roboto-condensed),sans-serif;margin:0;color:#fff}
+.coach-canvas .coach-assessment-hero .coach-hero-caption{margin-top:20px;padding-top:17px;font-size:10px;text-align:center}
+.coach-canvas .coach-weekly-hero .coach-response-map{margin-top:-6px;padding-top:18px;font-size:10px}
+.coach-canvas .coach-response-map>span{font-size:10px}
+.coach-canvas .coach-choice-cards .coach-choice{display:grid;grid-template-columns:30px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;row-gap:4px;align-content:center;align-items:center;min-height:86px;padding:16px;border-radius:26px;background:linear-gradient(135deg,#ffffffd0,#ffffff60);border-color:#fff;box-shadow:inset 0 1px 3px #fff}
+.coach-canvas .coach-choice-cards .coach-choice-mark{grid-column:1;grid-row:1/3;display:flex;align-items:center;justify-content:center;width:30px;min-height:30px;height:auto;margin:0}
+.coach-canvas .coach-choice-cards .coach-choice-mark>svg:first-child{width:22px;height:22px}
+.coach-canvas .coach-choice-check{position:absolute;top:9px;right:9px;width:10px;height:10px;padding:0;background:transparent}
+.coach-canvas .coach-choice-cards .coach-choice strong{grid-column:2;font-size:13px;font-weight:500;line-height:1.3;padding-right:4px}
+.coach-canvas .coach-choice-cards .coach-choice small{grid-column:2;font-size:10px;line-height:1.4}
+.coach-canvas .coach-choice-art{display:none}
+.coach-canvas .coach-choice-cards .coach-choice[data-selected=true]{background:radial-gradient(ellipse at 100% 0%,#82728f,transparent 90%),linear-gradient(140deg,#40566c,#416e74);border-color:#ffffffb0;box-shadow:inset 0 1px 5px #ffffff80;color:#fff}
+.coach-canvas .coach-note-preview{border:0;border-top:1px solid #ffffffd0;border-radius:0 0 22px 22px;background:linear-gradient(160deg,#ffffff80,#ffffff20);box-shadow:none;padding:20px 13px;min-height:130px}
+.coach-canvas .coach-note-card>span{font-size:11px}
+.coach-canvas .coach-note-preview p{font-size:13px;line-height:1.65}
+.coach-canvas .coach-note-preview>small{font-size:10px}
+.coach-canvas .coach-step-nav{background:transparent;border:0;border-bottom:1px solid #40566c18;border-radius:0;padding:0 0 12px;box-shadow:none;gap:6px}
+.coach-canvas .coach-step-nav>button{border-radius:18px;background:transparent;min-height:58px}
+.coach-canvas .coach-step-nav>button[aria-current]{background:#fff;box-shadow:inset 0 1px 4px #fff,0 3px 14px #40566c08}
+.coach-canvas .coach-feeling-card{background:radial-gradient(ellipse 120% 110% at 50% 25%,#b0a3cf80,transparent 90%),#e0e6f3;border-radius:26px;box-shadow:inset 0 0 12px 2px #ffffff80;min-height:206px;padding:22px 18px}
+.coach-canvas .coach-feeling-rose{background:radial-gradient(ellipse 120% 110% at 50% 25%,#d98f9b80,transparent 90%),#f5e8ed}
+.coach-canvas .coach-feeling-mint{background:radial-gradient(ellipse 120% 110% at 50% 25%,#c5e5df,transparent 90%),#e0eeeb}
+.coach-canvas .coach-feeling-top{font-size:12px;margin-bottom:26px}
+.coach-canvas .coach-feeling-value{font-size:35px;font-weight:300;margin-bottom:19px}
+.coach-canvas .coach-session-spotlight h2{font-size:34px;line-height:1.06;max-width:16ch}
+.coach-canvas .coach-session-spotlight p{font-size:11px}
+.coach-canvas .coach-session-history>button{box-shadow:none}
+@media(min-width:1100px){.coach-canvas .coach-canvas-hero{padding:26px}.coach-canvas .coach-assessment-workspace>.coach-panel{padding-top:4px}.coach-canvas .coach-glass-dial{width:min(100%,300px);max-width:300px}.coach-canvas .coach-assessment-focus h2,.coach-canvas .coach-weekly-display h2{font-size:36px}}
+@media(max-width:600px){.coach-canvas .coach-assessment-display,.coach-canvas .coach-weekly-display{margin-top:22px}.coach-canvas .coach-glass-dial{width:min(100%,270px)}.coach-canvas .coach-glass-dial .coach-dial-reading strong{font-size:60px}.coach-canvas .coach-choice-cards .coach-choice{grid-template-columns:24px minmax(0,1fr);gap:4px 8px;padding:16px 12px;min-height:96px;border-radius:24px}.coach-canvas .coach-choice-cards .coach-choice-mark{width:24px}.coach-canvas .coach-choice-cards .coach-choice strong{font-size:12px}.coach-canvas .coach-choice-cards .coach-choice small{font-size:9px}.coach-canvas .coach-note-card>span{font-size:11px}.coach-canvas .coach-note-preview p{font-size:12px}.coach-canvas .coach-session-spotlight h2{font-size:32px}.coach-canvas .coach-feeling-card{padding:22px 16px}.coach-canvas .coach-feeling-value{font-size:32px}}
+@media(max-width:360px){.coach-canvas .coach-canvas-hero{padding:22px 18px}.coach-canvas .coach-assessment-focus h2,.coach-canvas .coach-weekly-display h2{font-size:30px}.coach-canvas .coach-glass-dial{width:min(100%,235px)}.coach-canvas .coach-glass-dial .coach-dial-reading strong{font-size:52px}.coach-canvas .coach-dial-reading>span{font-size:17px}.coach-canvas .coach-dial-reading small{font-size:10px}.coach-canvas .coach-choice-cards .coach-choice{grid-template-columns:1fr;gap:5px;padding:14px;min-height:106px}.coach-canvas .coach-choice-cards .coach-choice-mark{grid-row:1;grid-column:1;justify-content:flex-start}.coach-canvas .coach-choice-cards .coach-choice strong,.coach-canvas .coach-choice-cards .coach-choice small{grid-column:1}.coach-canvas .coach-feeling-value{font-size:29px}}

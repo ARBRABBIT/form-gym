@@ -1,4 +1,5 @@
 "use client";
+import {SuggestedInput,servingOptions,CircleChoice} from "./selection-controls";
 import {workspace} from "./member-studio";
 import { useState, useEffect } from "react";
 import {
@@ -660,23 +661,7 @@ function ProfileFields({ p }: { p: ScreenProps }) {
       <fieldset className="goal-picker">
         <legend>My Goal</legend>
         {["Lose weight", "Maintain weight", "Gain weight"].map((g) => (
-          <label
-            key={g}
-            className={p.data.profile["My Goal"] === g ? "selected" : ""}
-          >
-            <input
-              type="radio"
-              name="weight-goal"
-              checked={p.data.profile["My Goal"] === g}
-              onChange={() =>
-                p.update((s) => ({
-                  ...s,
-                  profile: { ...s.profile, "My Goal": g },
-                }))
-              }
-            />
-            {g}
-          </label>
+          p.trainerMode?<CircleChoice key={g} label={g} type="radio" name="weight-goal" className={p.data.profile["My Goal"]===g?'selected':''} checked={p.data.profile["My Goal"]===g} onChange={()=>p.update(s=>({...s,profile:{...s.profile,"My Goal":g}}))}/>:<label key={g} className={p.data.profile["My Goal"]===g?'selected':''}><input type="radio" name="weight-goal" checked={p.data.profile["My Goal"]===g} onChange={()=>p.update(s=>({...s,profile:{...s.profile,"My Goal":g}}))}/>{g}</label>
         ))}
       </fieldset>
     </>
@@ -684,7 +669,7 @@ function ProfileFields({ p }: { p: ScreenProps }) {
 }
 function MeasurementFields({ p }: { p: ScreenProps }) {
   return (
-    <>
+    <div className="monthly-measurement-ledger">
       <div className="measurement-header">
         <span>Measurements</span>
         <span>Now</span>
@@ -719,7 +704,7 @@ function MeasurementFields({ p }: { p: ScreenProps }) {
               }))
             }
           />
-          <span className="measurement-previous">
+          <span className="measurement-previous" data-missing={!p.data.measurements[previousMeasurementMonth(p.data.month)]?.[m]?.trim()}>
             {p.data.measurements[previousMeasurementMonth(p.data.month)]?.[
               m
             ]?.trim() || "Unavailable"}
@@ -729,7 +714,7 @@ function MeasurementFields({ p }: { p: ScreenProps }) {
       <p className="helper">
         Previous values are from the calendar month before the selected month.
       </p>
-    </>
+    </div>
   );
 }
 export function Results(p: ScreenProps) {
@@ -1237,7 +1222,7 @@ export function NutritionScreen(
           title={`Add to ${food.meal}`}
           onClose={() => setFood(null)}
         >
-          <form
+          <form className="food-entry-composer"
             onSubmit={(e) => {
               e.preventDefault();
               put({
@@ -1256,34 +1241,13 @@ export function NutritionScreen(
               update((s) => ({ ...s }), "Food item saved");
             }}
           >
-            <Field
-              label="Product"
-              required
-              value={food.item.product}
-              onChange={(v) =>
-                setFood({ ...food, item: { ...food.item, product: v } })
-              }
-            />
-            <Field
-              label="Serving Size"
-              value={food.item.serving}
-              placeholder="e.g. 150 g, 1 cup"
-              onChange={(v) =>
-                setFood({ ...food, item: { ...food.item, serving: v } })
-              }
-            />
-            <div className="form-grid">
-              {nutrients.map((k) => (
-                <Field
-                  key={k}
-                  label={`${k[0].toUpperCase() + k.slice(1)} (${k === "calories" ? "kcal" : "g"})`}
-                  type="number"
-                  value={food.item[k]}
-                  onChange={(v) =>
-                    setFood({ ...food, item: { ...food.item, [k]: v } })
-                  }
-                />
-              ))}
+            <div className="food-entry-identity">
+              <label className="food-entry-product"><span>Product <small>*</small></span><input required aria-label="Product" value={food.item.product} placeholder="What did you eat?" onChange={e=>setFood({...food,item:{...food.item,product:e.target.value}})}/></label>
+              <label className="food-entry-serving"><span>Serving Size</span>{p.trainerMode?<SuggestedInput options={servingOptions} aria-label="Serving Size" value={food.item.serving} placeholder="e.g. 150 g, 1 cup" onChange={e=>setFood({...food,item:{...food.item,serving:e.target.value}})}/>:<input aria-label="Serving Size" value={food.item.serving} placeholder="e.g. 150 g, 1 cup" onChange={e=>setFood({...food,item:{...food.item,serving:e.target.value}})}/>}</label>
+            </div>
+            <label className="food-entry-energy"><span>Calories</span><div className="food-entry-reading"><input type="number" aria-label="Calories (kcal)" min="0" step="any" value={food.item.calories} placeholder="—" onChange={e=>setFood({...food,item:{...food.item,calories:e.target.value}})}/><small>kcal</small></div></label>
+            <div className="food-entry-macros" role="group" aria-label="Macronutrients">
+              {(['protein','carbs','fat'] as const).map(k=><label key={k} className="food-entry-macro"><span>{k[0].toUpperCase()+k.slice(1)}</span><div className="food-entry-reading"><input type="number" aria-label={`${k[0].toUpperCase()+k.slice(1)} (g)`} min="0" step="any" value={food.item[k]} placeholder="—" onChange={e=>setFood({...food,item:{...food.item,[k]:e.target.value}})}/><small>g</small></div></label>)}
             </div>
             <Button type="submit" className="full-width">
               Save food item <Check size={16} />

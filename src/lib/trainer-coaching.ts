@@ -49,7 +49,7 @@ export function assessmentError(a:CoachingAssessment){
 }
 export function coachingTasks(data:Store,today=TODAY){
  const tasks:{key:string;title:string;detail:string;view:string}[]=[];
- const stage=coachingStage(data,today);if(stage.view==='assessment')tasks.push({key:'assessment',title:'Assessment to complete',detail:'Record the member’s goals, context and baseline.',view:'assessment'});
+ const stage=coachingStage(data,today);if(stage.view==='assessment')tasks.push({key:'assessment',title:'Assessment to complete',detail:'Record the member’s goals, context and baseline.',view:'assessment-review'});
  else if(stage.view==='assignment')tasks.push({key:'plan',title:'Starting plan to prepare',detail:'Assessment saved; schedule the member’s training.',view:'assignment'});
  const reviews=data.transformationReviews??[];const next=[...reviews].sort((a,b)=>b.date.localeCompare(a.date))[0]?.nextReview||data.coachingAssessment?.nextReview;
  if(next&&next<=today)tasks.push({key:'review',title:'Progress review due',detail:`Review scheduled for ${next}.`,view:'results'});

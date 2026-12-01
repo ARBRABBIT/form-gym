@@ -41,10 +41,14 @@ test("glass meal entry preserves totals and popup accessibility", async ({ page 
   await form.getByLabel(/^Product/).fill("Design review oats");
   await form.getByLabel("Serving Size", { exact: true }).fill("1 bowl");
   await form.getByLabel("Calories (kcal)", { exact: true }).fill("100");
+  await form.getByLabel("Protein (g)", { exact: true }).fill("12.5");
+  await form.getByLabel("Carbs (g)", { exact: true }).fill("20");
+  await form.getByLabel("Fat (g)", { exact: true }).fill("3.5");
   await form.getByRole("button", { name: "Save food item", exact: true }).click();
   await expect(form).toBeHidden();
   await expect(total).toContainText(String(before + 100));
   await expect(breakfast).toContainText("Design review oats");
+  await expect(breakfast).toContainText("P 12.5g · C 20g · F 3.5g");
   await breakfast.getByRole("button", { name: "Remove Design review oats", exact: true }).click();
   await expect(total).toContainText(String(before));
 });

@@ -1,0 +1,37 @@
+/* Native selection controls share the existing glass palette and icon family. */
+.suggested-input{position:relative;display:block;width:100%;min-width:0}
+.field>.suggested-input{margin:0;line-height:normal;font-size:inherit;color:inherit}
+.suggested-input.suggested-input input{width:100%;min-width:0;padding-right:34px}
+.workout-session-composer .workout-session-title .suggested-input input{padding-right:30px}
+.food-entry-composer .food-entry-serving .suggested-input input{padding-right:28px}
+.suggested-input-caret{position:absolute;right:12px;top:50%;translate:0 -50%;color:#667c91;width:16px;height:16px;pointer-events:none}
+.suggested-input input::-webkit-calendar-picker-indicator{cursor:pointer}
+.circle-choice.circle-choice{position:relative;display:flex;flex-direction:row;align-items:center;gap:10px;min-height:44px;min-width:0;cursor:pointer;isolation:isolate;line-height:1.5}
+/* Override legacy compact checkbox rules while retaining native hit targets. */
+.circle-choice.circle-choice>input{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;opacity:0!important;cursor:inherit;z-index:1;appearance:auto}
+.circle-choice .circle-choice-mark{display:grid;place-items:center;flex:0 0 22px;width:22px;height:22px;border:1px solid #71839880;border-radius:50%;background:#ffffff50;box-shadow:inset 0 1px 2px #ffffffb0;color:#fff;pointer-events:none;transition:background-color 160ms ease,border-color 160ms ease}
+.circle-choice-mark>svg{width:12px;height:12px;opacity:0;pointer-events:none}
+.circle-choice input:checked~.circle-choice-mark{background:#40566c;border-color:#40566c;box-shadow:none}
+.circle-choice input:checked~.circle-choice-mark>svg{opacity:1}
+.circle-choice .circle-choice-label{display:block;min-width:0;font-family:var(--font-urbanist),sans-serif;line-height:1.5;overflow-wrap:anywhere;pointer-events:none}
+.circle-choice-label small{display:block;font-size:11px;color:#667c91}
+.circle-choice:has(input:focus-visible){outline:2px solid #718398;outline-offset:3px;border-radius:14px}
+.circle-choice:has(input:disabled){opacity:.5;cursor:not-allowed}
+.goal-picker .circle-choice.selected .circle-choice-mark{background:#fff;border-color:#fff;color:#40566c}
+.transformation-consent.circle-choice{align-items:flex-start;padding:12px 0}
+.transformation-consent .circle-choice-mark{margin-top:2px}
+.coach-canvas .coach-choice>.coach-choice-check{display:grid;place-items:center;position:absolute;top:8px;right:8px;width:17px;height:17px;border:1px solid currentColor;border-radius:50%;padding:2px;background:transparent;box-shadow:none}
+.coach-choice-check>svg{opacity:0;width:10px;height:10px}
+.coach-choice-check[data-checked=true]>svg{opacity:1}
+@media(prefers-reduced-motion:reduce){.circle-choice .circle-choice-mark{transition:none}}
+/* Existing bounded dropdowns retain their native, accessible popup. */
+.trainer-members-view :where(select:not([multiple])){min-height:44px;cursor:pointer}
+.trainer-members-view :where(select:not([multiple])):focus-visible{outline:2px solid #718398;outline-offset:3px}
+.coach-canvas .coach-days .circle-choice{display:flex;flex-direction:column;justify-content:center;gap:4px;height:58px;padding:7px 2px;border-radius:14px;border:1px solid #fff;background:#ffffff70}
+.coach-days .circle-choice .circle-choice-mark{width:16px;height:16px;flex-basis:16px}
+.coach-days .circle-choice .circle-choice-mark svg{width:10px;height:10px}
+.coach-days .circle-choice .circle-choice-label{font-size:10px}
+.coach-canvas .coach-days .circle-choice:has(input:checked){background:#fff;color:#40566c;box-shadow:inset 0 1px 4px #ffffffb0}
+
+.cardio-type-select{min-width:0}
+.cardio-type-select>.field+.field{margin-top:12px}

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -8,6 +8,7 @@ import {
   Dumbbell,
   FileCheck2,
   Plus,
+  Minus,
   Trash2,
 } from "./icons";
 import type { ScreenProps } from "./journal-app";
@@ -25,6 +26,7 @@ import WorkoutTemplatePicker from "./workout-template-picker";
 import { playFeedback, cancelFeedback } from "@/lib/interaction-feedback";
 import WorkoutMuscleModel from "./workout-muscle-model";
 import {NutritionPlanEditor,CoachingThread,workspace} from "./member-studio";
+import {SuggestedInput,workoutFocusOptions,exerciseOptions,CardioTypeSelect} from "./selection-controls";
 import {useUnsavedGuard} from "./workflow-ui";
 import {requestWorkflowNavigation} from "@/lib/workflow-navigation";
 function newActual(plan?: Workout): Workout {
@@ -281,6 +283,7 @@ export function WorkoutScreen(p: ScreenProps & { onSaved?: () => void }) {
               setDirty(true);
               setDraft(next);
             }}
+            selectionMode={!!p.trainerMode}
             plan={draft.planSnapshot || plan}
             completions={data.setCompletions?.[key] || {}}
             onToggleSet={toggleSet}
@@ -408,7 +411,7 @@ export function Trainer(
             onChoose={setDraft}
             selectedName={draft.templateName}
           />
-          <WorkoutEditor draft={draft} setDraft={setDraft} trainer />
+          <WorkoutEditor draft={draft} setDraft={setDraft} trainer selectionMode={!!p.trainerMode} />
           <div className="form-actions">
             <Button
               variant="secondary"
@@ -496,10 +499,27 @@ export function Trainer(
   );
 }
 
+function SessionInstruction({label,value,onChange,placeholder}:{label:string;value:string;onChange:(value:string)=>void;placeholder:string}) {
+  const area=useRef<HTMLTextAreaElement>(null);
+  useEffect(()=>{const element=area.current;if(!element)return;element.style.height='0px';element.style.height=`${Math.max(48,Math.min(element.scrollHeight,240))}px`;},[value]);
+  return <label className="workout-session-note"><span>{label}</span><textarea ref={area} aria-label={label} rows={2} value={value} placeholder={placeholder} onChange={event=>onChange(event.target.value)}/></label>;
+}
+
+function SetValueControl({enabled,label,value,step,onChange,children}:{enabled:boolean;label:string;value:string;step:number;onChange:(value:string)=>void;children:ReactNode}) {
+  if(!enabled)return children;
+  const adjust=(direction:number)=>{
+    const current=Number(value);
+    if(!Number.isFinite(current))return;
+    onChange(String(Math.max(0,Math.round((current+direction*step)*1000)/1000)));
+  };
+  return <div className="trainer-set-value"><span className="trainer-set-unit" aria-hidden="true">{step===1?"Reps":"kg"}</span>{children}<div className="trainer-set-adjust"><button type="button" aria-label={`Decrease ${label}`} disabled={value===''||Number(value)<=0} onClick={()=>adjust(-1)}><Minus size={14}/></button><button type="button" aria-label={`Increase ${label}`} onClick={()=>adjust(1)}><Plus size={14}/></button></div></div>;
+}
+
 export function WorkoutEditor({
   draft,
   setDraft,
   trainer = false,
+  selectionMode = trainer,
   plan,
   completions,
   onToggleSet,
@@ -507,6 +527,7 @@ export function WorkoutEditor({
   draft: Workout;
   setDraft: (w: Workout) => void;
   trainer?: boolean;
+  selectionMode?: boolean;
   plan?: Workout;
   completions?: SetCompletions;
   onToggleSet?: (
@@ -524,9 +545,9 @@ export function WorkoutEditor({
     });
   return (
     <>
-      <Section title={trainer ? "Prescribe the session" : "Your session"}>
+      <Section title={trainer ? "Prescribe the session" : "Your session"} className="workout-session-composer">
         {!trainer && (
-          <div className="form-grid three-col">
+          <div className="form-grid three-col workout-session-timing">
             <Field
               label="Start"
               type="time"
@@ -547,25 +568,10 @@ export function WorkoutEditor({
             />
           </div>
         )}
-        <Field
-          label="Muscle Group"
-          value={draft.muscle}
-          onChange={(v) => patch("muscle", v)}
-          placeholder="e.g. Upper body strength"
-        />
-        <div className="form-grid">
-          <TextArea
-            label="Warm Up"
-            value={draft.warmup}
-            onChange={(v) => patch("warmup", v)}
-            placeholder="How will you ease into this session?"
-          />
-          <TextArea
-            label="Cool Down"
-            value={draft.cooldown}
-            onChange={(v) => patch("cooldown", v)}
-            placeholder="Leave a little room for recovery."
-          />
+        <label className="workout-session-title"><span>Muscle Group</span>{selectionMode?<SuggestedInput options={workoutFocusOptions} aria-label="Muscle Group" value={draft.muscle} onChange={event=>patch('muscle',event.target.value)} placeholder="e.g. Upper body strength"/>:<input aria-label="Muscle Group" value={draft.muscle} onChange={event=>patch('muscle',event.target.value)} placeholder="e.g. Upper body strength"/>}</label>
+        <div className="workout-session-notes">
+          <SessionInstruction label="Warm Up" value={draft.warmup} onChange={value=>patch('warmup',value)} placeholder="How will you ease into this session?"/>
+          <SessionInstruction label="Cool Down" value={draft.cooldown} onChange={value=>patch('cooldown',value)} placeholder="Leave a little room for recovery."/>
         </div>
       </Section>
       <Section
@@ -578,7 +584,7 @@ export function WorkoutEditor({
         )}
         {draft.exercises.map((e, i) => (
           <details
-            className="exercise-editor"
+            className={`exercise-editor ${selectionMode ? "trainer-exercise-controls" : ""}`}
             key={e.id}
             open={i === 0 ? true : undefined}
           >
@@ -601,6 +607,7 @@ export function WorkoutEditor({
               <div className="inline-add">
                 <Field
                   label="Exercise"
+                  suggestions={selectionMode?exerciseOptions:undefined}
                   value={e.name}
                   onChange={(v) =>
                     exercisePatch(e.id, (a) => ({ ...a, name: v }))
@@ -644,6 +651,7 @@ export function WorkoutEditor({
                     ) : (
                       <span>Set {j + 1}</span>
                     )}
+                    <SetValueControl enabled={selectionMode} label={`${e.name} Set ${j + 1} Reps`} value={s.reps} step={1} onChange={value=>exercisePatch(e.id,a=>({...a,sets:a.sets.map((set,index)=>index===j?{...set,reps:value}:set)}))}>
                     <label>
                       <span className="sr-only">
                         {e.name} Set {j + 1} Reps
@@ -668,6 +676,8 @@ export function WorkoutEditor({
                         }
                       />
                     </label>
+                    </SetValueControl>
+                    <SetValueControl enabled={selectionMode} label={`${e.name} Set ${j + 1} Weight`} value={s.weight} step={2.5} onChange={value=>exercisePatch(e.id,a=>({...a,sets:a.sets.map((set,index)=>index===j?{...set,weight:value}:set)}))}>
                     <label>
                       <span className="sr-only">
                         {e.name} Set {j + 1} Weight
@@ -695,6 +705,7 @@ export function WorkoutEditor({
                         }
                       />
                     </label>
+                    </SetValueControl>
                   </div>
                 );
               })}
@@ -732,7 +743,7 @@ export function WorkoutEditor({
             </div>
             <div className="form-grid">
               {(["type", "time", "distance", "calories"] as const).map((k) => (
-                <Field
+                selectionMode&&k==='type'?<CardioTypeSelect key={k} value={c.type} onChange={value=>setDraft({...draft,cardio:draft.cardio.map(entry=>entry.id===c.id?{...entry,type:value}:entry)})}/>:<Field
                   key={k}
                   label={
                     {
@@ -889,14 +900,15 @@ function WorkoutRead({
               <ChevronDown size={17} />
             </summary>
             <div
-              className={`read-sets ${completions ? "has-set-completion" : ""}`}
+              className={`read-sets read-set-ledger ${completions ? "has-set-completion" : ""}`}
             >
               <div className="sets-heading">
                 <span>Set</span>
                 <span>{actual ? "Actual reps" : "Planned reps"}</span>
                 <span>{actual ? "Actual kg" : "Planned kg"}</span>
               </div>
-              {e.sets.map((s, j) => (
+              {!e.sets.some((s,j)=>s.reps||s.weight||completions?.[e.id]?.[j])&&<p className="read-set-empty">No sets recorded yet.</p>}
+              {e.sets.map((s,j)=>({s,j})).filter(({s,j})=>s.reps||s.weight||completions?.[e.id]?.[j]).map(({s,j}) => (
                 <div key={j} className="set-row">
                   {completions ? (
                     <SetCheckbox

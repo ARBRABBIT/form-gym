@@ -52,7 +52,9 @@ test('starting workout review opens the saved assignment when another date is se
  await page.clock.setFixedTime(new Date('2026-11-30T06:30:00Z'));
  await enter(page);
  await page.getByRole('button',{name:/AS Arjun Sharma/}).click();
- await page.getByRole('group',{name:'Month dates',exact:true}).locator('button[data-date="2026-11-27"]').click();
+ await page.getByRole('button',{name:'Member journal date',exact:true}).click();
+ const calendar=page.getByRole('dialog',{name:'Choose date',exact:true});
+ await calendar.getByRole('button',{name:/Friday, November 27/,exact:false}).click();
  await page.getByRole('button',{name:'Start assessment',exact:true}).click();
  await page.getByRole('navigation',{name:'Assessment steps'}).getByRole('button',{name:/Starting plan/}).click();
  await expect(page.locator('.coach-starting-plan-date')).toContainText('Lower body strength');
@@ -100,4 +102,95 @@ test('coaching choices and feeling sliders work with the keyboard and preserve u
  await page.keyboard.press('ArrowRight');await expect(energy).toHaveAttribute('aria-valuetext','Very low');
  await page.getByRole('button',{name:'Save responses',exact:true}).click();
  for(const width of [320,390,760,1440]){await page.setViewportSize({width,height:900});await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);const bounds=await energy.boundingBox();expect(bounds!.height).toBeGreaterThanOrEqual(44);}
+});
+
+test('planned muscle preview starts neutral and isolates the selected group with the appropriate view',async({page})=>{
+ test.setTimeout(60000);
+ await enter(page);
+ await page.getByRole('button',{name:/AS Arjun Sharma/}).click();
+ await page.getByRole('button',{name:'Session coaching',exact:true}).click();
+ const preview=page.locator('.coach-anatomy-scene');
+ const stage=preview.locator('.muscle-stage');
+ await expect(stage).toHaveAttribute('data-model-state','ready',{timeout:45000});
+ await expect(stage).toHaveAttribute('data-highlighted-count','0');
+ const choices=page.locator('.coach-focus-choices');
+ const manifest=await (await page.request.get('/anatomy/manifest.json')).json();
+ const count=(muscle:string)=>manifest.regions.filter((region:{muscle:string})=>region.muscle===muscle).reduce((total:number,region:{meshNames:string[]})=>total+region.meshNames.length,0);
+ await choices.getByRole('button',{name:'Triceps',exact:true}).click();
+ await expect(choices.getByRole('button',{name:'Triceps',exact:true})).toHaveAttribute('aria-pressed','true');
+ await expect(stage).toHaveAttribute('data-highlighted-count',String(count('triceps')));
+ await expect(preview.locator('.muscle-viewer')).toHaveAttribute('data-view','back');
+ await choices.getByRole('button',{name:'Chest',exact:true}).click();
+ await expect(stage).toHaveAttribute('data-highlighted-count',String(count('chest')));
+ await expect(preview.locator('.muscle-viewer')).toHaveAttribute('data-view','front');
+ await expect(choices.getByRole('button',{name:'Triceps',exact:true})).toHaveAttribute('aria-pressed','false');
+ await choices.getByRole('button',{name:'Chest',exact:true}).click();
+ await expect(stage).toHaveAttribute('data-highlighted-count','0');
+});
+
+test('completed assessment review stays read-only until the trainer explicitly edits',async({page})=>{
+ await enter(page);await page.getByRole('button',{name:/AS Arjun Sharma/}).click();
+ await page.getByRole('button',{name:'Start assessment',exact:true}).click();
+ const steps=page.getByRole('navigation',{name:'Assessment steps'});
+ await steps.getByRole('button',{name:/Schedule/}).click();
+ await page.getByRole('button',{name:'Complete assessment',exact:true}).click();
+ await page.getByRole('button',{name:'View assessment',exact:true}).click();
+ await expect(page.getByRole('status').filter({hasText:'Completed assessment · Read-only'})).toBeVisible();
+ for(const label of ['Goals','Context','Baseline','Starting plan','Schedule']){
+  await steps.getByRole('button',{name:new RegExp(label)}).click();
+  await expect(page.getByRole('region',{name:'Completed assessment details'})).toBeVisible();
+  await expect(page.locator('.coach-assessment input,.coach-assessment textarea,.coach-assessment select')).toHaveCount(0);
+  for(const width of [320,390,760,1440]){await page.setViewportSize({width,height:900});await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
+  await page.setViewportSize({width:390,height:844});await page.locator('.coach-review-brief').screenshot({path:`/tmp/assessment-brief-${label.replaceAll(' ','-')}.png`});
+ }
+ await expect(page.getByRole('button',{name:'Complete assessment',exact:true})).toHaveCount(0);
+ await steps.getByRole('button',{name:/Goals/}).click();
+ for(const width of [320,390,760,1440]){await page.setViewportSize({width,height:900});await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
+ await page.setViewportSize({width:390,height:844});
+ await page.locator('.coach-assessment-workspace').screenshot({path:'/tmp/assessment-readonly.png'});
+ await page.getByRole('button',{name:'Edit assessment',exact:true}).click();
+ await expect(page.getByRole('status').filter({hasText:'Changes save as you go'})).toBeVisible();
+ await choose(page,'Main goal','Improve fitness');
+ await steps.getByRole('button',{name:/Schedule/}).click();
+ await page.getByRole('button',{name:'Finish editing',exact:true}).click();
+ await page.getByRole('button',{name:'View assessment',exact:true}).click();
+ await expect(page.getByRole('region',{name:'Completed assessment details'})).toContainText('Improve fitness');
+ await expect(page.locator('.coach-assessment input,.coach-assessment textarea,.coach-assessment select')).toHaveCount(0);
+});
+
+test('pending assessment details and stage tile always open read-only instead of inheriting the editor',async({page})=>{
+ await enter(page);await page.getByRole('button',{name:/AS Arjun Sharma/}).click();
+ await page.getByRole('button',{name:'Assessment details',exact:true}).click();
+ await expect(page.getByRole('region',{name:'Pending assessment details'})).toBeVisible();
+ await expect(page.getByRole('status').filter({hasText:'Assessment details · Read-only'})).toBeVisible();
+ await expect(page.locator('.coach-assessment input,.coach-assessment textarea,.coach-assessment select')).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Complete assessment',exact:true})).toHaveCount(0);
+ await page.getByRole('navigation',{name:'Assessment steps'}).getByRole('button',{name:/Context/}).click();
+ await expect(page.locator('.coach-assessment input,.coach-assessment textarea,.coach-assessment select')).toHaveCount(0);
+ await page.getByRole('button',{name:'Continue assessment',exact:true}).click();
+ await expect(page.getByRole('combobox',{name:'Available equipment or training location',exact:true})).toBeVisible();
+ await memberNav(page,'Overview');
+ await page.getByRole('button',{name:'Open assessment · next step',exact:true}).click();
+ await expect(page.getByRole('region',{name:'Pending assessment details'})).toBeVisible();
+ await expect(page.locator('.coach-assessment input,.coach-assessment textarea,.coach-assessment select')).toHaveCount(0);
+ await page.setViewportSize({width:390,height:844});await page.locator('.coach-assessment-workspace').screenshot({path:'/tmp/pending-assessment-review.png'});
+ await memberNav(page,'Overview');await page.getByRole('button',{name:'Start assessment',exact:true}).click();
+ await expect(page.getByRole('combobox',{name:'Available equipment or training location',exact:true})).toBeVisible();
+});
+
+test('Ready for your review assessment tasks open read-only for each member',async({page})=>{
+ await enter(page);
+ for(const name of ['Arjun Sharma','Meera Iyer','Rohan Patel']){
+  const queue=page.getByRole('region',{name:'Coaching attention queue'});
+  await queue.getByRole('button',{name:new RegExp(`${name}.*Assessment to complete`)}).click();
+  await expect(page.getByRole('region',{name:'Pending assessment details'})).toBeVisible();
+  await expect(page.getByRole('status').filter({hasText:'Assessment details · Read-only'})).toBeVisible();
+  await expect(page.locator('.coach-assessment input,.coach-assessment textarea,.coach-assessment select')).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Complete assessment',exact:true})).toHaveCount(0);
+  await memberNav(page,'Overview');
+  await page.getByRole('button',{name:'Back to members',exact:true}).click();
+ }
+ await page.getByRole('region',{name:'Coaching attention queue'}).getByRole('button',{name:/Arjun Sharma.*Assessment to complete/}).click();
+ await page.getByRole('button',{name:'Continue assessment',exact:true}).click();
+ await expect(page.getByRole('group',{name:'Main goal',exact:true})).toBeVisible();
 });

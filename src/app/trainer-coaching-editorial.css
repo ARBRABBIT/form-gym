@@ -1,0 +1,186 @@
+/* Light editorial coaching: the entry screens share the instruments within. */
+.coach-home{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+.coach-home .coach-view-switch{margin-bottom:0}
+.coach-home .coach-welcome{isolation:isolate;min-height:360px;padding:28px;margin:0;background:radial-gradient(ellipse 95% 100% at 80% 10%,#82728f,transparent 90%),radial-gradient(ellipse 95% 100% at 10% 100%,#416e74,transparent 95%),#40566c;box-shadow:inset 0 0 12px 2px #ffffff80}
+.coach-home .coach-welcome h2{position:relative;z-index:1;font-size:clamp(34px,4vw,48px);font-weight:400;line-height:1.08;letter-spacing:-1.5px;max-width:12ch;margin:40px 0 20px}
+.coach-home .coach-welcome>p{position:relative;z-index:1;max-width:28ch;font-size:12px;line-height:1.65;color:#ffffffc0}
+.coach-welcome-object{position:absolute;width:310px;height:310px;object-fit:contain;right:-55px;top:4px;transform:rotate(-20deg);filter:drop-shadow(0 14px 16px #10233230);opacity:.85;pointer-events:none;z-index:-1}
+.coach-home .coach-home-metrics{position:relative;margin-top:34px;padding:8px;border:1px solid #ffffff40;border-radius:24px;gap:0;background:linear-gradient(135deg,#ffffff22,#ffffff08);backdrop-filter:blur(12px);box-shadow:inset 0 1px 2px #ffffff45}
+.coach-home .coach-home-metrics>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;padding:12px 8px;text-align:center;border-right:1px solid #ffffff25}
+.coach-home .coach-home-metrics>div:last-child{border:0}
+.coach-home .coach-home-metrics strong{font-size:38px;font-weight:300;line-height:1}
+.coach-home .coach-home-metrics span{flex:1 0 100%;font-size:10px;color:#ffffffbc}
+.coach-home>.coach-panel{background:linear-gradient(145deg,#ffffffd0,#ffffff60);box-shadow:inset 0 1px 3px #fff;border-radius:28px;padding:26px;margin:0}
+.coach-home .coach-panel>header h2{font-size:24px;line-height:1.15;font-weight:400;letter-spacing:-.7px;margin-top:8px}
+.coach-home .coach-task-list>button{border-bottom:1px solid #40566c12;padding:18px 0;gap:16px;min-height:78px}
+.coach-home .coach-task-list strong{font-size:15px}
+.coach-home .coach-task-list small{font-size:12px;line-height:1.5}
+.coach-home .coach-task-list>button>svg{width:34px;height:34px;border:1px solid #40566c18;border-radius:50%;padding:8px;box-sizing:border-box}
+.coach-home .coach-time{font-size:24px;width:64px}
+.coach-home .coach-task-icon{background:#f3f0f7;border:1px solid #fff;border-radius:16px;width:40px;height:44px}
+.coach-home .coach-count{background:transparent;border-color:#40566c20;box-shadow:none}
+.coach-home .trainer-roster .member-list{display:grid;gap:0}
+.coach-home .trainer-roster .member-list>button{min-height:108px;border-color:#40566c12;padding:18px 0}
+.coach-home .coach-member-label>strong{font-size:17px;font-weight:500}
+.coach-home .coach-member-label>small{font-size:12px}
+.coach-home .member-avatar{background:linear-gradient(145deg,#f3f0f7,#e0eeeb);box-shadow:inset 0 1px 3px #fff;width:50px;height:54px}
+.coach-home .coach-filter-row{margin:24px 0 8px;gap:8px}
+.coach-home .coach-filter-row>button{padding-inline:18px;background:#ffffff80;border-color:#fff}
+.coach-home .coach-filter-row>button[aria-pressed=true]{background:#40566c;color:#fff;box-shadow:inset 0 1px 4px #ffffff70}
+/* Goal and four recorded stages become one legible working instrument. */
+.coach-journey-dashboard{padding:28px;background:radial-gradient(ellipse 75% 60% at 50% 46%,#40566c 0%,#40566c99 35%,transparent 80%),radial-gradient(ellipse 110% 75% at 50% 0%,#dea0c7 0%,transparent 85%),radial-gradient(ellipse 110% 80% at 50% 100%,#416e74 0%,transparent 90%),#82728f;box-shadow:inset 0 0 12px 2px #ffffff80}
+.coach-journey-dashboard .coach-journey-top{margin:0;gap:12px}
+.coach-journey-composition{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,.8fr);align-items:center;gap:28px;margin:26px 0 18px}
+.coach-journey-story{min-width:0}
+.coach-journey-dashboard .coach-goal-heading{display:block;margin:0}
+.coach-journey-dashboard .coach-goal-icon{width:40px;height:44px;border-radius:15px;margin-bottom:20px;background:#ffffff12;border-color:#ffffff40}
+.coach-journey-dashboard .coach-goal-heading h2{font-size:clamp(34px,4vw,48px);line-height:1.06;letter-spacing:-1.4px;font-weight:400;margin:10px 0 0;color:#fff;max-width:15ch}
+.coach-journey-dashboard .coach-goal-caption{font-size:9px;letter-spacing:1.6px}
+.coach-journey-dashboard .coach-milestone{margin:24px 0 0;padding:18px 0 0;border:0;border-top:1px solid #ffffff25;border-radius:0;background:transparent;box-shadow:none}
+.coach-journey-dashboard .coach-milestone p{font-size:13px;line-height:1.7;color:#ffffffc5;max-width:44ch;margin:8px 0 0}
+.coach-journey-dashboard .coach-glass-dial{width:100%;max-width:300px;margin:0;align-self:center;justify-self:center}
+.coach-journey-dashboard .coach-dial-reading strong{font-size:62px;font-weight:300}
+.coach-journey-dashboard .coach-dial-reading>span{font-size:19px}
+.coach-journey-dashboard .coach-dial-reading small{font-size:11px;line-height:1.4;max-width:110px}
+.coach-journey-dashboard .coach-stage-rail{gap:0;border:1px solid #ffffff35;border-radius:22px;padding:6px;background:linear-gradient(135deg,#ffffff15,#ffffff06);backdrop-filter:blur(12px);margin:24px 0}
+.coach-journey-dashboard .coach-stage-tile{position:relative;min-height:76px;align-items:center;justify-content:center;text-align:center;padding:10px 7px;gap:5px;background:transparent;border:0;border-radius:17px;box-shadow:none;color:#ffffffb0;transform:none}
+.coach-journey-dashboard .coach-stage-tile[data-state=done]{background:transparent;color:#fff}
+.coach-journey-dashboard .coach-stage-tile[data-state=current]{background:#fff;color:#40566c;box-shadow:inset 0 1px 3px #fff}
+.coach-journey-dashboard .coach-stage-number{font-size:20px;line-height:1.1}
+.coach-journey-dashboard .coach-stage-tile strong{font-size:11px;font-weight:400}
+.coach-journey-dashboard .coach-stage-tile small{font-size:9px}
+.coach-journey-dashboard .coach-journey-actions{padding-top:0;gap:12px}
+.coach-journey-dashboard .coach-journey-actions>.btn{min-height:52px;justify-content:space-between;gap:24px;font-size:13px;border-radius:999px;padding:8px 9px 8px 20px}
+.coach-journey-dashboard .coach-journey-actions>.btn svg{width:34px;height:34px;border-radius:50%;padding:9px;box-sizing:border-box;flex-shrink:0;background:#40566c;color:#fff}
+.coach-journey-dashboard .coach-journey-actions>.btn:last-child svg{background:#fff;color:#40566c}
+/* One tool dock, preserving the three independent destinations. */
+.coach-action-grid{padding:8px;gap:0;border:1px solid #fff;border-radius:28px;background:linear-gradient(145deg,#ffffffd0,#ffffff50);box-shadow:inset 0 1px 3px #fff;margin:0 0 28px}
+.coach-action-grid>button{position:relative;display:flex;align-items:center;flex-direction:column;justify-content:center;text-align:center;gap:8px;min-height:126px;padding:16px 10px;border:0;border-right:1px solid #40566c12;border-radius:0;background:transparent;box-shadow:none;color:#40566c}
+.coach-action-grid>button:last-child{border-right:0}
+.coach-action-grid .coach-action-icon{width:44px;height:44px;display:grid;place-items:center;border:1px solid #fff;border-radius:16px;background:linear-gradient(145deg,#f3f0f7,#e0eeeb);box-shadow:inset 0 1px 3px #fff}
+.coach-action-grid .coach-goal-caption{font-size:8px;letter-spacing:1.1px}
+.coach-action-grid strong{font-size:12px;font-weight:500;line-height:1.3}
+.coach-action-grid .coach-action-arrow{position:absolute;top:12px;right:10px;opacity:.55;width:12px;height:12px}
+@media(min-width:1100px){
+ .coach-home{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+ .coach-home>.coach-view-switch{grid-column:1/-1}
+ .coach-home>.coach-welcome{grid-column:1;grid-row:2/4;align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:36px}
+ .coach-home .coach-welcome-object{width:360px;height:360px;top:12%;right:-70px}
+ .coach-home .coach-welcome h2{font-size:48px;max-width:12ch}
+ .coach-home .coach-home-metrics{margin-top:50px}
+ .coach-home>.coach-panel:not(.trainer-roster){grid-column:2}
+ .coach-home>.trainer-roster{grid-column:1/-1}
+ .coach-home .trainer-roster .member-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
+}
+@media(max-width:600px){
+ .coach-home{gap:18px}.coach-home .coach-welcome{padding:24px;min-height:360px}.coach-home .coach-welcome h2{font-size:38px;max-width:11ch}.coach-welcome-object{width:280px;height:280px;top:15px;right:-65px}.coach-home>.coach-panel{padding:22px}.coach-home .coach-home-metrics>div{padding:12px 4px}.coach-home .coach-home-metrics span{font-size:9px}.coach-home .coach-home-metrics strong{font-size:34px}
+ .coach-journey-dashboard{padding:24px}.coach-journey-composition{display:flex;flex-direction:column;gap:12px;margin:28px 0 0}.coach-journey-story{display:contents}.coach-journey-dashboard .coach-goal-heading{width:100%;position:relative;padding-right:48px}.coach-journey-dashboard .coach-goal-icon{position:absolute;top:0;right:0;margin:0}.coach-journey-dashboard .coach-goal-heading h2{font-size:36px}.coach-journey-dashboard .coach-milestone{order:3;width:100%;margin:0;padding-top:16px}.coach-journey-dashboard .coach-glass-dial{order:2;width:min(100%,270px);margin:-2px 0 -12px}.coach-journey-dashboard .coach-stage-rail{margin:22px 0}.coach-journey-dashboard .coach-stage-tile{min-height:76px;padding:10px 3px}.coach-journey-dashboard .coach-stage-tile strong{font-size:10px}.coach-journey-dashboard .coach-stage-tile small{font-size:8px}.coach-journey-dashboard .coach-journey-actions>.btn{font-size:12px;flex:1 1 160px;padding-left:18px;min-height:52px}.coach-journey-dashboard .coach-journey-actions>.btn svg{width:32px;height:32px}
+ .coach-action-grid>button{padding:16px 7px;min-height:130px}.coach-action-grid strong{font-size:11px;max-width:10ch}.coach-action-grid .coach-action-arrow{right:5px}
+}
+@media(max-width:360px){.coach-journey-dashboard{padding:21px 18px}.coach-journey-dashboard .coach-journey-top{gap:10px}.coach-journey-dashboard .coach-stage-tile strong{font-size:9px}.coach-journey-dashboard .coach-stage-tile small{font-size:8px}.coach-journey-dashboard .coach-dial-reading strong{font-size:56px}.coach-home .coach-welcome{padding:22px}.coach-home .coach-home-metrics span{font-size:8px}.coach-home .coach-welcome h2{font-size:34px}.coach-home .coach-filter-row{gap:5px}.coach-home .coach-filter-row>button{padding-inline:12px}}
+@media(hover:hover){.coach-action-grid>button:hover{transform:none;background:#ffffff60;border-radius:20px}.coach-home .coach-task-list>button:hover{background:#ffffff60}.coach-journey-dashboard .coach-stage-tile:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.coach-welcome-object{transform:none}}
+/* Keep the welcome object above the headline rather than across its letters. */
+@media(min-width:1100px){.coach-home>.coach-welcome{justify-content:flex-end}.coach-home .coach-welcome>.coach-eyebrow{position:absolute;top:36px;left:36px;z-index:1}.coach-home .coach-welcome-object{width:260px;height:260px;top:20px;right:8px}.coach-home .coach-welcome h2{margin-top:190px}.coach-home .coach-home-metrics{margin-top:32px}}
+@media(max-width:1099px){.coach-home .coach-welcome h2{max-width:9ch}.coach-welcome-object{width:230px;height:230px;top:30px;right:-65px;opacity:.7}}
+/* Keep the reading within the lens, with a quiet total and a separate label. */
+.coach-glass-dial .coach-dial-reading{inset:34% 25% auto;display:grid;grid-template-columns:max-content max-content;justify-content:center;align-items:baseline;column-gap:8px;row-gap:10px;flex-wrap:nowrap}
+.coach-canvas .coach-glass-dial .coach-dial-reading strong,.coach-journey-dashboard .coach-glass-dial .coach-dial-reading strong{font-size:48px;line-height:1;font-weight:300;letter-spacing:-1px}
+.coach-canvas .coach-glass-dial .coach-dial-reading>span,.coach-journey-dashboard .coach-glass-dial .coach-dial-reading>span{font-size:15px;line-height:1;letter-spacing:0;color:#ffffff9c}
+.coach-canvas .coach-glass-dial .coach-dial-reading small,.coach-journey-dashboard .coach-glass-dial .coach-dial-reading small{grid-column:1/-1;margin:0;max-width:110px;font-size:11px;line-height:1.4;justify-self:center;color:#ffffffcf}
+@media(max-width:360px){.coach-canvas .coach-glass-dial .coach-dial-reading strong,.coach-journey-dashboard .coach-glass-dial .coach-dial-reading strong{font-size:42px}.coach-glass-dial .coach-dial-reading{column-gap:6px;row-gap:9px}.coach-canvas .coach-glass-dial .coach-dial-reading>span,.coach-journey-dashboard .coach-glass-dial .coach-dial-reading>span{font-size:13px}.coach-canvas .coach-glass-dial .coach-dial-reading small,.coach-journey-dashboard .coach-glass-dial .coach-dial-reading small{font-size:10px}}
+/* Clear glass: visible background, reflective rims and a restrained caustic. */
+.coach-glass-dial .coach-dial-segment{stroke-width:15.5;filter:drop-shadow(0 2px 2px #10233218)}
+.coach-glass-dial g[data-active=true] .coach-dial-segment{filter:drop-shadow(0 2px 2px #10233228)}
+.coach-glass-dial .coach-dial-segment-light{stroke:#ffffff48;stroke-width:.65}
+.coach-glass-dial g[data-active=true] .coach-dial-segment-light{stroke:#ffffffdf;stroke-width:.9}
+.coach-canvas .coach-glass-dial::before,.coach-journey-dashboard .coach-glass-dial::before{background:linear-gradient(145deg,#ffffff16,#ffffff02 45%,#ffffff04 70%,#ffffff13);border:1px solid #ffffff35;border-top-color:#ffffff95;border-bottom-color:#ffffff60;box-shadow:inset 0 1px 3px #ffffff45,inset 0 -2px 4px #ffffff18,0 3px 10px #1023320c;backdrop-filter:blur(3px) saturate(1.2);-webkit-backdrop-filter:blur(3px) saturate(1.2)}
+/* Compact journey and contained directional actions. */
+.coach-journey-dashboard .coach-journey-composition{margin:18px 0 0;gap:20px;grid-template-columns:minmax(0,1fr) minmax(150px,.55fr)}
+.coach-journey-dashboard .coach-glass-dial{max-width:210px}
+.coach-journey-dashboard .coach-milestone{margin-top:18px;padding-top:14px}
+.coach-journey-dashboard .coach-stage-rail{margin:18px 0}
+.coach-journey-dashboard .coach-stage-tile{min-height:64px;padding:8px 6px;gap:4px}
+.coach-journey-dashboard .coach-journey-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.coach-journey-dashboard .coach-journey-actions>.btn{display:grid;grid-template-columns:minmax(0,1fr) 32px;align-items:center;width:100%;max-width:100%;min-width:0;min-height:50px;gap:10px;padding:8px 9px 8px 18px;text-align:left;white-space:normal;overflow:hidden}
+.coach-journey-dashboard .coach-journey-actions>.btn>span:first-child{min-width:0;line-height:1.35;overflow-wrap:anywhere}
+.coach-journey-dashboard .coach-journey-action-arrow{position:static;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#40566c;color:#fff}
+.coach-journey-dashboard .coach-journey-actions>.btn:last-child .coach-journey-action-arrow{background:#fff;color:#40566c}
+.coach-journey-dashboard .coach-journey-actions>.btn .coach-journey-action-arrow>svg{position:static;inset:auto;transform:none;width:18px;height:18px;min-width:0;padding:0;border:0;background:transparent;color:inherit;box-shadow:none;border-radius:0;margin:0}
+.coach-journey-dashboard .coach-glass-dial .coach-dial-reading strong{font-size:38px}
+.coach-journey-dashboard .coach-glass-dial .coach-dial-reading>span{font-size:12px}
+.coach-journey-dashboard .coach-glass-dial .coach-dial-reading small{font-size:9px}
+.coach-journey-dashboard .coach-dial-reading{row-gap:8px;column-gap:6px}
+@media(max-width:600px){
+ .coach-journey-dashboard{padding:22px}
+ .coach-journey-dashboard .coach-journey-composition{display:grid;grid-template-columns:minmax(0,1fr) 150px;align-items:center;gap:14px 8px;margin-top:18px}
+ .coach-journey-dashboard .coach-journey-story{display:contents}
+ .coach-journey-dashboard .coach-goal-heading{grid-column:1;grid-row:1;padding-right:0}
+ .coach-journey-dashboard .coach-goal-icon{position:static;width:30px;height:32px;border-radius:11px;margin:0 0 12px}
+ .coach-journey-dashboard .coach-goal-icon svg{width:18px;height:18px}
+ .coach-journey-dashboard .coach-goal-heading h2{font-size:28px;line-height:1.1;letter-spacing:-.8px}
+ .coach-journey-dashboard .coach-goal-caption{font-size:8px;letter-spacing:1px}
+ .coach-journey-dashboard .coach-glass-dial{grid-column:2;grid-row:1;order:initial;width:150px;max-width:100%;margin:0}
+ .coach-journey-dashboard .coach-milestone{grid-column:1/-1;grid-row:2;order:initial;margin:0;padding-top:14px}
+ .coach-journey-dashboard .coach-milestone p{font-size:12px;line-height:1.6;margin-top:7px}
+ .coach-journey-dashboard .coach-glass-dial .coach-dial-reading strong{font-size:27px}
+ .coach-journey-dashboard .coach-glass-dial .coach-dial-reading>span{font-size:10px}
+ .coach-journey-dashboard .coach-glass-dial .coach-dial-reading small{font-size:8px;line-height:1.25;max-width:65px}
+ .coach-journey-dashboard .coach-dial-reading{row-gap:6px;column-gap:4px}
+ .coach-journey-dashboard .coach-stage-tile{min-height:62px;padding:8px 3px}
+ .coach-journey-dashboard .coach-stage-number{font-size:17px}
+ .coach-journey-dashboard .coach-journey-actions{grid-template-columns:1fr}
+ .coach-journey-dashboard .coach-journey-actions>.btn{min-height:48px;font-size:12px}
+}
+@media(max-width:360px){.coach-journey-dashboard{padding:20px 18px}.coach-journey-dashboard .coach-journey-composition{grid-template-columns:minmax(0,1fr) 130px}.coach-journey-dashboard .coach-glass-dial{width:130px}.coach-journey-dashboard .coach-goal-heading h2{font-size:25px}.coach-journey-dashboard .coach-glass-dial .coach-dial-reading strong{font-size:24px}.coach-journey-dashboard .coach-glass-dial .coach-dial-reading>span{font-size:9px}.coach-journey-dashboard .coach-glass-dial .coach-dial-reading small{font-size:7px}.coach-journey-dashboard .coach-dial-reading{row-gap:5px;column-gap:3px}}
+/* A centred, moderately sized journey dial without the former tall spacing. */
+.coach-journey-dashboard .coach-journey-composition{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:16px}
+.coach-journey-dashboard .coach-journey-story{display:contents}
+.coach-journey-dashboard .coach-goal-heading{position:relative;grid-column:1;grid-row:1;padding-right:44px}
+.coach-journey-dashboard .coach-goal-icon{position:absolute;top:0;right:0;width:30px;height:32px;margin:0;border-radius:11px}
+.coach-journey-dashboard .coach-goal-icon svg{width:18px;height:18px}
+.coach-journey-dashboard .coach-goal-heading h2{font-size:30px;margin-top:7px;max-width:none}
+.coach-journey-dashboard .coach-glass-dial{grid-column:1;grid-row:2;order:initial;width:240px;max-width:100%;margin:0 auto -8px;justify-self:center}
+.coach-journey-dashboard .coach-milestone{grid-column:1;grid-row:3;order:initial;margin:0;padding-top:12px}
+.coach-journey-dashboard .coach-milestone p{font-size:12px;line-height:1.5;margin-top:6px}
+.coach-journey-dashboard .coach-stage-rail{margin:14px 0}
+.coach-journey-dashboard .coach-glass-dial .coach-dial-reading strong{font-size:42px}
+.coach-journey-dashboard .coach-glass-dial .coach-dial-reading>span{font-size:12px}
+.coach-journey-dashboard .coach-glass-dial .coach-dial-reading small{font-size:10px;max-width:95px}
+.coach-journey-dashboard .coach-dial-reading{row-gap:7px;column-gap:5px}
+@media(max-width:600px){.coach-journey-dashboard .coach-glass-dial{width:220px}.coach-journey-dashboard .coach-goal-heading h2{font-size:28px}.coach-journey-dashboard .coach-glass-dial .coach-dial-reading strong{font-size:38px}.coach-journey-dashboard .coach-glass-dial .coach-dial-reading>span{font-size:11px}.coach-journey-dashboard .coach-glass-dial .coach-dial-reading small{font-size:10px;max-width:90px}}
+@media(min-width:360px) and (max-width:600px){.coach-journey-dashboard .coach-journey-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.coach-journey-dashboard .coach-journey-actions>.btn{grid-template-columns:minmax(0,1fr) 28px;padding:8px 8px 8px 12px;gap:7px;font-size:11px}.coach-journey-dashboard .coach-journey-action-arrow{width:28px;height:28px}}
+@media(max-width:359px){.coach-journey-dashboard .coach-glass-dial{width:200px}.coach-journey-dashboard .coach-goal-heading h2{font-size:26px}.coach-journey-dashboard .coach-glass-dial .coach-dial-reading strong{font-size:36px}}
+/* The compact lens holds the count only; its caption sits in the open arc. */
+.coach-journey-dashboard .coach-dial-reading{inset:39% 22% auto;column-gap:8px;row-gap:0}
+.coach-journey-dashboard .coach-glass-dial .coach-dial-reading>span{font-size:11px}
+.coach-journey-dashboard .coach-dial-caption{position:absolute;top:83%;left:12%;right:12%;margin:0;text-align:center;font:400 10px/1.4 var(--font-urbanist),sans-serif;color:#ffffffcf;pointer-events:none}
+@media(max-width:359px){.coach-journey-dashboard .coach-dial-reading{column-gap:6px}.coach-journey-dashboard .coach-glass-dial .coach-dial-reading>span{font-size:10px}.coach-journey-dashboard .coach-dial-caption{font-size:9px}}
+/* Match the member glass navigation, with a readable active destination. */
+@media(max-width:760px){
+ nav.trainer-glass-nav{--nav-size:clamp(58px,16vw,68px);left:8px;right:8px;width:calc(100% - 16px);gap:8px;max-width:440px}
+ nav.trainer-glass-nav>.bottom-nav-tabs{padding:4px;border:1px solid #ffffff60;background:linear-gradient(155deg,#303237db,#16181cc2 45%,#24262adb);box-shadow:inset 0 1px 2px #ffffff8c,inset 1px 0 3px #ffffff33,inset 0 -1px 3px #ffffff4d,0 5px 18px #0a0c1038}
+ nav.trainer-glass-nav>.bottom-nav-tabs>button{flex:1 1 44px;min-width:44px;min-height:44px;padding:0 5px;gap:6px;color:#fff}
+ nav.trainer-glass-nav>.bottom-nav-tabs>button.selected{flex:2.6 1 auto;background:#fff;color:#171717;box-shadow:none;padding-inline:10px}
+ nav.trainer-glass-nav>.bottom-nav-tabs>button>svg{width:clamp(22px,6.5vw,30px);height:clamp(22px,6.5vw,30px);flex-shrink:0}
+ nav.trainer-glass-nav .bottom-nav-label{display:none}
+ nav.trainer-glass-nav button.selected .bottom-nav-label{display:block;min-width:0;overflow:visible;text-overflow:clip;font:600 clamp(12px,3.7vw,16px)/1 var(--font-urbanist),sans-serif;white-space:nowrap}
+ nav.trainer-glass-nav>.trainer-more-trigger{flex-shrink:0;align-self:stretch}
+ nav.trainer-glass-nav>.trainer-more-trigger>svg{width:30px;height:30px}
+}
+@media(max-width:359px){nav.trainer-glass-nav>.bottom-nav-tabs>button{padding-inline:3px}nav.trainer-glass-nav>.bottom-nav-tabs>button.selected{gap:5px;padding-inline:7px}nav.trainer-glass-nav button.selected .bottom-nav-label{font-size:12px}}
+/* Morph the original Hugeicons paths; the glass control stays stationary. */
+.trainer-menu-morph>path{transform-box:fill-box;transform-origin:center;transition:transform 220ms cubic-bezier(.16,1,.3,1),opacity 160ms ease;will-change:transform;}
+.trainer-menu-morph[data-open=true]>path:nth-of-type(1){transform:translateY(7px) rotate(45deg)}
+.trainer-menu-morph[data-open=true]>path:nth-of-type(2){transform:scaleX(.2);opacity:0}
+.trainer-menu-morph[data-open=true]>path:nth-of-type(3){transform:translateY(-7px) rotate(-45deg)}
+@media(prefers-reduced-motion:reduce){.trainer-menu-morph>path{transition:none;transition-duration:0s!important;will-change:auto}}
+/* Completed assessments are review records until the trainer explicitly edits. */
+.coach-assessment-mode{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px 0}
+.coach-assessment-mode p{margin:0;color:#667c91;font-size:12px;line-height:1.5}
+.coach-assessment-mode .btn{min-height:44px;font-size:12px}
+.coach-assessment-review dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;margin:8px 0 0}
+.coach-assessment-review dl>div{min-width:0;padding:20px 0;border-bottom:1px solid #40566c18}
+.coach-assessment-review dt{font-size:11px;line-height:1.5;color:#667c91}
+.coach-assessment-review dd{margin:8px 0 0;font:400 15px/1.6 var(--font-urbanist),sans-serif;color:#40566c;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){.coach-assessment-review dl{grid-template-columns:minmax(0,1fr)}.coach-assessment-review dl>div{padding:16px 0}}

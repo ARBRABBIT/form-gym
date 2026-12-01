@@ -460,7 +460,7 @@ export default function JournalApp() {
     if (healthSection)
       return <HealthOverview {...props} detail={healthSection} />;
     if (view === "library" || view === "trainer-library")
-      return <WorkoutLibrary {...props} />;
+      return <WorkoutLibrary {...props} trainerMode={trainer} />;
     if (["membership","classes","attendance","meal-plan","feedback","inbox"].includes(view)) return <MemberStudio {...props} view={view}/>;
     if (trainer)
       return (

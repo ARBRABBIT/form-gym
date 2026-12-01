@@ -20,7 +20,6 @@ import {
 } from "@/lib/model";
 import { TextLink, Button } from "./ui";
 import DatePicker from "./date-picker";
-import DateStrip from "./date-strip";
 import HealthOverview from "./health-overview";
 import BodyCompositionCard from "./body-composition-card";
 import WaterCard from "./water-card";
@@ -74,11 +73,6 @@ export default function Dashboard({
           </span>
         </div>
       </div>
-      <DateStrip
-        value={date}
-        onChange={setDate}
-        hasPlan={(key) => !!data.plans[`alex:${key}`]}
-      />
       <HealthOverview
         healthMemberId={healthMemberId}
         trainerMode={trainerMode}

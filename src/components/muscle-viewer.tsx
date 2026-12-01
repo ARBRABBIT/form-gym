@@ -12,14 +12,14 @@ import { addMuscleFiberCoordinates, createMuscleSurface, matchHeadSurface } from
 type Region = { muscle: MuscleGroup; meshNames: string[] };
 type ViewerApi = { view: (back: boolean) => void; frame: (upper: boolean) => void; rotate: (angle: number) => void; paint: () => void };
 
-export default function MuscleViewer({ muscles, selected, onSelect }: { muscles: MuscleActivity[]; selected: MuscleGroup | null; onSelect: (group: MuscleGroup) => void }) {
+export default function MuscleViewer({ muscles, selected, onSelect, compact=false, initialFraming="full" }: { muscles: MuscleActivity[]; selected: MuscleGroup | null; onSelect: (group: MuscleGroup) => void; compact?:boolean; initialFraming?:"full"|"upper" }) {
   const host = useRef<HTMLDivElement>(null);
   const api = useRef<ViewerApi | null>(null);
   const current = useRef({ muscles, selected, onSelect });
   current.current = { muscles, selected, onSelect };
   const [state, setState] = useState<"loading" | "ready" | "unavailable">("loading");
   const [view, setView] = useState("front");
-  const [framing, setFraming] = useState("full");
+  const [framing, setFraming] = useState(initialFraming);
   const descriptionId = useId();
 
   useEffect(() => {
@@ -40,12 +40,13 @@ export default function MuscleViewer({ muscles, selected, onSelect }: { muscles:
     renderer.toneMappingExposure = 1;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.domElement.tabIndex = 0;
+    renderer.domElement.tabIndex = compact ? -1 : 0;
     renderer.domElement.setAttribute("role", "img");
-    renderer.domElement.setAttribute("aria-label", "Rotatable 3D anatomical muscle model. Green highlights show primary and assisting muscle focus. The workout summary identifies planned or completed status.");
+    renderer.domElement.setAttribute("aria-label", compact ? "3D anatomical preview of planned muscle focus. Green highlights show primary and assisting muscles in the assigned workout." : "Rotatable 3D anatomical muscle model. Green highlights show primary and assisting muscle focus. The workout summary identifies planned or completed status.");
     renderer.domElement.setAttribute("aria-describedby", descriptionId);
     element.appendChild(renderer.domElement);
     const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enabled = !compact;
     controls.enablePan = false;
     controls.enableZoom = true;
     controls.minZoom = .8;
@@ -62,7 +63,7 @@ export default function MuscleViewer({ muscles, selected, onSelect }: { muscles:
     const portraitFill = new THREE.DirectionalLight(0xffffff, 1.3); portraitFill.position.set(3, 3, 5); scene.add(portraitFill);
     const front = new THREE.DirectionalLight(0xffffff, .8); front.position.set(0, 1, 4); scene.add(front);
     const meshes: THREE.Mesh[] = [];
-    let upperBody = false;
+    let upperBody = initialFraming === "upper";
     const render = () => { if (!disposed) renderer.render(scene, camera); };
     const resize = () => {
       const width = element.clientWidth, height = element.clientHeight;
@@ -81,7 +82,8 @@ export default function MuscleViewer({ muscles, selected, onSelect }: { muscles:
       let highlighted = 0;
       meshes.forEach(mesh => {
         const group = mesh.userData.muscle as MuscleGroup | undefined;
-        const load = group ? groups.get(group) : undefined;
+        // Compact coaching previews isolate the selected group; full workout maps retain all activity.
+        const load = group && (!compact || current.current.selected === group) ? groups.get(group) : undefined;
         const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
         if (load && materials.some(material => material.userData.tissue)) highlighted++;
         materials.forEach(base => {
@@ -115,12 +117,14 @@ export default function MuscleViewer({ muscles, selected, onSelect }: { muscles:
       frame: upper => { upperBody = upper; setFraming(upper ? "upper" : "full"); setCamera(camera.position.z < 0); },
     };
     const keydown = (event: KeyboardEvent) => {
+      if(compact)return;
       if (event.key === "ArrowLeft" || event.key === "ArrowRight") { event.preventDefault(); rotate(event.key === "ArrowLeft" ? -.3 : .3); }
       if (event.key === "Home") { event.preventDefault(); api.current?.frame(false); api.current?.view(false); }
     };
     let pointerStart = { x: 0, y: 0 };
     const pointerdown = (event: PointerEvent) => { pointerStart = { x: event.clientX, y: event.clientY }; };
     const pointerup = (event: PointerEvent) => {
+      if(compact)return;
       if (Math.hypot(event.clientX - pointerStart.x, event.clientY - pointerStart.y) > 6) { setView("free"); return; }
       const rect = renderer.domElement.getBoundingClientRect();
       const ray = new THREE.Raycaster();
@@ -198,23 +202,28 @@ export default function MuscleViewer({ muscles, selected, onSelect }: { muscles:
       renderer.domElement.removeEventListener("webglcontextlost", contextLost);
       disposeModel(scene); key.shadow.dispose(); renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove();
     };
-  }, [descriptionId]);
+  }, [descriptionId,compact,initialFraming]);
 
   useEffect(() => { api.current?.paint(); }, [muscles, selected]);
-  return <div className="muscle-viewer" data-view={view} data-framing={framing}>
-    <div className="muscle-framing-controls" aria-label="Model framing"><button type="button" disabled={state !== "ready"} aria-pressed={framing === "full"} onClick={() => api.current?.frame(false)}>Full body</button><button type="button" disabled={state !== "ready"} aria-pressed={framing === "upper"} onClick={() => api.current?.frame(true)}>Upper body</button></div>
+  useEffect(() => {
+    if (!compact || state !== "ready") return;
+    const back = selected !== null && ["triceps", "rear-shoulders", "lats", "traps", "traps-middle", "lowerback", "glutes", "hamstrings", "calves"].includes(selected);
+    api.current?.view(back);
+  }, [compact, selected, state]);
+  return <div className={`muscle-viewer${compact?" muscle-viewer-compact":""}`} data-view={view} data-framing={framing}>
+    {!compact&&<div className="muscle-framing-controls" aria-label="Model framing"><button type="button" disabled={state !== "ready"} aria-pressed={framing === "full"} onClick={() => api.current?.frame(false)}>Full body</button><button type="button" disabled={state !== "ready"} aria-pressed={framing === "upper"} onClick={() => api.current?.frame(true)}>Upper body</button></div>}
     <div ref={host} className="muscle-stage" data-model-state={state}>
       {state === "loading" && <div className="muscle-viewer-loading" role="status">Loading 3D anatomy…</div>}
-      {state === "unavailable" && <div className="muscle-viewer-fallback"><img src="/images/anatomy-front.png" alt="Front anatomy reference" /><p>3D is unavailable on this device. Your trained muscles are listed alongside.</p></div>}
+      {state === "unavailable" && <div className="muscle-viewer-fallback"><img src="/images/anatomy-front.png" alt="Front anatomy reference" /><p>{compact?"3D preview is unavailable. Planned muscle groups are listed below.":"3D is unavailable on this device. Your trained muscles are listed alongside."}</p></div>}
     </div>
-    <div className="muscle-view-controls" aria-label="Model view controls">
+    {!compact&&<div className="muscle-view-controls" aria-label="Model view controls">
       <button type="button" aria-label="Rotate model left" disabled={state !== "ready"} onClick={() => api.current?.rotate(-.35)}><ArrowLeft size={17} /></button>
       <button type="button" aria-pressed={view === "front"} disabled={state !== "ready"} onClick={() => api.current?.view(false)}>Front</button>
       <button type="button" aria-pressed={view === "back"} disabled={state !== "ready"} onClick={() => api.current?.view(true)}>Back</button>
       <button type="button" aria-label="Reset model view" disabled={state !== "ready"} onClick={() => { api.current?.frame(false); api.current?.view(false); }}><RotateCcw size={17} /></button>
       <button type="button" aria-label="Rotate model right" disabled={state !== "ready"} onClick={() => api.current?.rotate(.35)}><ArrowRight size={17} /></button>
-    </div>
-    <p className="muscle-view-hint" id={descriptionId}>Drag to rotate · Pinch or scroll to zoom · Arrow keys to turn · Home to reset{selected ? ` · ${muscleLabels[selected]}` : ""}</p>
+    </div>}
+    <p className="muscle-view-hint" id={descriptionId}>{compact?"Select a planned muscle to highlight it. Selecting it again clears the preview. This is not a live measurement.":"Drag to rotate · Pinch or scroll to zoom · Arrow keys to turn · Home to reset"}{selected ? ` · ${muscleLabels[selected]}` : ""}</p>
   </div>;
 }
 

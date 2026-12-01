@@ -1,0 +1,30 @@
+/* A single editable measurement instrument, not ten pill-shaped fields. */
+.transformation-sheet .measurement-composer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px 14px;border:1px solid #ffffffc0;border-radius:26px;background:radial-gradient(ellipse at 0% 0%,#b0a3cf20,transparent 80%),radial-gradient(ellipse at 100% 100%,#c5e5df50,transparent 90%),#ffffff40;box-shadow:inset 0 1px 3px #fff;min-width:0}
+.transformation-sheet .measurement-reading{display:block;min-width:0;margin:0;padding:16px 18px 12px;border-bottom:1px solid #40566c18;color:#40566c}
+.transformation-sheet .measurement-reading:nth-child(odd){border-right:1px solid #40566c18}
+.transformation-sheet .measurement-reading:nth-last-child(-n+2){border-bottom:0}
+.transformation-sheet .measurement-reading>span:first-child{display:block;font:400 12px/1.4 var(--font-urbanist),sans-serif;color:#667c91;margin-bottom:6px}
+.measurement-reading-value{display:flex;align-items:baseline;gap:6px;min-width:0}
+.transformation-sheet .measurement-reading-value input{display:block;flex:1 1 0;width:0;min-width:0;max-width:100%;min-height:44px;margin:0;padding:4px 0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#40566c;font:400 32px/1.1 var(--font-roboto-condensed),sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}
+.transformation-sheet .measurement-reading-value input::placeholder{color:#8292a2;opacity:.7}
+.transformation-sheet .measurement-reading-value input:focus{outline:2px solid #718398;outline-offset:3px;background:transparent;border:0;border-radius:4px;box-shadow:none}
+.measurement-reading-value input::-webkit-inner-spin-button,.measurement-reading-value input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.measurement-reading-value small{font:400 12px/1.3 var(--font-urbanist),sans-serif;color:#667c91;flex-shrink:0}
+@media(max-width:600px){.transformation-sheet .measurement-composer{padding:6px 8px}.transformation-sheet .measurement-reading{padding:14px 12px 10px}.transformation-sheet .measurement-reading-value input{font-size:30px}.transformation-sheet .measurement-reading>span:first-child{font-size:11px}}
+@media(max-width:359px){.transformation-sheet .measurement-composer{padding:6px}.transformation-sheet .measurement-reading{padding:12px 10px 8px}.transformation-sheet .measurement-reading-value input{font-size:28px}.measurement-reading-value{gap:4px}.measurement-reading-value small{font-size:11px}}
+/* Monthly comparisons share the quiet editable-reading treatment. */
+.monthly-measurement-ledger{min-width:0;color:#40566c}
+.monthly-measurement-ledger .measurement-header,.monthly-measurement-ledger .measurement-row{grid-template-columns:minmax(0,1.1fr) minmax(0,.85fr) minmax(0,1fr);gap:18px}
+.monthly-measurement-ledger .measurement-header{font:400 11px/1.4 var(--font-urbanist),sans-serif;padding:12px 0;border-color:#40566c18;color:#667c91}
+.journal-detail-screen .monthly-measurement-ledger .measurement-row,.monthly-measurement-ledger .measurement-row{min-height:60px;padding:8px 0;border-color:#40566c18}
+.monthly-measurement-ledger .measurement-row>label{font:400 13px/1.4 var(--font-urbanist),sans-serif;color:#40566c;min-width:0}
+.monthly-measurement-ledger .measurement-row small{font-size:10px;color:#667c91;margin-left:5px}
+.journal-detail-screen .monthly-measurement-ledger .measurement-row input,.monthly-measurement-ledger .measurement-row input{display:block;width:100%;min-width:0;max-width:100%;min-height:44px;margin:0;padding:4px 0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#40566c;font:400 28px/1.2 var(--font-roboto-condensed),sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}
+.journal-detail-screen .monthly-measurement-ledger .measurement-row input:focus,.monthly-measurement-ledger .measurement-row input:focus{background:transparent;outline:2px solid #718398;outline-offset:2px;border:0;border-radius:4px;box-shadow:none}
+.monthly-measurement-ledger .measurement-row input::placeholder{color:#8292a2;opacity:.7}
+.monthly-measurement-ledger input::-webkit-inner-spin-button,.monthly-measurement-ledger input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.monthly-measurement-ledger .measurement-previous{font:400 24px/1.2 var(--font-roboto-condensed),sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#667c91;min-width:0;overflow-wrap:anywhere}
+.monthly-measurement-ledger .measurement-previous[data-missing=true]{font:400 11px/1.4 var(--font-urbanist),sans-serif;letter-spacing:0;color:#8292a2}
+.monthly-measurement-ledger>.helper{font-size:11px;line-height:1.6;margin-top:16px}
+@media(max-width:760px){.monthly-measurement-ledger .measurement-header,.monthly-measurement-ledger .measurement-row{gap:12px}.journal-detail-screen .monthly-measurement-ledger .measurement-row input,.monthly-measurement-ledger .measurement-row input{font-size:26px}.monthly-measurement-ledger .measurement-previous{font-size:23px}.monthly-measurement-ledger .measurement-row>label{font-size:12px}}
+@media(max-width:359px){.monthly-measurement-ledger .measurement-header,.monthly-measurement-ledger .measurement-row{gap:8px}.monthly-measurement-ledger .measurement-header{font-size:10px}.monthly-measurement-ledger .measurement-row>label{font-size:11px}.monthly-measurement-ledger .measurement-row small{margin-left:4px;font-size:9px}}

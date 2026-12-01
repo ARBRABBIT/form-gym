@@ -74,7 +74,7 @@
 @media(min-width:900px){.coach-home{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.coach-view-switch,.coach-welcome,.coach-home>.trainer-roster{grid-column:1/-1}.coach-home>.coach-panel{margin:0}.coach-welcome h2{font-size:38px}.coach-welcome p{max-width:60ch}.coach-home-metrics{max-width:620px}}
 @media(max-width:520px){.coach-panel,.coach-welcome,.coach-journey-card{padding:20px}.coach-welcome h2{font-size:31px}.coach-home-metrics{gap:10px}.coach-home-metrics strong{font-size:27px}.coach-home-metrics span{font-size:10px}.coach-home-metrics>div{gap:4px}.coach-step-nav{gap:4px}.coach-step-nav>button{font-size:9px;border-radius:12px;min-height:62px}.coach-step-nav>button>span{font-size:17px}.coach-plan-grid{grid-template-columns:1fr}.coach-journey-actions>.btn,.coach-form-actions>.btn{flex:1 1 130px}.coach-quick-actions>.btn{flex:1 1 100px}.coach-panel>header{flex-wrap:wrap}.coach-home .member-avatar{width:42px;height:46px}.coach-home .member-list>button{gap:10px}.coach-time{width:48px;font-size:18px}}
 
-.trainer-more-popover{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:12px;width:180px;height:116px;bottom:calc(var(--nav-size) + 36px + env(safe-area-inset-bottom,0px))}.trainer-more-popover>.trainer-more-tile{position:static;right:auto;bottom:auto}.trainer-member-detail nav.trainer-glass-nav .bottom-nav-label{display:none!important}
+.trainer-more-popover{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:12px;width:180px;height:116px;bottom:calc(var(--nav-size) + 36px + env(safe-area-inset-bottom,0px))}.trainer-more-popover>.trainer-more-tile{position:static;right:auto;bottom:auto}
 
 .coach-home .member-avatar{color:#657c90}
 

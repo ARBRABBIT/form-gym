@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode, type ChangeEvent } from "react";
+import { SuggestedInput } from "./selection-controls";
 import {requestWorkflowNavigation} from "@/lib/workflow-navigation";
 import { X, ArrowLeft, ArrowUpRight, Plus } from "./icons";
 import gsap from "gsap";
@@ -41,6 +42,7 @@ export function Field({
   min,
   max,
   step,
+  suggestions,
 }: {
   label: string;
   value: string;
@@ -51,23 +53,17 @@ export function Field({
   min?: string;
   max?: string;
   step?: string;
+  suggestions?: readonly string[];
 }) {
+  const choices=suggestions;
+  const inputProps={type,value,onChange:(event:ChangeEvent<HTMLInputElement>)=>onChange(event.target.value),placeholder,required,min:min??(type==='number'?'0':undefined),max,step:step??(type==='number'?'any':undefined)};
   return (
     <label className="field">
       <span>
         {label}
         {required && " *"}
       </span>
-      <input
-        type={type}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        required={required}
-        min={min ?? (type === "number" ? "0" : undefined)}
-        max={max}
-        step={step ?? (type === "number" ? "any" : undefined)}
-      />
+      {choices?.length?<SuggestedInput {...inputProps} options={choices}/>:<input {...inputProps}/>}
     </label>
   );
 }

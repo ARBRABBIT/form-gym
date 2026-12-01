@@ -1,0 +1,28 @@
+/* Food entry reads as one composition, with native editable values. */
+.food-entry-composer{display:grid;gap:16px;min-width:0;color:#40566c}
+.food-entry-identity{min-width:0;padding:4px 2px 8px}
+.food-entry-composer label{display:block;min-width:0;margin:0;font-family:var(--font-urbanist),sans-serif}
+.food-entry-composer label>span{display:block;font-size:12px;line-height:1.4;color:#667c91;margin-bottom:8px}
+.food-entry-product>span small{font-size:inherit}
+.food-entry-composer input{display:block;width:100%;min-width:0;max-width:100%;min-height:44px;margin:0;padding:4px 0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#40566c;outline-offset:4px}
+.food-entry-composer input:focus{border:0;background:transparent;box-shadow:none;outline:2px solid #718398;border-radius:4px}
+.food-entry-composer input::placeholder{color:#8292a2;opacity:1}
+.food-entry-composer .food-entry-product input{font:400 28px/1.2 var(--font-urbanist),sans-serif;letter-spacing:-.7px;padding-bottom:10px}
+.food-entry-composer .food-entry-serving{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:10px;padding-top:10px;margin-top:10px;border-top:1px solid #40566c18}
+.food-entry-composer .food-entry-serving>span{margin:0;font-size:11px}
+.food-entry-composer .food-entry-serving input{font:400 14px/1.4 var(--font-urbanist),sans-serif;padding:6px 0}
+.food-entry-composer .food-entry-energy{padding:22px 24px;border:1px solid #fff;border-radius:28px;background:radial-gradient(ellipse 110% 110% at 30% 20%,#b0a3cf60,transparent 90%),radial-gradient(ellipse at 100% 100%,#c5e5df,transparent 90%),#e0e6f3;box-shadow:inset 0 0 10px 2px #ffffffa0}
+.food-entry-composer .food-entry-energy>span{font-size:14px;margin-bottom:12px;color:#40566c}
+.food-entry-reading{display:flex;align-items:baseline;gap:6px;min-width:0}
+.food-entry-composer .food-entry-reading input{flex:1 1 0;width:0;font:400 40px/1.1 var(--font-roboto-condensed),sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;min-height:48px;appearance:textfield;-moz-appearance:textfield}
+.food-entry-composer .food-entry-reading input::-webkit-inner-spin-button,.food-entry-composer .food-entry-reading input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.food-entry-reading small{font:400 12px/1.3 var(--font-urbanist),sans-serif;color:#667c91;flex-shrink:0}
+.food-entry-composer .food-entry-energy .food-entry-reading{max-width:220px}
+.food-entry-composer .food-entry-energy input{font-size:52px;min-height:60px}
+.food-entry-macros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:20px 12px;border:1px solid #fff;border-radius:26px;background:linear-gradient(145deg,#ffffffb0,#ffffff40);box-shadow:inset 0 1px 3px #fff}
+.food-entry-composer .food-entry-macro{padding:0 12px;border-right:1px solid #40566c18}
+.food-entry-composer .food-entry-macro:last-child{border-right:0}
+.food-entry-composer .food-entry-macro>span{font-size:11px;margin-bottom:10px}
+.food-entry-composer .food-entry-macro input{font-size:32px}
+.food-entry-composer>.btn{min-height:50px;border-radius:999px;justify-content:space-between;margin-top:4px}
+@media(max-width:359px){.food-entry-composer{gap:14px}.food-entry-composer .food-entry-energy{padding:20px}.food-entry-macros{padding:18px 6px}.food-entry-composer .food-entry-macro{padding-inline:8px}.food-entry-composer .food-entry-macro input{font-size:28px}.food-entry-composer .food-entry-product input{font-size:25px}.food-entry-reading{gap:4px}}

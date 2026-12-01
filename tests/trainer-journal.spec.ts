@@ -392,15 +392,8 @@ test("More opens an icon-only menu with motion, focus handling and preserved pag
     exact: true,
   });
   const more = nav.getByRole("button", { name: "More", exact: true });
-  await expect
-    .poll(() =>
-      nav
-        .locator(".bottom-nav-label")
-        .evaluateAll((labels) =>
-          labels.every((label) => getComputedStyle(label).display === "none"),
-        ),
-    )
-    .toBeTruthy();
+  await expect(nav.locator("button.selected .bottom-nav-label")).toBeVisible();
+  for (const label of await nav.locator("button:not(.selected) .bottom-nav-label").all()) await expect(label).toBeHidden();
   await more.click();
   const popup = page.getByRole("dialog", {
     name: "More member tools",
