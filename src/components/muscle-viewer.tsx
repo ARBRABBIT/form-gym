@@ -54,17 +54,20 @@ export default function MuscleViewer({ muscles, selected, onSelect, compact=fals
     controls.minPolarAngle = Math.PI * .3;
     controls.maxPolarAngle = Math.PI * .7;
     scene.add(new THREE.HemisphereLight(0xf4f5f7, 0x98949b, 1.45));
+    // Keep the portrait softboxes relative to the viewer when inspecting either side.
+    const portraitLighting = new THREE.Group();
+    scene.add(portraitLighting);
     const key = new THREE.DirectionalLight(0xffffff, 1.3); key.position.set(-3, 3, 5); key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024); key.shadow.camera.left = -1.5; key.shadow.camera.right = 1.5; key.shadow.camera.top = 1.5; key.shadow.camera.bottom = -1.5; key.shadow.normalBias = .008;
     key.shadow.camera.updateProjectionMatrix();
-    scene.add(key);
-    const fill = new THREE.DirectionalLight(0xc5e5e3, 1.2); fill.position.set(3, 1, -3); scene.add(fill);
+    portraitLighting.add(key);
+    const fill = new THREE.DirectionalLight(0xc5e5e3, 1.2); fill.position.set(3, 1, -3); portraitLighting.add(fill);
     // Equal neutral softboxes avoid a dark or cool-tinted half of the face.
-    const portraitFill = new THREE.DirectionalLight(0xffffff, 1.3); portraitFill.position.set(3, 3, 5); scene.add(portraitFill);
-    const front = new THREE.DirectionalLight(0xffffff, .8); front.position.set(0, 1, 4); scene.add(front);
+    const portraitFill = new THREE.DirectionalLight(0xffffff, 1.3); portraitFill.position.set(3, 3, 5); portraitLighting.add(portraitFill);
+    const front = new THREE.DirectionalLight(0xffffff, .8); front.position.set(0, 1, 4); portraitLighting.add(front);
     const meshes: THREE.Mesh[] = [];
     let upperBody = initialFraming === "upper";
-    const render = () => { if (!disposed) renderer.render(scene, camera); };
+    const render = () => { if (!disposed) { portraitLighting.quaternion.copy(camera.quaternion); renderer.render(scene, camera); } };
     const resize = () => {
       const width = element.clientWidth, height = element.clientHeight;
       if (!width || !height) return;

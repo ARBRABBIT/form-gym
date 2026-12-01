@@ -113,6 +113,7 @@ test('planned muscle preview starts neutral and isolates the selected group with
  const stage=preview.locator('.muscle-stage');
  await expect(stage).toHaveAttribute('data-model-state','ready',{timeout:45000});
  await expect(stage).toHaveAttribute('data-highlighted-count','0');
+ await expect(page.locator('.coach-session-time-fact')).toHaveCSS('backdrop-filter','blur(18px) saturate(1.1)');
  const choices=page.locator('.coach-focus-choices');
  const manifest=await (await page.request.get('/anatomy/manifest.json')).json();
  const count=(muscle:string)=>manifest.regions.filter((region:{muscle:string})=>region.muscle===muscle).reduce((total:number,region:{meshNames:string[]})=>total+region.meshNames.length,0);
