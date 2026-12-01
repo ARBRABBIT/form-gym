@@ -257,6 +257,8 @@ test("trainer has complete health, journal, food, water and progress navigation 
 test("five tabs, Overview-only date strip and detail Back preserve member context", async ({
   page,
 }) => {
+  // Keep the previous-day check away from the first day of a month.
+  await page.clock.setFixedTime(new Date("2026-11-27T06:30:00Z"));
   await page.goto("/");
   await page.getByRole("button", { name: "Log in", exact: true }).click();
   await page

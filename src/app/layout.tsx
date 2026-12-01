@@ -30,6 +30,7 @@ import "./trainer-workspace.css";
 import "./trainer-transformation.css";
 import "./trainer-coaching.css";
 import "./trainer-coaching-canvas.css";
+import "./trainer-coaching-instruments.css";
 
 const urbanist = localFont({
   src: "../../public/fonts/Urbanist-Variable.ttf",
