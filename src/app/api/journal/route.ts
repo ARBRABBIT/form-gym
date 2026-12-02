@@ -7,6 +7,7 @@ import {
 } from "@/lib/accounts";
 import { sameOrigin } from "@/lib/whoop";
 import { validJournal } from "@/lib/journal-validation";
+import {recordTrainerChange,recordMemberChange} from "@/lib/trainer-change-history";
 import type { Store } from "@/lib/model";
 export const runtime = "nodejs";
 const json = (body: object, status = 200) =>
@@ -20,6 +21,7 @@ export async function GET(request: NextRequest) {
   return json(readJournal(id) || { error: "Journal not found." });
 }
 const allowed = new Set([
+  "memberSessionCheckIns",
   "coachingAssessment",
   "coachingSessions",
   "coachingWeeklyFeedback",
@@ -86,7 +88,8 @@ export async function PATCH(request: NextRequest) {
         db.exec("ROLLBACK");
         return json({ error: "Journal not found." }, 404);
       }
-      const data = saved.data as unknown as Record<string, unknown>;
+      const original = structuredClone(saved.data);
+      let data = saved.data as unknown as Record<string, unknown>;
       if (
         changes.some(
           (c) =>
@@ -114,6 +117,8 @@ export async function PATCH(request: NextRequest) {
           400,
         );
       }
+      if(actor.role==="trainer"&&actor.id!==id)data=recordTrainerChange(original,data as Store,actor) as unknown as Record<string,unknown>;
+      if(actor.role==="member"&&actor.id===id)data=recordMemberChange(original,data as Store,actor) as unknown as Record<string,unknown>;
       // Account identity and sample mode cannot be replaced through journal edits.
       data.sampleData = false;
       const at = new Date().toISOString();

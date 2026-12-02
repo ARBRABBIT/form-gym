@@ -22,6 +22,8 @@ import {
   type SetCompletions,
 } from "@/lib/model";
 import { Button, Field, TextArea, Section, PageHeading, AddButton } from "./ui";
+import {catalogExercise} from "@/lib/exercise-catalog";
+import {ExerciseBrowser,PreviousExercise,RestTimer,ProgressionReview,type CoachWorkoutContext} from "./trainer-exercise-tools";
 import WorkoutTemplatePicker from "./workout-template-picker";
 import { playFeedback, cancelFeedback } from "@/lib/interaction-feedback";
 import WorkoutMuscleModel from "./workout-muscle-model";
@@ -54,7 +56,7 @@ export function WorkoutScreen(p: ScreenProps & { onSaved?: () => void }) {
   const key = `alex:${date}`,
     plan = data.plans[key],
     saved = data.logs[key];
-  const [tab, setTab] = useState(p.trainerMode ? "log" : "plan"),
+  const [tab, setTab] = useState(p.trainerMode||p.memberTools ? "log" : "plan"),
     [draft, setDraft] = useState<Workout>(() =>
       saved ? structuredClone(saved) : newActual(plan),
     ),
@@ -85,7 +87,7 @@ export function WorkoutScreen(p: ScreenProps & { onSaved?: () => void }) {
         ...s.setCompletions,
         [key]: {
           ...s.setCompletions?.[key],
-          [exerciseId]: Array.from({ length: 6 }, (_, i) =>
+          [exerciseId]: Array.from({ length: draft.exercises.find(e=>e.id===exerciseId)?.sets.length||6 }, (_, i) =>
             i === setIndex
               ? complete
               : !!s.setCompletions?.[key]?.[exerciseId]?.[i],
@@ -130,7 +132,7 @@ export function WorkoutScreen(p: ScreenProps & { onSaved?: () => void }) {
         }
         back={() => p.navigate("overview")}
       />
-      {!p.trainerMode && (
+      {!p.trainerMode && !p.memberTools && (
         <div className="filter-bar">
           <Field
             label="Workout date"
@@ -180,6 +182,7 @@ export function WorkoutScreen(p: ScreenProps & { onSaved?: () => void }) {
       </div>
       <WorkoutMuscleModel
         trainerMode={p.trainerMode}
+        completedFocus={!!p.memberTools}
         plan={plan}
         saved={saved}
         completions={data.setCompletions?.[key]}
@@ -283,7 +286,8 @@ export function WorkoutScreen(p: ScreenProps & { onSaved?: () => void }) {
               setDirty(true);
               setDraft(next);
             }}
-            selectionMode={!!p.trainerMode}
+            selectionMode={!!p.trainerMode||!!p.memberTools}
+            coachContext={p.trainerMode||p.memberTools?{data,date,memberKey:p.trainerScope||p.healthMemberId||"sample-alex"}:undefined}
             plan={draft.planSnapshot || plan}
             completions={data.setCompletions?.[key] || {}}
             onToggleSet={toggleSet}
@@ -312,6 +316,8 @@ export function WorkoutScreen(p: ScreenProps & { onSaved?: () => void }) {
 export function Trainer(
   p: ScreenProps & {
     embedded?: boolean;
+    hubSection?: "plan" | "log";
+    onEditLog?: () => void;
     editingPage?: boolean;
     onEditRequested?: () => void;
     onCloseEditor?: () => void;
@@ -321,14 +327,17 @@ export function Trainer(
   const key = `alex:${date}`,
     plan = data.plans[key],
     log = data.logs[key];
-  const [tab, setTab] = useState<"plan" | "log">("plan");
+  const [tab, setTab] = useState<"plan" | "log">(p.hubSection||"plan");
   const [editing, setEditing] = useState(!!p.editingPage);
   const [draft, setDraft] = useState<Workout>(() =>
     plan ? structuredClone(plan) : emptyWorkout(),
   );
+  const [reviewedPlan,setReviewedPlan]=useState(()=>JSON.stringify(plan??emptyWorkout()));
+  const planChanged=!!p.trainerMode&&editing&&reviewedPlan!==JSON.stringify(plan??emptyWorkout());
   useEffect(() => {
     setEditing(!!p.editingPage);
     setDraft(plan ? structuredClone(plan) : emptyWorkout());
+    setReviewedPlan(JSON.stringify(plan??emptyWorkout()));
   }, [date, p.editingPage]);
   const unsavedTrainer = useUnsavedGuard(editing && JSON.stringify(draft) !== JSON.stringify(plan ?? emptyWorkout()));
   const beginEdit = () => {
@@ -337,9 +346,11 @@ export function Trainer(
       return;
     }
     setDraft(plan ? structuredClone(plan) : emptyWorkout());
+    setReviewedPlan(JSON.stringify(plan??emptyWorkout()));
     setEditing(true);
   };
   const save = () => {
+    if(planChanged)return;
     update(
       (store) => ({
         ...store,
@@ -361,18 +372,18 @@ export function Trainer(
     <>
       {unsavedTrainer}
       <PageHeading
-        title="Training plan & actuals"
-        description="Adjust the assignment, then compare it with the member’s submitted session."
+        title={p.hubSection?(tab==='plan'?'Assigned plan':'Actual workout log'):"Training plan & actuals"}
+        description={p.hubSection?(tab==='plan'?'Read-only plan · Edit the assignment to change the prescription.':'Read-only performance · Actual sets stay separate from the assigned plan.'):'Adjust the assignment, then compare it with the member’s submitted session.'}
         action={
           !editing && tab === "plan" ? (
             <Button onClick={beginEdit}>
               <Plus size={16} />
               {plan ? "Edit assignment" : "Assign workout"}
             </Button>
-          ) : undefined
+          ) : !editing&&p.hubSection==='log'?<Button onClick={p.onEditLog}>{log?'Edit member’s actual log':'Record actual log'}</Button>:undefined
         }
       />
-      {!p.editingPage && (
+      {!p.editingPage && !p.hubSection && (
         <div className="filter-bar trainer-member-filters">
           <Field
             label="Workout date"
@@ -406,12 +417,14 @@ export function Trainer(
       )}
       {editing ? (
         <>
+          {planChanged&&<div className="info-note" role="alert"><p>The saved assignment changed while you were editing. Review it before saving your draft.</p><Button variant="secondary" onClick={()=>{setDraft(plan?structuredClone(plan):emptyWorkout());setReviewedPlan(JSON.stringify(plan??emptyWorkout()));}}>Load saved assignment</Button><Button variant="secondary" onClick={()=>setReviewedPlan(JSON.stringify(plan??emptyWorkout()))}>Keep my reviewed draft</Button></div>}
           <WorkoutTemplatePicker
             templates={data.workoutLibrary || []}
             onChoose={setDraft}
             selectedName={draft.templateName}
           />
-          <WorkoutEditor draft={draft} setDraft={setDraft} trainer selectionMode={!!p.trainerMode} />
+          {p.trainerMode&&<ProgressionReview draft={draft} setDraft={setDraft} context={{data,date,memberKey:p.trainerScope||p.healthMemberId||"sample-alex"}}/>}
+          <WorkoutEditor draft={draft} setDraft={setDraft} trainer selectionMode={!!p.trainerMode} coachContext={p.trainerMode?{data,date,memberKey:p.trainerScope||p.healthMemberId||"sample-alex"}:undefined} />
           <div className="form-actions">
             <Button
               variant="secondary"
@@ -421,7 +434,7 @@ export function Trainer(
             >
               Cancel
             </Button>
-            <Button onClick={save}>
+            <Button disabled={planChanged} onClick={save}>
               Save assignment <Check size={16} />
             </Button>
           </div>
@@ -443,9 +456,9 @@ export function Trainer(
                   {plan.templateName ? ` · ${plan.templateName}` : ""}
                 </span>
               </div>
-              <Button variant="ghost" onClick={beginEdit}>
+              {!p.hubSection&&<Button variant="ghost" onClick={beginEdit}>
                 Edit plan <ArrowUpRight size={16} />
-              </Button>
+              </Button>}
             </div>
             <WorkoutRead
               workout={plan}
@@ -523,7 +536,9 @@ export function WorkoutEditor({
   plan,
   completions,
   onToggleSet,
+  coachContext,
 }: {
+  coachContext?: CoachWorkoutContext;
   draft: Workout;
   setDraft: (w: Workout) => void;
   trainer?: boolean;
@@ -536,6 +551,7 @@ export function WorkoutEditor({
     complete: boolean,
   ) => void;
 }) {
+  const [browser,setBrowser]=useState<{id:string;substitute:boolean}|null>(null);
   const patch = (k: keyof Workout, v: string | number) =>
     setDraft({ ...draft, [k]: v });
   const exercisePatch = (id: string, fn: (e: Exercise) => Exercise) =>
@@ -545,6 +561,7 @@ export function WorkoutEditor({
     });
   return (
     <>
+      {browser&&<ExerciseBrowser exercise={draft.exercises.find(e=>e.id===browser.id)!} substitute={browser.substitute} onClose={()=>setBrowser(null)} onChoose={item=>{exercisePatch(browser.id,old=>({...old,name:item.name,catalogId:item.id,substitutedFrom:browser.substitute?old.name:undefined}));setBrowser(null);}}/>}
       <Section title={trainer ? "Prescribe the session" : "Your session"} className="workout-session-composer">
         {!trainer && (
           <div className="form-grid three-col workout-session-timing">
@@ -595,7 +612,7 @@ export function WorkoutEditor({
               <div>
                 <strong>{e.name || "New exercise"}</strong>
                 <span>
-                  {e.sets.filter((s) => s.reps || s.weight).length} of 6 sets
+                  {e.sets.filter((s) => s.reps || s.weight).length} of {e.sets.length} sets
                   recorded
                 </span>
               </div>
@@ -610,7 +627,7 @@ export function WorkoutEditor({
                   suggestions={selectionMode?exerciseOptions:undefined}
                   value={e.name}
                   onChange={(v) =>
-                    exercisePatch(e.id, (a) => ({ ...a, name: v }))
+                    exercisePatch(e.id, (a) => (selectionMode?{ ...a, name: v,catalogId:catalogExercise({name:v})?.id,substitutedFrom:undefined }:{...a,name:v}))
                   }
                   placeholder="Exercise name"
                 />
@@ -627,6 +644,9 @@ export function WorkoutEditor({
                   <Trash2 size={17} />
                 </button>
               </div>
+              {selectionMode&&<div className="trainer-exercise-library-actions"><Button variant="secondary" onClick={()=>setBrowser({id:e.id,substitute:false})}>Browse exercises</Button>{catalogExercise(e)&&<Button variant="ghost" onClick={()=>setBrowser({id:e.id,substitute:true})}>Find substitute</Button>}{e.substitutedFrom&&<small>Replaces {e.substitutedFrom} · Check the load</small>}</div>}
+              {coachContext&&<PreviousExercise exercise={e} context={coachContext}/>}
+              {coachContext&&<RestTimer key={`${coachContext.memberKey}:${coachContext.date}:${e.id}`} exercise={e} context={coachContext} onDuration={restSeconds=>exercisePatch(e.id,a=>({...a,restSeconds}))}/>}
               <div className="sets-heading">
                 <span>Set</span>
                 <span>{trainer ? "Planned reps" : "Actual reps"}</span>
@@ -663,7 +683,7 @@ export function WorkoutEditor({
                         value={s.reps}
                         placeholder={
                           !trainer && prescribed?.reps
-                            ? `Plan: ${prescribed.reps}`
+                            ? selectionMode?prescribed.reps:`Plan: ${prescribed.reps}`
                             : "—"
                         }
                         onChange={(event) =>
@@ -690,7 +710,7 @@ export function WorkoutEditor({
                         value={s.weight}
                         placeholder={
                           !trainer && prescribed?.weight
-                            ? `Plan: ${prescribed.weight}`
+                            ? selectionMode?prescribed.weight:`Plan: ${prescribed.weight}`
                             : "—"
                         }
                         onChange={(event) =>
@@ -709,6 +729,7 @@ export function WorkoutEditor({
                   </div>
                 );
               })}
+              {coachContext&&!trainer&&<div className="trainer-effort-ledger"><label>Effort scale<select aria-label={`Effort scale for ${e.name}`} value={e.effortScale||'rpe'} onChange={event=>exercisePatch(e.id,a=>({...a,effortScale:event.target.value as 'rpe'|'rir'}))}><option value="rpe">RPE · Effort out of 10</option><option value="rir">RIR · Reps in reserve</option></select></label><p>Record actual effort after each working set. Leave unrecorded sets blank.</p><div>{e.sets.map((set,index)=><label key={index}>Set {index+1}<select aria-label={`${e.name} Set ${index+1} ${(e.effortScale||'rpe').toUpperCase()}`} value={set[e.effortScale||'rpe']||''} onChange={event=>exercisePatch(e.id,a=>({...a,effortScale:a.effortScale||'rpe',sets:a.sets.map((s,j)=>index===j?{...s,[a.effortScale||'rpe']:event.target.value}:s)}))}><option value="">Not recorded</option>{Array.from({length:11},(_,n)=>n).map(n=><option value={n} key={n}>{n}</option>)}</select></label>)}</div></div>}
             </div>
           </details>
         ))}
@@ -822,7 +843,7 @@ export function WorkoutEditor({
     </>
   );
 }
-function WorkoutRead({
+export function WorkoutRead({
   workout: w,
   actual = false,
   completions,

@@ -17,7 +17,7 @@ test('trainer choices retain independent weekdays and accept custom workout and 
  await expect(equipment).toHaveValue('Custom mixed-equipment studio');await expect(monday).toBeChecked();await expect(thursday).toBeChecked();
  await page.getByRole('navigation',{name:'Member sections'}).getByRole('button',{name:'Overview',exact:true}).click();
  await page.getByRole('button',{name:'Session coaching',exact:true}).click();
- await page.getByRole('button',{name:'Review assignment',exact:true}).click();
+ await page.getByRole('button',{name:'Review assignment',exact:true}).click();await page.getByRole('button',{name:'Edit assignment',exact:true}).click();
  await page.getByRole('combobox',{name:'Muscle Group',exact:true}).fill('Custom coaching session');
  await page.getByRole('combobox',{name:'Exercise',exact:true}).first().fill('Custom band movement');
  const reps=page.getByRole('spinbutton',{name:'Custom band movement Set 1 Reps',exact:true});
@@ -31,7 +31,7 @@ test('trainer choices retain independent weekdays and accept custom workout and 
  await page.setViewportSize({width:390,height:844});
  const editor=page.locator('.trainer-exercise-controls').first();
  await expect(editor.locator('.trainer-set-adjust button:visible')).toHaveCount(24);
- await editor.locator('summary').click();await editor.locator('summary').click();
+ await editor.locator(':scope > summary').click();await editor.locator(':scope > summary').click();
  await expect(editor.locator('.trainer-set-adjust button:visible')).toHaveCount(24);
  await editor.screenshot({path:'/tmp/trainer-exercise-controls.png'});
  await page.getByRole('button',{name:'Add cardio entry',exact:true}).click();
@@ -39,22 +39,22 @@ test('trainer choices retain independent weekdays and accept custom workout and 
  await cardio.selectOption('Incline walk');await expect(cardio).toHaveValue('Incline walk');
  await cardio.selectOption('__custom__');await page.getByRole('textbox',{name:'Custom cardio type',exact:true}).fill('Sled intervals');
  await page.getByRole('button',{name:'Save assignment',exact:true}).click();
- await expect(page.locator('.coach-session-spotlight')).toContainText('Custom coaching session');
- await page.getByRole('button',{name:'Review assignment',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Custom coaching session',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Edit assignment',exact:true}).click();
  await expect(page.getByRole('combobox',{name:'Type',exact:true}).last()).toHaveValue('Sled intervals');
 });
 
-test('member workout, template and food fields keep their existing controls',async({page})=>{
+test('member workout, personal template and serving fields use the shared choice controls',async({page})=>{
  await page.goto('/');await page.getByRole('button',{name:'Explore the sample journal'}).click();
  await page.getByRole('navigation',{name:'Mobile navigation'}).getByRole('button',{name:'Workout',exact:true}).click();
  await page.getByRole('button',{name:'Start logging',exact:true}).click();
- expect(await page.getByLabel('Muscle Group',{exact:true}).getAttribute('list')).toBeNull();
- await expect(page.locator('.suggested-input')).toHaveCount(0);
+ await expect(page.getByRole('combobox',{name:'Muscle Group',exact:true})).toBeVisible();
+ await expect(page.locator('.suggested-input').first()).toBeVisible();
  await page.evaluate(()=>location.hash='library');await page.getByRole('button',{name:'New workout',exact:true}).click();
- expect(await page.getByLabel('Muscle Group',{exact:true}).getAttribute('list')).toBeNull();
- await expect(page.locator('.suggested-input')).toHaveCount(0);
+ await expect(page.getByRole('combobox',{name:'Muscle Group',exact:true})).toBeVisible();
+ await expect(page.locator('.suggested-input').first()).toBeVisible();
  await page.evaluate(()=>location.hash='nutrition');
  const meal=page.locator('.panel').filter({has:page.getByRole('heading',{name:'Breakfast',exact:true})});
  await meal.getByRole('button',{name:'Add food',exact:true}).click();
- expect(await page.getByRole('dialog',{name:'Add to Breakfast',exact:true}).getByLabel('Serving Size',{exact:true}).getAttribute('list')).toBeNull();
+ const serving=page.getByRole('dialog',{name:'Add to Breakfast',exact:true}).getByRole('combobox',{name:'Serving Size',exact:true});await serving.fill('1 custom serving');await expect(serving).toHaveValue('1 custom serving');
 });

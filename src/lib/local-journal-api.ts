@@ -1,6 +1,7 @@
 "use client";
 import type { Account } from "./accounts";
 import { newMemberStore, type Store } from "./model";
+import {recordTrainerChange,recordMemberChange} from "./trainer-change-history";
 import { validJournal } from "./journal-validation";
 
 export const LOCAL_ACCOUNTS = process.env.NEXT_PUBLIC_ACCOUNT_MODE !== "server";
@@ -77,11 +78,13 @@ export async function journalFetch(input: string, init?: RequestInit): Promise<R
       if (method === "GET") return json(journal);
       if (method === "PATCH") {
         const changes = body.changes as { key: keyof Store; before: unknown; after: unknown }[];
-        if (!Array.isArray(changes) || !changes.length || changes.length > 50 || changes.some(c => !c || typeof c.key !== "string" || ["__proto__", "constructor", "prototype", "account", "sampleData", "memberJournals"].includes(c.key) || !Object.hasOwn(c, "before") || !Object.hasOwn(c, "after"))) return json({ error: "Invalid journal update." }, 400);
+        if (!Array.isArray(changes) || !changes.length || changes.length > 50 || changes.some(c => !c || typeof c.key !== "string" || ["__proto__", "constructor", "prototype", "account", "sampleData", "memberJournals", "trainerChanges", "memberChanges"].includes(c.key) || !Object.hasOwn(c, "before") || !Object.hasOwn(c, "after"))) return json({ error: "Invalid journal update." }, 400);
         if (changes.some(c => JSON.stringify(journal.data[c.key] ?? null) !== JSON.stringify(c.before))) return json({ ...journal, error: "Another tab changed this section. Review the saved version." }, 409);
-        const next = structuredClone(journal.data);
+        let next = structuredClone(journal.data);
         for (const c of changes) { if (c.after === null) delete next[c.key]; else Object.assign(next, { [c.key]: c.after }); }
         if (!validJournal(next)) return json({ error: "Invalid journal values." }, 400);
+        if(actor.role==="trainer"&&actor.id!==id)next=recordTrainerChange(journal.data,next,actor);
+        if(actor.role==="member"&&actor.id===id)next=recordMemberChange(journal.data,next,actor);
         saved.journals[id] = { data: next, revision: journal.revision + 1, updatedBy: actor.id, updatedAt: new Date().toISOString() };
         write(saved); return json(saved.journals[id]);
       }

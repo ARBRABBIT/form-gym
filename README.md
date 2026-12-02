@@ -7,7 +7,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. Sign up as a member or trainer, or log in to your saved account. Choose **Explore the sample journal** to review illustrative Indian member profiles and a sample assigned workout. Use the **Member view** and **Trainer view** tabs in the dashboard header.
+Open http://localhost:3000. Sign up as a member or trainer, or log in to your saved account. Choose **Explore the sample journal** to review illustrative Indian member profiles and a sample assigned workout. Choose **Member** or **Trainer** when logging in to open the corresponding workspace.
 
 The app includes onboarding, planner, habits, the 100-day challenge, weight tracking, measurements, monthly review, workout logging, nutrition and wellness, plus trainer assignments and submitted-log review. Plans and member logs are separate records; later plan changes preserve submitted actuals and the original plan snapshot.
 
@@ -99,3 +99,30 @@ is claimed. Owner dates and demo fixtures derive from the current local day.
 Validation: production build, TypeScript, existing model/data checks, and the
 focused browser suites covering the redesigned screens and new studio workflows.
 The older persistence-dependent tests still describe a retired browser-storage flow.
+
+### Trainer training tools
+
+Choose a member, then open **Workouts → History**. This trainer-only screen imports performed workout sets using its downloadable CSV template, previews validation errors and skips dates already logged. Imports support kg/lb and RPE/RIR; limit files to 1 MB, 2,000 sets and 20 sets per exercise. It does not import photos, nutrition or multiple separate workouts on one date.
+
+Inside **Edit assignment**, use **Browse exercises** for the original structured catalogue and equipment/muscle filters, or **Find substitute** for matching movement patterns. Substitutions retain the workout slot and sets; review the load. **Progression review** considers earlier comparable saved sets and recorded effort. **Apply to draft** is only a proposal; **Save assignment** commits it. Unrecognised exercises, missing effort or mismatched loads/set counts do not produce an automatic increase.
+
+**Edit member’s actual log** adds earlier-session comparisons, RPE/RIR selectors and a Start/Pause/Reset rest timer. Timers use real clock deadlines, survive navigation in the same tab and never mark sets complete. Pending trainer saves are cached by trainer/member on the device and retry while the app is open, including after reload. Independent edits merge; contested values require explicit conflict resolution. Opening the app itself still requires its assets to be available. Default browser accounts remain local-only; cross-device syncing requires the optional server mode above. Native health/watch integrations remain deferred.
+
+Recent trainer training changes record author, time and affected sections, with guarded Undo. Undo refuses to replace records changed since the action. History retains up to 60 recent actions with bounded snapshot storage; large actions can be history-only. This is operational change history, not an immutable compliance audit. Member controls and owner dashboard flows are unchanged.
+
+Trainer Workouts now has one shared member/date hub: **Plan · Coach session · Actual log · History**. The Session coaching shortcut selects Coach session in this same hub. Plan and Actual log are read-only until an explicit edit/record action; Review assignment and Review starting workout open Plan. Saving an editor returns to its originating section, and unsaved changes are guarded when switching sections.
+
+The standalone trainer **Feedback** speech-bubble button opens the selected member’s Coaching inbox directly. Assessment is accessed from Overview → View assessment / Assessment details; Session coaching and History remain under Workouts. The trainer More popup has been removed.
+
+### Member coaching flow
+
+Members now use the same light glass system and shared training controls, with role-appropriate actions:
+
+- **Home → Your coaching journey** links to the read-only assessment, session, weekly check-in and progress.
+- **Workouts → Plan / Session / Actual log / History** separates assigned prescriptions, member readiness and actual performance. Plan highlights assigned muscles; actual logs provide exercise search/substitutions, set steppers, earlier sessions, RPE/RIR and rest timers. Progression suggestions require coach approval; members cannot apply them to assigned plans.
+- **Workouts → History** supports template CSV preview/import, saved log navigation, bounded member-authored change history and guarded Undo. Trainer history stays separate.
+- **Feedback** is the standalone speech-bubble navigation action. The inbox shows the saved assessment summary, replies and a Weekly check-in entry point. Member responses preserve coach notes and return to awaiting review.
+- **Progress** includes weekly photo/measurement comparisons, member-owned check-ins, monthly measurements and read-only coach decisions. Legacy check-ins are treated as coach-recorded. Progress photos remain stored in this browser; unavailable remote photos are labelled rather than fabricated.
+- Member pending saves recover on the same device and safely merge independent edits. Default accounts remain browser-local; optional server mode enables shared server journals. This is not a native offline app shell or background wearable integration.
+
+Water entry, device setup, profile and personal planning remain available to members. Coach assessment completion, assigned-plan changes, progression approval and coach review editing remain trainer actions.

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
+import {assignedWorkoutMuscles} from "@/lib/assigned-workout-muscles";
 import {
   formatDate,
   TODAY,
@@ -36,7 +37,11 @@ export default function WorkoutMuscleModel({
   completions,
   date,
   trainerMode = false,
+  assignedFocus = false,
+  completedFocus = false,
 }: {
+  assignedFocus?: boolean;
+  completedFocus?: boolean;
   trainerMode?: boolean;
   plan?: Workout;
   saved?: Workout;
@@ -62,9 +67,11 @@ export default function WorkoutMuscleModel({
       ).muscles,
     [plan],
   );
-  const preview = activity.completedSets === 0 && planned.length > 0;
-  const [focusPreview, setFocusPreview] = useState(!trainerMode);
-  const visibleMuscles = focusPreview
+  const assignment = useMemo(()=>assignedWorkoutMuscles(plan),[plan]);
+  const preview = assignedFocus || !completedFocus && activity.completedSets === 0 && planned.length > 0;
+  const [focusPreviewEnabled, setFocusPreview] = useState(!trainerMode);
+  const focusPreview = !assignedFocus && !completedFocus && focusPreviewEnabled;
+  const visibleMuscles = assignedFocus ? assignment.muscles : focusPreview
     ? chestAndThighs
     : preview
       ? planned
@@ -87,10 +94,10 @@ export default function WorkoutMuscleModel({
               : formatDate(date, { month: "short", day: "numeric" })}
           </span>
           <h2>
-            {trainerMode ? "Muscles trained" : "Your muscles, in motion."}
+            {assignedFocus ? "Muscles assigned" : trainerMode ? "Muscles trained" : "Your muscles, in motion."}
           </h2>
         </div>
-        <button
+        {assignedFocus||completedFocus?<span className="muscle-map-badge">{assignedFocus?"Assigned focus":"Recorded focus"}</span>:<button
           type="button"
           className="muscle-map-badge"
           aria-label={
@@ -102,7 +109,7 @@ export default function WorkoutMuscleModel({
           }}
         >
           {focusPreview ? "Workout focus" : "Chest & thighs"}
-        </button>
+        </button>}
       </header>
       <div className="muscle-map-layout">
         <MuscleViewer
@@ -112,17 +119,19 @@ export default function WorkoutMuscleModel({
         />
         <div className="muscle-map-inspector">
           <div className="muscle-map-total">
-            <strong>{activity.completedSets}</strong>
-            <span>
+            <strong>{assignedFocus?assignment.assignedExercises:activity.completedSets}</strong>
+            {assignedFocus?<span>assigned {assignment.assignedExercises===1?'exercise':'exercises'}<br/>from this member’s workout plan</span>:<span>
               completed {activity.completedSets === 1 ? "set" : "sets"}
               <br />
               {activity.completedExercises}{" "}
               {activity.completedExercises === 1 ? "exercise" : "exercises"}{" "}
               logged or checked
-            </span>
+            </span>}
           </div>
           <p className="muscle-map-description">
-            {focusPreview
+            {assignedFocus
+              ? assignment.assignedExercises?'Green highlights show the primary and assisting muscles targeted by the assigned exercises. Tap a group to inspect it.':'No exercises assigned for this date. Assign a workout to see its muscle focus.'
+              : focusPreview
               ? "Previewing chest and front thigh muscles in green. Switch to workout focus to see muscles from your session."
               : preview
                 ? "Showing your planned muscle focus. Complete a set or save reps to update the highlights with the muscles you trained."
@@ -182,15 +191,14 @@ export default function WorkoutMuscleModel({
                   : `${selectedLoad.primarySets} primary sets${selectedLoad.assistingSets > 0 ? ` · ${selectedLoad.assistingSets} assisting sets` : ""}`}
             </p>
           )}
-          {activity.unmapped.length > 0 && (
+          {(assignedFocus?assignment.unmapped:activity.unmapped).length > 0 && (
             <p className="muscle-map-unmapped">
-              No muscle mapping yet for: {activity.unmapped.join(", ")}.
+              No muscle mapping yet for: {(assignedFocus?assignment.unmapped:activity.unmapped).join(", ")}.
             </p>
           )}
           <p className="muscle-map-footnote">
             Named anatomical muscle parts; highlights show exercise
-            associations, not measured activation or recovery. Green previews
-            planned focus until you record completed sets.
+            associations, not measured activation or recovery. {assignedFocus?'Assigned highlights do not record completed sets.':'Green previews planned focus until you record completed sets.'}
           </p>
         </div>
       </div>

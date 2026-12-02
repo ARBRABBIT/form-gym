@@ -21,8 +21,8 @@ const fields =
   (v) =>
     object(v) && Object.entries(checks).every(([key, check]) => check(v[key]));
 const strings = record(text);
-const set = fields({ reps: text, weight: text });
-const exercise = fields({ id: text, name: text, sets: array(set) });
+const set:Check=(v)=>fields({reps:text,weight:text})(v)&&object(v)&&['rpe','rir'].every(key=>v[key]===undefined||typeof v[key]==='string'&&(v[key]===''||Number.isFinite(Number(v[key]))&&Number(v[key])>=0&&Number(v[key])<=10));
+const exercise:Check=(v)=>fields({id:text,name:text,sets:array(set)})(v)&&object(v)&&(v.catalogId===undefined||text(v.catalogId))&&(v.restSeconds===undefined||number(v.restSeconds)&&Number(v.restSeconds)>=0&&Number(v.restSeconds)<=900)&&(v.effortScale===undefined||['rpe','rir'].includes(String(v.effortScale)))&&(v.substitutedFrom===undefined||text(v.substitutedFrom));
 const cardio = fields({
   id: text,
   type: text,
@@ -96,6 +96,8 @@ const checks: Record<string, Check> = {
   logs: record(workout),
 };
 const optional: Record<string, Check> = {
+  memberSessionCheckIns: record(fields({energy:text,soreness:text,notes:text,savedAt:text})),
+  trainerChanges: (v)=>Array.isArray(v)&&v.length<=60&&v.every(fields({id:text,at:text,actorId:text,actorName:text,label:text,sections:array(text),patches:array((p)=>object(p)&&text(p.key)&&(p.entry===undefined||text(p.entry))&&Object.hasOwn(p,'before')&&Object.hasOwn(p,'after')),undoable:(x)=>typeof x==='boolean'})),
   coachingAssessment: fields({step:number,goal:text,motivation:text,milestone:text,experience:text,days:array(text),duration:text,equipment:text,limitations:text,screening:text,foodPreferences:text,notes:text,firstSession:text,firstTime:text,checkInDay:text,nextReview:text}),
   coachingSessions: array(fields({id:text,date:text,time:text,status:text,energy:text,soreness:text,beforeNotes:text,afterNotes:text,nextAction:text,nextSession:text})),
   coachingWeeklyFeedback: array(fields({id:text,date:text,energy:text,sleepQuality:text,stress:text,hunger:text,soreness:text,barriers:text,wins:text,coachNotes:text,reviewed:(v)=>typeof v==='boolean'})),
@@ -134,6 +136,8 @@ const optional: Record<string, Check> = {
     array(text)(v.goals) &&
     array(fields({ id: text, name: text, marks: array(text) }))(v.habits),
 };
+optional.memberChanges=optional.trainerChanges;
+
 export function validJournal(data: unknown): data is Store {
   return (
     object(data) &&

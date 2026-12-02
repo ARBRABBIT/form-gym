@@ -661,7 +661,7 @@ function ProfileFields({ p }: { p: ScreenProps }) {
       <fieldset className="goal-picker">
         <legend>My Goal</legend>
         {["Lose weight", "Maintain weight", "Gain weight"].map((g) => (
-          p.trainerMode?<CircleChoice key={g} label={g} type="radio" name="weight-goal" className={p.data.profile["My Goal"]===g?'selected':''} checked={p.data.profile["My Goal"]===g} onChange={()=>p.update(s=>({...s,profile:{...s.profile,"My Goal":g}}))}/>:<label key={g} className={p.data.profile["My Goal"]===g?'selected':''}><input type="radio" name="weight-goal" checked={p.data.profile["My Goal"]===g} onChange={()=>p.update(s=>({...s,profile:{...s.profile,"My Goal":g}}))}/>{g}</label>
+          (p.trainerMode||p.memberTools)?<CircleChoice key={g} label={g} type="radio" name="weight-goal" className={p.data.profile["My Goal"]===g?'selected':''} checked={p.data.profile["My Goal"]===g} onChange={()=>p.update(s=>({...s,profile:{...s.profile,"My Goal":g}}))}/>:<label key={g} className={p.data.profile["My Goal"]===g?'selected':''}><input type="radio" name="weight-goal" checked={p.data.profile["My Goal"]===g} onChange={()=>p.update(s=>({...s,profile:{...s.profile,"My Goal":g}}))}/>{g}</label>
         ))}
       </fieldset>
     </>
@@ -1243,7 +1243,7 @@ export function NutritionScreen(
           >
             <div className="food-entry-identity">
               <label className="food-entry-product"><span>Product <small>*</small></span><input required aria-label="Product" value={food.item.product} placeholder="What did you eat?" onChange={e=>setFood({...food,item:{...food.item,product:e.target.value}})}/></label>
-              <label className="food-entry-serving"><span>Serving Size</span>{p.trainerMode?<SuggestedInput options={servingOptions} aria-label="Serving Size" value={food.item.serving} placeholder="e.g. 150 g, 1 cup" onChange={e=>setFood({...food,item:{...food.item,serving:e.target.value}})}/>:<input aria-label="Serving Size" value={food.item.serving} placeholder="e.g. 150 g, 1 cup" onChange={e=>setFood({...food,item:{...food.item,serving:e.target.value}})}/>}</label>
+              <label className="food-entry-serving"><span>Serving Size</span>{(p.trainerMode||p.memberTools)?<SuggestedInput options={servingOptions} aria-label="Serving Size" value={food.item.serving} placeholder="e.g. 150 g, 1 cup" onChange={e=>setFood({...food,item:{...food.item,serving:e.target.value}})}/>:<input aria-label="Serving Size" value={food.item.serving} placeholder="e.g. 150 g, 1 cup" onChange={e=>setFood({...food,item:{...food.item,serving:e.target.value}})}/>}</label>
             </div>
             <label className="food-entry-energy"><span>Calories</span><div className="food-entry-reading"><input type="number" aria-label="Calories (kcal)" min="0" step="any" value={food.item.calories} placeholder="—" onChange={e=>setFood({...food,item:{...food.item,calories:e.target.value}})}/><small>kcal</small></div></label>
             <div className="food-entry-macros" role="group" aria-label="Macronutrients">

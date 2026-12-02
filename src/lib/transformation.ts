@@ -1,7 +1,7 @@
 import {measurements,totalNutrition,type Store} from './model';
 export const photoAngles=['Front','Side','Back'] as const;
 export type PhotoAngle=typeof photoAngles[number];
-export type TransformationCheckIn={id:string;date:string;measurements:Record<string,string>;photos:Partial<Record<PhotoAngle,string>>;notes:string;photoConsent:boolean};
+export type TransformationCheckIn={id:string;date:string;measurements:Record<string,string>;photos:Partial<Record<PhotoAngle,string>>;notes:string;photoConsent:boolean;recordedBy?:"member"|"trainer"};
 export type TransformationReview={id:string;date:string;from:string;to:string;decision:string;observations:string;workoutChanges:string;nutritionChanges:string;nextReview:string};
 export const reviewDecisions=['Continue current plan','Review workout','Review nutrition','Review workout and nutrition','Collect more information'] as const;
 export function checkInError(entry:TransformationCheckIn,existing:TransformationCheckIn[]) {

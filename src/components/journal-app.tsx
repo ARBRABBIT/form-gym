@@ -9,6 +9,7 @@ import {
 } from "react";
 import {
   Activity,
+  MessageCircle,
   Bell,
   ArrowUpRight,
   ArrowLeft,
@@ -63,17 +64,23 @@ import MobileNavIcon from "./mobile-nav-icon";
 import WaterScreen from "./water-screen";
 import NavGlassOptics from "./nav-glass-optics";
 import ProfileScreen from "./profile-screen";
+import {MemberWorkoutHub,MemberAssessment} from "./member-coaching";
+import TrainerTransformation from "./trainer-transformation";
+import {TrainerWeeklyFeedback} from "./trainer-coaching-flow";
 import MemberStudio, {workspace} from "./member-studio";
 import {requestWorkflowNavigation} from "@/lib/workflow-navigation";
 import DatePicker from "./date-picker";
 import TrainerWorkspace, { type TrainerNavigation } from "./trainer-workspace";
 import JournalSharing from "./journal-sharing";
 import JournalSyncStatus from "./journal-sync-status";
+import {recordMemberChange} from "@/lib/trainer-change-history";
 import { useJournalSync, flushAllJournals } from "@/lib/use-journal-sync";
 import type { Account } from "@/lib/accounts";
 export type ScreenProps = {
   healthMemberId?: string;
   trainerMode?: boolean;
+  memberTools?: boolean;
+  trainerScope?: string;
   persistent?: boolean;
   data: Store;
   update: (fn: (s: Store) => Store, message?: string) => void;
@@ -90,6 +97,8 @@ const nav = [
   { id: "meal-plan", label: "My nutrition plan", icon: Leaf },
   { id: "feedback", label: "Coach feedback", icon: Users },
   { id: "inbox", label: "Notifications", icon: Bell },
+  { id: "assessment", label: "My assessment", icon: Target },
+  { id: "weekly-check-in", label: "Weekly check-in", icon: CheckCheck },
   { id: "workout", label: "My workouts", icon: Dumbbell },
   { id: "library", label: "Workout library", icon: LibraryBig },
   { id: "nutrition", label: "Nutrition & wellness", icon: Leaf },
@@ -98,7 +107,7 @@ const nav = [
   { id: "habits", label: "Habit tracker", icon: CheckCheck },
   { id: "challenge", label: "100-day challenge", icon: Flag },
   { id: "weight", label: "Weight tracker", icon: ChartNoAxesCombined },
-  { id: "results", label: "Starting point & results", icon: Activity },
+  { id: "results", label: "Progress", icon: Activity },
   { id: "review", label: "Monthly review", icon: BookOpen },
 ];
 export default function JournalApp() {
@@ -121,7 +130,7 @@ export default function JournalApp() {
   const [trainerSearchQuery, setTrainerSearchQuery] = useState("");
   const [account, setAccount] = useState<Account | null>(null);
   const [sessionLoading, setSessionLoading] = useState(true);
-  const sync = useJournalSync(account?.id, !!account);
+  const sync = useJournalSync(account?.id, !!account, account?.role==='member'?account.id:undefined);
   const data = account ? sync.data : demoData;
   useEffect(() => {
     journalFetch("/api/account", { cache: "no-store" })
@@ -331,7 +340,7 @@ export default function JournalApp() {
   const update = useCallback(
     (fn: (s: Store) => Store, message?: string) => {
       if (account) sync.update(fn);
-      else setData((s) => (s ? fn(s) : s));
+      else setData((s) => (s ? role==='member'?recordMemberChange(s,fn(s),{id:"sample-member",name:s.profile.Name||"Member"},message):fn(s) : s));
       if (message) {
         setToast(message);
         setToastRevision((revision) => revision + 1);
@@ -339,7 +348,7 @@ export default function JournalApp() {
         toastTimer.current = setTimeout(() => setToast(""), 3500);
       }
     },
-    [account, sync.update],
+    [account, sync.update,role],
   );
   if (!data || sessionLoading)
     return (
@@ -368,6 +377,8 @@ export default function JournalApp() {
     date,
     setDate,
     persistent: !!account,
+    memberTools: !account||account.role==='member',
+    trainerScope: `${account?.id||"sample-member"}:self`,
   };
   if (!signedIn && !demoMode)
     return (
@@ -444,7 +455,7 @@ export default function JournalApp() {
     ["body", "blood", "lung"].includes(view.slice(7))
       ? (view.slice(7) as HealthSection)
       : undefined;
-  const active = nav.find((n) => n.id === view);
+  const active = nav.find((n) => n.id === (["member-session","workout-log"].includes(view)?"workout":view));
   const render = () => {
     if (view === "profile")
       return (
@@ -486,7 +497,11 @@ export default function JournalApp() {
       case "weight":
         return <WeightTracker {...props} />;
       case "results":
-        return <Results {...props} />;
+        return <TrainerTransformation {...props} memberMode />;
+      case "assessment":
+        return <MemberAssessment {...props}/>;
+      case "weekly-check-in":
+        return <TrainerWeeklyFeedback key={date} {...props} memberMode/>;
       case "review":
         return <Review {...props} />;
       case "nutrition":
@@ -496,7 +511,9 @@ export default function JournalApp() {
       case "onboarding":
         return <Onboarding {...props} />;
       case "workout":
-        return <WorkoutScreen {...props} />;
+      case "workout-log":
+      case "member-session":
+        return <MemberWorkoutHub {...props} initialSection={view==='member-session'?'session':view==='workout-log'?'log':'plan'}/>;
       default:
         return <Dashboard {...props} />;
     }
@@ -776,7 +793,7 @@ export default function JournalApp() {
               },
               { id: "workout", label: "Workout" },
               { id: "nutrition", label: "Food" },
-              { id: "profile", label: "Profile" },
+              { id: trainer?"profile":"results", label: trainer?"Profile":"Progress" },
             ]
               .filter(
                 (i) => !trainer || i.id === "trainer" || i.id === "profile",
@@ -785,6 +802,7 @@ export default function JournalApp() {
                 const selected =
                   !menu &&
                   (view === item.id ||
+                    (item.id==='workout'&&['member-session','workout-log'].includes(view)) ||
                     (item.id === "overview" && !!healthSection));
                 return (
                   <button
@@ -795,7 +813,7 @@ export default function JournalApp() {
                     onClick={() => navigate(item.id)}
                     className={selected ? "selected" : ""}
                   >
-                    <MobileNavIcon name={item.id} selected={selected} />
+                    {item.id==='results'?<ChartNoAxesCombined size={24}/>:<MobileNavIcon name={item.id} selected={selected} />}
                     <span className="bottom-nav-label">{item.label}</span>
                   </button>
                 );
@@ -804,11 +822,12 @@ export default function JournalApp() {
           {!trainer && (
             <button
               type="button"
-              className="bottom-nav-add"
-              aria-label="Open water tracker"
-              onClick={() => navigate("water")}
+              className={`bottom-nav-add${view==='feedback'?' selected':''}`}
+              aria-label="Feedback"
+              aria-current={view==='feedback'?'page':undefined}
+              onClick={() => navigate("feedback")}
             >
-              <Plus aria-hidden="true" />
+              <MessageCircle aria-hidden="true" />
             </button>
           )}
         </nav>

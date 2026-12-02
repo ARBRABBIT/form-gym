@@ -11,13 +11,11 @@ async function selectMemberSection(page: Page, label: string) {
     name: "Member sections",
     exact: true,
   });
-  if (["Water", "Journal", "Devices"].includes(name)) {
-    await nav.getByRole("button", { name: "More", exact: true }).click();
-    await page
-      .getByRole("navigation", { name: "Additional member sections" })
-      .getByRole("button", { name: new RegExp(`^${name}`) })
-      .click();
-  } else await nav.getByRole("button", { name, exact: true }).click();
+  if(name==='Coaching inbox')await nav.getByRole('button',{name:'Feedback',exact:true}).click();
+  else if(name==='Assessment'){
+    await nav.getByRole('button',{name:'Overview',exact:true}).click();
+    await page.getByRole('button',{name:/^(View assessment|Assessment details)$/}).click();
+  }else await nav.getByRole('button',{name,exact:true}).click();
 }
 async function returnToMembers(page: Page) {
   for (
@@ -44,7 +42,7 @@ async function returnToMembers(page: Page) {
 
 test.use({ viewport: { width: 390, height: 844 } });
 
-test("trainer reuses member screens and edits stay separate between sample members", async ({
+test("trainer coaching messages stay separate between sample members", async ({
   page,
 }) => {
   await page.goto("/");
@@ -134,22 +132,23 @@ test("trainer reuses member screens and edits stay separate between sample membe
   await expect(
     page.getByRole("article", { name: "Overall body", exact: true }),
   ).toBeVisible();
-  await selectMemberSection(page, "Member journal");
-  await page.getByLabel("Goal 1", { exact: true }).fill("Shared coach goal");
+  await selectMemberSection(page, "Coaching inbox");
+  await page.getByLabel("Coach feedback", { exact: true }).fill("Shared coach goal");
+  await page.getByRole("button",{name:"Send feedback",exact:true}).click();
   await returnToMembers(page);
   await page.getByRole("button", { name: /MI Meera Iyer/ }).click();
-  await selectMemberSection(page, "Member journal");
-  await expect(page.getByLabel("Goal 1", { exact: true })).toHaveValue("");
-  await page.getByLabel("Goal 1", { exact: true }).fill("Meera only");
+  await selectMemberSection(page, "Coaching inbox");
+  await expect(page.getByText("Shared coach goal",{exact:true})).toHaveCount(0);
+  await page.getByLabel("Coach feedback", { exact: true }).fill("Meera only");
+  await page.getByRole("button",{name:"Send feedback",exact:true}).click();
   await returnToMembers(page);
   await page.getByRole("button", { name: /AS Arjun Sharma/ }).click();
-  await selectMemberSection(page, "Member journal");
-  await expect(page.getByLabel("Goal 1", { exact: true })).toHaveValue(
-    "Shared coach goal",
-  );
+  await selectMemberSection(page, "Coaching inbox");
+  await expect(page.getByText("Shared coach goal",{exact:true})).toBeVisible();
+  await expect(page.getByText("Meera only",{exact:true})).toHaveCount(0);
 });
 
-test("trainer has complete health, journal, food, water and progress navigation on phones", async ({
+test("trainer has health, food, progress and essential coaching navigation on phones", async ({
   page,
 }) => {
   await page.goto("/");
@@ -214,7 +213,7 @@ test("trainer has complete health, journal, food, water and progress navigation 
   for (const [label, heading] of [
     ["Nutrition & wellness", "Daily nutrition totals"],
     ["Progress", "Weekly transformation"],
-    ["Connections", "Member connections"],
+    ["Coaching inbox", "Coaching inbox"],
   ]) {
     await selectMemberSection(page, label);
     await expect(
@@ -226,7 +225,7 @@ test("trainer has complete health, journal, food, water and progress navigation 
     page.getByRole("region", { name: "Workout muscle map" }),
   ).toBeVisible();
   await page
-    .getByRole("button", { name: "Member’s actual log", exact: true })
+    .getByRole("navigation", { name: "Workout sections", exact: true }).getByRole("button", { name: "Actual log", exact: true })
     .click();
   await expect(
     page.getByRole("heading", { name: "No log submitted", exact: true }),
@@ -234,10 +233,9 @@ test("trainer has complete health, journal, food, water and progress navigation 
   for (const view of [
     "Body & health",
     "Progress",
-    "Member journal",
-    "Connections",
+    "Assessment",
+    "Coaching inbox",
     "Nutrition & wellness",
-    "Water",
     "Workouts",
   ]) {
     await selectMemberSection(page, view);
@@ -254,7 +252,7 @@ test("trainer has complete health, journal, food, water and progress navigation 
   }
 });
 
-test("five tabs, Overview-only date strip and detail Back preserve member context", async ({
+test("five tabs, shared date selector and detail Back preserve member context", async ({
   page,
 }) => {
   // Keep the previous-day check away from the first day of a month.
@@ -289,7 +287,9 @@ test("five tabs, Overview-only date strip and detail Back preserve member contex
   await expect(
     dates.getByText("Recorded entries", { exact: true }),
   ).toHaveCount(0);
-  await dates.locator('[aria-pressed="true"]').press("ArrowLeft");
+  await expect(dates).toHaveCount(0);
+  await calendar.click();
+  await page.getByRole('dialog',{name:'Choose date',exact:true}).getByRole('button',{name:/Thursday, November 26/}).click();
   await expect(calendar).not.toHaveAttribute("data-date", originalDate!);
   const previousDate = await calendar.getAttribute("data-date");
   await nav.getByRole("button", { name: "Food", exact: true }).click();
@@ -297,22 +297,20 @@ test("five tabs, Overview-only date strip and detail Back preserve member contex
     page.getByRole("heading", { name: "Food", exact: true }),
   ).toBeVisible();
   await expect(calendar).toHaveAttribute("data-date", previousDate!);
-  await nav.getByRole("button", { name: "More", exact: true }).click();
-  await page
-    .getByRole("navigation", { name: "Additional member sections" })
-    .getByRole("button", { name: /^Water/ })
-    .click();
+  await nav.getByRole('button',{name:'Feedback',exact:true}).click();
   await expect(
-    page.getByRole("heading", { name: "Water", exact: true }),
+    page.getByRole("heading", { name: "Coaching inbox", exact: true }),
   ).toBeVisible();
   await expect(calendar).toHaveAttribute("data-date", previousDate!);
-  await page.getByRole("button", { name: "Back to Food", exact: true }).click();
+  await page.getByRole("button", { name: "Back to Overview", exact: true }).click();
+  await nav.getByRole('button',{name:'Food',exact:true}).click();
   await expect(
     page.getByRole("heading", { name: "Food", exact: true }),
   ).toBeVisible();
   await expect(dates).toHaveCount(0);
   await nav.getByRole("button", { name: "Overview", exact: true }).click();
-  await dates.locator(`button[data-date="${originalDate}"]`).click();
+  await calendar.click();
+  await page.getByRole('dialog',{name:'Choose date',exact:true}).getByRole('button',{name:/Friday, November 27/}).click();
   await expect(calendar).toHaveAttribute("data-date", originalDate!);
   await nav.getByRole("button", { name: "Overview", exact: true }).click();
   await page.evaluate(() => window.scrollTo(0, 280));
@@ -361,181 +359,20 @@ test("five tabs, Overview-only date strip and detail Back preserve member contex
   ).toBeVisible();
 });
 
-test("More opens an icon-only menu with motion, focus handling and preserved page context", async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.addInitScript(() => {
-    const state = window as typeof window & { moreMotion: string[] };
-    state.moreMotion = [];
-    const original = Element.prototype.animate;
-    Element.prototype.animate = function (frames, options) {
-      if (typeof options === "object" && options.id?.startsWith("trainer-more"))
-        state.moreMotion.push(options.id);
-      return original.call(this, frames, options);
-    };
-  });
-  await page.goto("/");
-  await page.getByRole("button", { name: "Log in", exact: true }).click();
-  await page
-    .getByRole("group", { name: "Choose workspace" })
-    .getByRole("button", { name: "Trainer", exact: true })
-    .click();
-  await page
-    .getByRole("button", { name: "Explore the sample journal" })
-    .click();
-  await page.getByRole("button", { name: /AS Arjun Sharma/ }).click();
-  await page.evaluate(() => scrollTo(0, 240));
-  const previousScroll = await page.evaluate(() => scrollY);
-  const nav = page.getByRole("navigation", {
-    name: "Member sections",
-    exact: true,
-  });
-  const more = nav.getByRole("button", { name: "More", exact: true });
-  await expect(nav.locator("button.selected .bottom-nav-label")).toBeVisible();
-  for (const label of await nav.locator("button:not(.selected) .bottom-nav-label").all()) await expect(label).toBeHidden();
-  await more.click();
-  const popup = page.getByRole("dialog", {
-    name: "More member tools",
-    exact: true,
-  });
-  await expect(popup).toBeVisible();
-  await expect(popup.getByRole("navigation").getByRole("button")).toHaveCount(
-    6,
-  );
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () => (window as typeof window & { moreMotion: string[] }).moreMotion,
-      ),
-    )
-    .toContain("trainer-more-panel");
-  await expect
-    .poll(() =>
-      popup
-        .locator(".trainer-more-tile")
-        .evaluateAll((tiles) =>
-          tiles.every((tile) => tile.textContent?.trim() === ""),
-        ),
-    )
-    .toBeTruthy();
-  await expect(
-    popup.getByRole("button", { name: "Water", exact: true }),
-  ).toBeFocused();
-  await page.keyboard.press("Shift+Tab");
-  await expect(
-    popup.getByRole("button", { name: "Close More menu", exact: true }),
-  ).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(
-    popup.getByRole("button", { name: "Water", exact: true }),
-  ).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(popup).toHaveCount(0);
-  await expect(more).toBeFocused();
-  await expect(
-    page.getByRole("heading", { name: "Arjun Sharma", exact: true }),
-  ).toBeVisible();
-  await expect.poll(() => page.evaluate(() => scrollY)).toBe(previousScroll);
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.evaluate(() => {
-    (window as typeof window & { moreMotion: string[] }).moreMotion = [];
-  });
-  await more.click();
-  await expect(popup).toBeVisible();
-  await popup.getByRole("button", { name: "Water", exact: true }).click();
-  await expect(popup).toHaveCount(0);
-  await expect(
-    page.getByRole("heading", { name: "Water", exact: true }),
-  ).toBeVisible();
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () =>
-          (window as typeof window & { moreMotion: string[] }).moreMotion
-            .length,
-      ),
-    )
-    .toBe(0);
-  await page
-    .getByRole("button", { name: "Back to Overview", exact: true })
-    .click();
-  await expect.poll(() => page.evaluate(() => scrollY)).toBe(previousScroll);
-  for (const width of [320, 375, 430]) {
-    await page.setViewportSize({ width, height: 851 });
-    await more.click();
-    await expect(popup).toBeVisible();
-    await expect
-      .poll(() =>
-        page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
-      )
-      .toBeTruthy();
-    await expect
-      .poll(() =>
-        popup
-          .locator(".trainer-more-tile")
-          .evaluateAll((tiles) =>
-            tiles.every(
-              (tile) =>
-                tile.getBoundingClientRect().width >= 44 &&
-                tile.getBoundingClientRect().height >= 44,
-            ),
-          ),
-      )
-      .toBeTruthy();
-    await page.mouse.click(5, 5);
-    await expect(popup).toHaveCount(0);
-  }
+test('Feedback icon opens the member inbox directly and protects unsaved workout drafts',async({page})=>{
+ await page.clock.setFixedTime(new Date('2026-12-01T06:30:00Z'));await page.goto('/');await page.getByRole('button',{name:'Log in',exact:true}).click();await page.getByRole('group',{name:'Choose workspace'}).getByRole('button',{name:'Trainer',exact:true}).click();await page.getByRole('button',{name:'Explore the sample journal'}).click();await page.getByRole('button',{name:/AS Arjun Sharma/}).click();
+ const nav=page.getByRole('navigation',{name:'Member sections',exact:true}),feedback=nav.getByRole('button',{name:'Feedback',exact:true}),date=page.getByRole('button',{name:'Member journal date',exact:true});const selectedDate=await date.getAttribute('data-date');
+ await expect(nav.getByRole('button')).toHaveCount(5);await expect(nav.getByRole('button',{name:'More',exact:true})).toHaveCount(0);await expect(nav.getByRole('button',{name:'Assessment',exact:true})).toHaveCount(0);await expect(feedback).not.toHaveAttribute('aria-haspopup','dialog');await expect(feedback.locator('svg')).toHaveCount(1);await feedback.screenshot({path:'/tmp/trainer-feedback-button.png'});
+ await feedback.click();await expect(page.getByRole('heading',{name:'Coaching inbox',exact:true})).toBeVisible();await expect(page.getByLabel('Coach feedback',{exact:true})).toBeVisible();await expect(feedback).toHaveAttribute('aria-current','page');await expect(page.getByRole('dialog',{name:'More member tools',exact:true})).toHaveCount(0);await expect(date).toHaveAttribute('data-date',selectedDate!);await expect(page.getByRole('heading',{name:'Feedback for Arjun Sharma',exact:true})).toBeVisible();
+ await nav.getByRole('button',{name:'Workouts',exact:true}).click();await page.getByRole('button',{name:'Edit assignment',exact:true}).click();await page.getByRole('combobox',{name:'Muscle Group',exact:true}).fill('Unsaved feedback navigation draft');await feedback.click();const guard=page.getByRole('dialog',{name:'Discard unsaved changes?',exact:true});await guard.getByRole('button',{name:'Keep editing',exact:true}).click();await expect(page.getByRole('combobox',{name:'Muscle Group',exact:true})).toHaveValue('Unsaved feedback navigation draft');await feedback.click();await guard.getByRole('button',{name:'Discard changes',exact:true}).click();await expect(feedback).toHaveAttribute('aria-current','page');await expect(page.getByRole('heading',{name:'Coaching inbox',exact:true})).toBeVisible();
+ for(const width of [320,390,760,1440]){await page.setViewportSize({width,height:900});await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);const bounds=await feedback.boundingBox();expect(bounds!.width).toBeGreaterThanOrEqual(44);expect(bounds!.height).toBeGreaterThanOrEqual(44);}
 });
 
 test.describe("shared trainer date selector", () => {
-  test.use({ hasTouch: true });
-  test("uses the member carousel and preserves trainer date selection and future planning", async ({ page, context }) => {
-    test.setTimeout(45000);
-    await page.clock.setFixedTime(new Date("2026-11-27T06:30:00Z"));
-    await page.goto("/");
-    await page.getByRole("button", { name: "Explore the sample journal" }).click();
-    const appearance = () => page.locator(".scrollable-date-strip").evaluate(el => {
-      const style = getComputedStyle(el);
-      return { background: style.backgroundImage, radius: style.borderRadius, height: style.height, shadow: style.boxShadow };
-    });
-    const memberAppearance = await appearance();
-    await page.reload();
-    await page.getByRole("button", { name: "Log in", exact: true }).click();
-    await page.getByRole("group", { name: "Choose workspace" }).getByRole("button", { name: "Trainer", exact: true }).click();
-    await page.getByRole("button", { name: "Explore the sample journal" }).click();
-    await page.getByRole("button", { name: /AS Arjun Sharma/ }).click();
-    const strip = page.getByRole("group", { name: "Month dates", exact: true });
-    const calendar = page.getByRole("button", { name: "Member journal date", exact: true });
-    await expect(strip.getByRole("button")).toHaveCount(30);
-    await expect(calendar).toHaveAttribute("data-date", "2026-11-27");
-    expect(await appearance()).toEqual(memberAppearance);
-    await strip.scrollIntoViewIfNeeded();
-    const touchBounds = (await strip.boundingBox())!;
-    const cdp = await context.newCDPSession(page);
-    for (let swipe = 0; swipe < 12 && await strip.evaluate(el => el.scrollLeft) > 3; swipe++) {
-      const start = touchBounds.x + 25, end = touchBounds.x + touchBounds.width - 25, y = touchBounds.y + touchBounds.height / 2;
-      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: start, y }] });
-      for (let step = 1; step <= 10; step++) {
-        await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: start + (end - start) * step / 10, y }] });
-        await page.waitForTimeout(12);
-      }
-      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-      await page.waitForTimeout(120);
-    }
-    await expect.poll(() => strip.evaluate(el => el.scrollLeft)).toBeLessThan(3);
-    await expect(calendar).toHaveAttribute("data-date", "2026-11-27");
-    await strip.locator('[data-date="2026-11-01"]').tap();
-    await expect(calendar).toHaveAttribute("data-date", "2026-11-01");
-    await strip.locator('[aria-pressed="true"]').press("End");
-    await expect(calendar).toHaveAttribute("data-date", "2026-11-30");
-    await expect(strip.locator('[data-date="2026-11-30"]')).toBeEnabled();
-    await strip.locator('[aria-pressed="true"]').press("ArrowLeft");
-    await expect(calendar).toHaveAttribute("data-date", "2026-11-29");
-    for (const width of [320, 375, 430]) {
-      await page.setViewportSize({ width, height: 851 });
-      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    }
-    await cdp.detach();
-  });
+ test.use({hasTouch:true});
+ test('header date selector preserves member context and permits future planning',async({page})=>{
+  await page.clock.setFixedTime(new Date('2026-11-27T06:30:00Z'));await page.goto('/');await page.getByRole('button',{name:'Log in',exact:true}).click();await page.getByRole('group',{name:'Choose workspace'}).getByRole('button',{name:'Trainer',exact:true}).click();await page.getByRole('button',{name:'Explore the sample journal'}).click();await page.getByRole('button',{name:/AS Arjun Sharma/}).click();
+  const calendar=page.getByRole('button',{name:'Member journal date',exact:true});await expect(calendar).toHaveAttribute('data-date','2026-11-27');await calendar.tap();await page.getByRole('dialog',{name:'Choose date',exact:true}).getByRole('button',{name:/Sunday, November 1$/}).tap();await expect(calendar).toHaveAttribute('data-date','2026-11-01');await calendar.tap();await page.getByRole('dialog',{name:'Choose date',exact:true}).getByRole('button',{name:/Monday, November 30$/}).tap();await expect(calendar).toHaveAttribute('data-date','2026-11-30');
+  await page.getByRole('navigation',{name:'Member sections'}).getByRole('button',{name:'Workouts',exact:true}).click();await expect(calendar).toHaveAttribute('data-date','2026-11-30');await page.getByRole('button',{name:/Edit assignment|Assign workout/,exact:true}).click();await expect(calendar).toBeDisabled();for(const width of [320,375,430]){await page.setViewportSize({width,height:851});await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
+ });
 });

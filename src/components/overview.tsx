@@ -19,6 +19,7 @@ import {
   totalNutrition,
 } from "@/lib/model";
 import { TextLink, Button } from "./ui";
+import {MemberCoachingJourney} from "./member-coaching";
 import DatePicker from "./date-picker";
 import HealthOverview from "./health-overview";
 import BodyCompositionCard from "./body-composition-card";
@@ -73,6 +74,7 @@ export default function Dashboard({
           </span>
         </div>
       </div>
+      {!trainerMode&&<MemberCoachingJourney data={data} update={update} navigate={navigate} date={date} setDate={setDate}/>}
       <HealthOverview
         healthMemberId={healthMemberId}
         trainerMode={trainerMode}
@@ -106,7 +108,7 @@ export default function Dashboard({
                   aria-label={
                     log ? "View workout log" : "Open assigned workout"
                   }
-                  onClick={() => navigate("workout")}
+                  onClick={() => navigate(log?"workout-log":"workout")}
                 >
                   <ArrowUpRight size={24} />
                 </button>
@@ -122,7 +124,7 @@ export default function Dashboard({
                 </span>
               </div>
               <div className="training-start">
-                <Button onClick={() => navigate("workout")}>
+                <Button onClick={() => navigate(log?"workout-log":"workout")}>
                   {log
                     ? "View workout log"
                     : plan

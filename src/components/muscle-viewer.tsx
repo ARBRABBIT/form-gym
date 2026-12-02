@@ -83,6 +83,8 @@ export default function MuscleViewer({ muscles, selected, onSelect, compact=fals
     const paint = () => {
       const groups = new Map(current.current.muscles.map(group => [group.id, group]));
       let highlighted = 0;
+      const revealAbs=groups.has('abdominals')&&(!compact||current.current.selected==='abdominals');
+      let softenedLayers=0;
       meshes.forEach(mesh => {
         const group = mesh.userData.muscle as MuscleGroup | undefined;
         // Compact coaching previews isolate the selected group; full workout maps retain all activity.
@@ -93,12 +95,26 @@ export default function MuscleViewer({ muscles, selected, onSelect, compact=fals
           const material = base as THREE.MeshStandardMaterial;
           if (!material.color) return;
           const tissue = material.userData.tissue;
-          material.color.set(load && tissue ? (load.primarySets ? "#20cf60" : "#9aebb4") : material.userData.neutral);
-          material.emissive.set(load && tissue ? (load.primarySets ? "#12ad45" : "#79d998") : "#000000");
-          material.emissiveIntensity = load && tissue ? (group === current.current.selected ? (load.primarySets ? .58 : .3) : load.primarySets ? .38 : .12) : 0;
+          const vivid = !!load && (load.primarySets > 0 || group === 'abdominals');
+          // The atlas oblique surfaces cover rectus abdominis. Reveal the actual
+          // targeted muscle through a neutral superficial layer, rather than
+          // painting that overlying, unrelated muscle green.
+          if(tissue&&group==='obliques'){
+            const soften=revealAbs;
+            const transparent=soften||material.userData.originalTransparent;
+            if(material.transparent!==transparent){material.transparent=transparent;material.needsUpdate=true;}
+            material.opacity=soften ? .05 : material.userData.originalOpacity;
+            material.depthWrite=soften?false:material.userData.originalDepthWrite;
+            if(soften)softenedLayers++;
+          }
+          material.color.set(load && tissue ? (vivid ? "#20cf60" : "#9aebb4") : material.userData.neutral);
+          material.emissive.set(load && tissue ? (vivid ? "#12ad45" : "#79d998") : "#000000");
+          material.emissiveIntensity = load && tissue ? (group === current.current.selected ? (vivid ? .58 : .3) : vivid ? .38 : .12) : 0;
         });
       });
       element.dataset.highlightedCount = String(highlighted);
+      element.dataset.absLayerRevealed=String(revealAbs);
+      element.dataset.softenedLayerCount=String(softenedLayers);
       render();
     };
     const rotate = (angle: number) => {
@@ -172,7 +188,7 @@ export default function MuscleViewer({ muscles, selected, onSelect, compact=fals
           sourceMaterials.add(base);
           const material = base.clone() as THREE.MeshStandardMaterial;
           const tissue = /muscle/i.test(base.name);
-          material.userData = { tissue, neutral: tissue ? "#ae5c53" : material.color ? `#${material.color.getHexString()}` : "#e9e1d3" };
+          material.userData = { tissue, originalOpacity:material.opacity, originalTransparent:material.transparent, originalDepthWrite:material.depthWrite, neutral: tissue ? "#ae5c53" : material.color ? `#${material.color.getHexString()}` : "#e9e1d3" };
           if (material.color) { material.color.set(material.userData.neutral); material.roughness = tissue ? .48 : .55; material.metalness = 0; }
           if (mesh.userData.muscle) {
             if (tissue) material.map = surface.map;

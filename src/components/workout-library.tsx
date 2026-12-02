@@ -19,7 +19,7 @@ import {
 } from "@/lib/model";
 import { WorkoutEditor } from "./workouts";
 import { Button, Field, PageHeading, Section } from "./ui";
-export default function WorkoutLibrary({ data, update, trainerMode=false }: ScreenProps) {
+export default function WorkoutLibrary({ data, update, trainerMode=false,memberTools=false }: ScreenProps) {
   const templates = data.workoutLibrary || [];
   const [editing, setEditing] = useState(false),
     [id, setId] = useState<string | null>(null),
@@ -74,7 +74,7 @@ export default function WorkoutLibrary({ data, update, trainerMode=false }: Scre
             placeholder="e.g. Upper body A"
           />
         </Section>
-        <WorkoutEditor draft={draft} setDraft={setDraft} trainer selectionMode={trainerMode} />
+        <WorkoutEditor draft={draft} setDraft={setDraft} trainer selectionMode={trainerMode||memberTools} />
         <div className="form-actions">
           <Button variant="secondary" onClick={() => setEditing(false)}>
             Cancel

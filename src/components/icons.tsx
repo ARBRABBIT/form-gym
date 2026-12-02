@@ -32,6 +32,7 @@ import Home03Icon from "@hugeicons/core-free-icons/Home03Icon";
 import ImageAdd01Icon from "@hugeicons/core-free-icons/ImageAdd01Icon";
 import Leaf01Icon from "@hugeicons/core-free-icons/Leaf01Icon";
 import LibraryIcon from "@hugeicons/core-free-icons/LibraryIcon";
+import BubbleChatIcon from "@hugeicons/core-free-icons/BubbleChatIcon";
 import Menu01Icon from "@hugeicons/core-free-icons/Menu01Icon";
 import MoreVerticalIcon from "@hugeicons/core-free-icons/MoreVerticalIcon";
 import Moon02Icon from "@hugeicons/core-free-icons/Moon02Icon";
@@ -155,3 +156,5 @@ export const Flame = /*#__PURE__*/ createIcon(FireIcon, "Flame");
 export const Food = /*#__PURE__*/ createIcon(UtensilsIcon, "Food");
 
 export const MoreVertical = createIcon(MoreVerticalIcon, "MoreVertical");
+
+export const MessageCircle = /*#__PURE__*/ createIcon(BubbleChatIcon, "MessageCircle");

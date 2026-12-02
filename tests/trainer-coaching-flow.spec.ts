@@ -8,7 +8,7 @@ test.use({viewport:{width:390,height:844}});
 test('trainer home leads a first assessment into the member’s starting plan',async({page})=>{
  await enter(page);await expect(page.getByRole('region',{name:'Coaching attention queue'})).toBeVisible();await page.getByRole('button',{name:/MI Meera Iyer/}).click();await expect(page.getByRole('region',{name:'Member coaching journey'})).toContainText('Assessment pending');await page.getByRole('button',{name:'Start assessment',exact:true}).click();
  await expect(page.getByRole('status').filter({hasText:'Dummy data loaded'})).toBeVisible();await expect(page.getByRole('button',{name:'Edit Why this goal matters',exact:true})).not.toBeEmpty();await choose(page,'Main goal','Build strength');await editNote(page,'Why this goal matters','Feel confident training independently.');await editNote(page,'First agreed milestone','Learn the starting routine.');await page.getByRole('button',{name:'Save & continue',exact:true}).click();await choose(page,'Training experience','First time in a gym');await page.getByLabel('Monday',{exact:true}).check();await page.getByLabel('Thursday',{exact:true}).check();await choose(page,'Session duration','45 min');await expect(page.getByLabel('Screening review status',{exact:true})).toHaveValue('Reviewed with member');await page.getByRole('button',{name:'Save & continue',exact:true}).click();await page.getByRole('button',{name:'Record baseline photos & measurements',exact:true}).click();const modal=page.getByRole('dialog',{name:'Weekly transformation check-in'});await modal.getByLabel('Waist (cm)',{exact:true}).fill('80');await modal.getByRole('button',{name:'Save check-in',exact:true}).click();await page.getByRole('button',{name:'Back to Member assessment',exact:true}).click();await expect(page.getByText('1 measurements',{exact:false})).toBeVisible();await page.getByRole('button',{name:'Save & continue',exact:true}).click();await page.getByRole('button',{name:'Create starting workout',exact:true}).click();await page.getByLabel('Muscle Group',{exact:true}).fill('First full-body session');await page.getByRole('button',{name:'Add exercise',exact:true}).click();await page.getByLabel('Exercise',{exact:true}).fill('Bodyweight squat');await page.getByRole('button',{name:'Save assignment',exact:false}).click();await page.getByRole('button',{name:'Save & continue',exact:true}).click();await page.getByLabel('First session time',{exact:false}).fill('09:00');await page.getByLabel('Weekly check-in day',{exact:true}).selectOption('Monday');await page.getByRole('button',{name:'Complete assessment',exact:true}).click();await expect(page.getByRole('region',{name:'Member coaching journey'})).toContainText('Ready for first session');
- await page.getByRole('button',{name:'Start session',exact:true}).click();await choose(page,'Member-reported energy','Good');await page.getByRole('button',{name:'Start session & open workout',exact:true}).click();await expect(page.getByRole('heading',{name:'Member’s workout log',exact:true})).toBeVisible();await page.getByRole('button',{name:'Back to Session coaching',exact:true}).click();await expect(page.locator('.coach-session')).toContainText('In progress');await wrapUp(page);await choose(page,'Session outcome','Completed');await editNote(page,'Member feedback and coaching notes','Member completed the introductory visit.');await page.getByRole('button',{name:'Save session outcome',exact:true}).click();await memberNav(page,'Overview');await expect(page.getByRole('region',{name:'Member coaching journey'})).toContainText('Active coaching');
+ await page.getByRole('button',{name:'Start session',exact:true}).click();await choose(page,'Member-reported energy','Good');await page.getByRole('button',{name:'Start session & open workout',exact:true}).click();await expect(page.getByRole('heading',{name:'Member’s workout log',exact:true})).toBeVisible();await page.getByRole('button',{name:'Back to Workouts',exact:true}).click();await expect(page.locator('.coach-session')).toContainText('In progress');await wrapUp(page);await choose(page,'Session outcome','Completed');await editNote(page,'Member feedback and coaching notes','Member completed the introductory visit.');await page.getByRole('button',{name:'Save session outcome',exact:true}).click();await memberNav(page,'Overview');await expect(page.getByRole('region',{name:'Member coaching journey'})).toContainText('Active coaching');
 });
 test('weekly conversations protect drafts and appear in the trainer review queue',async({page})=>{
  await enter(page);await page.getByRole('button',{name:/AS Arjun Sharma/}).click();await page.getByRole('button',{name:'Weekly conversation',exact:true}).click();await editNote(page,'What got in the way?','Busy work schedule.',false);await memberNav(page,'Overview');const guard=page.getByRole('dialog',{name:'Discard unsaved changes?'});await expect(guard).toBeVisible();await guard.getByRole('button',{name:'Keep editing',exact:true}).click();await expect(page.getByLabel('What got in the way?',{exact:true})).toHaveValue('Busy work schedule.');await page.getByRole('button',{name:'Save responses',exact:true}).click();await memberNav(page,'Overview');await page.getByRole('button',{name:'Back to members',exact:true}).click();const queue=page.getByRole('region',{name:'Coaching attention queue'});await expect(queue).toContainText('Weekly feedback to review');await queue.getByRole('button',{name:/Arjun Sharma.*Weekly feedback to review/}).click();await expect(page.getByRole('button',{name:'Edit What got in the way?',exact:true})).toContainText('Busy work schedule.');await page.getByRole('button',{name:'Mark reviewed',exact:true}).click();
@@ -60,10 +60,15 @@ test('starting workout review opens the saved assignment when another date is se
  await expect(page.locator('.coach-starting-plan-date')).toContainText('Lower body strength');
  await page.getByRole('button',{name:'Review starting workout',exact:true}).click();
  await expect(page.getByRole('button',{name:'Member journal date',exact:true})).toHaveAttribute('data-date','2026-11-30');
+ await expect(page.getByRole('heading',{name:'Lower body strength',exact:true})).toBeVisible();
+ await expect(page.getByLabel('Muscle Group',{exact:true})).toHaveCount(0);
+ await page.getByRole('button',{name:'Edit assignment',exact:true}).click();
  await expect(page.getByLabel('Muscle Group',{exact:true})).toHaveValue('Lower body strength');
  await expect(page.getByLabel('Exercise',{exact:true}).first()).toHaveValue('Barbell back squat');
  await page.getByLabel('Muscle Group',{exact:true}).fill('Reviewed lower body');
  await page.getByRole('button',{name:'Save assignment',exact:false}).click();
+ await expect(page.getByRole('heading',{name:'Reviewed lower body',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Back to Member assessment',exact:true}).click();
  await expect(page.locator('.coach-starting-plan-date')).toContainText('Reviewed lower body');
 });
 
@@ -106,6 +111,8 @@ test('coaching choices and feeling sliders work with the keyboard and preserve u
 
 test('planned muscle preview starts neutral and isolates the selected group with the appropriate view',async({page})=>{
  test.setTimeout(60000);
+ // Keep the upper-body sample assignment stable as the real date changes.
+ await page.clock.install({time:new Date('2026-12-01T10:00:00+05:30')});
  await enter(page);
  await page.getByRole('button',{name:/AS Arjun Sharma/}).click();
  await page.getByRole('button',{name:'Session coaching',exact:true}).click();
@@ -113,7 +120,7 @@ test('planned muscle preview starts neutral and isolates the selected group with
  const stage=preview.locator('.muscle-stage');
  await expect(stage).toHaveAttribute('data-model-state','ready',{timeout:45000});
  await expect(stage).toHaveAttribute('data-highlighted-count','0');
- await expect(page.locator('.coach-session-time-fact')).toHaveCSS('backdrop-filter','blur(18px) saturate(1.1)');
+ await expect(page.locator('.coach-session-time-fact')).toHaveCSS('backdrop-filter','blur(2px) saturate(1.1)');
  const choices=page.locator('.coach-focus-choices');
  const manifest=await (await page.request.get('/anatomy/manifest.json')).json();
  const count=(muscle:string)=>manifest.regions.filter((region:{muscle:string})=>region.muscle===muscle).reduce((total:number,region:{meshNames:string[]})=>total+region.meshNames.length,0);

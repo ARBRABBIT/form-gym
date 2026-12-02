@@ -1,10 +1,10 @@
 "use client";
+import {recordTrainerChange} from "@/lib/trainer-change-history";
 import { journalFetch, LOCAL_ACCOUNTS } from "@/lib/local-journal-api";
 import {
   useCallback,
   useEffect,
   useLayoutEffect,
-  useId,
   useRef,
   useState,
 } from "react";
@@ -32,6 +32,7 @@ import {
   Leaf,
   ChartNoAxesCombined,
   Moon,
+  MessageCircle,
 } from "./icons";
 import HealthOverview from "./health-overview";
 import TrainerTransformation,{TrainerNutritionPlan} from "./trainer-transformation";
@@ -53,8 +54,7 @@ import SmartBottlePanel from "./smart-bottle-panel";
 import JournalSyncStatus from "./journal-sync-status";
 import NavGlassOptics from "./nav-glass-optics";
 import MobileNavIcon from "./mobile-nav-icon";
-import TrainerMoreMenu from "./trainer-more-menu";
-import MenuToggleIcon from "./menu-toggle-icon";
+import TrainerTrainingTools from "./trainer-training-tools";
 import {requestWorkflowNavigation} from "@/lib/workflow-navigation";
 import {CoachingThread} from "./member-studio";
 import { playFeedback } from "@/lib/interaction-feedback";
@@ -73,6 +73,13 @@ const destinations = [
   ["nutrition", "Food", Leaf],
   ["results", "Progress", ChartNoAxesCombined],
 ] as const;
+const workoutSections = [
+  ["workout", "Plan"],
+  ["session", "Coach session"],
+  ["workout-log", "Actual log"],
+  ["training-tools", "History"],
+] as const;
+const workoutViews = new Set<string>([...workoutSections.map(([id])=>id),"assignment","actual"]);
 const pageTitles: Record<string, string> = {
   overview: "Overview",
   workout: "Workouts",
@@ -92,10 +99,12 @@ const pageTitles: Record<string, string> = {
   "nutrition-plan": "Nutrition plan",
   assessment: "Member assessment",
   "assessment-review": "Review assessment",
-  session: "Session coaching",
+  session: "Workouts",
+  "workout-log": "Workouts",
   baseline: "Baseline check-in",
   "weekly-feedback": "Weekly feedback",
   "coach-feedback": "Coaching inbox",
+  "training-tools": "Workouts",
   "health-body": "Recovery",
   "health-blood": "Blood health",
   "health-lung": "Breathing",
@@ -130,11 +139,8 @@ export default function TrainerWorkspace(
     meal: string;
     item: Food;
   } | null>(null);
-  const [moreOpen, setMoreOpen] = useState(false);
-  const moreTrigger = useRef<HTMLButtonElement>(null);
-  const moreId = useId();
   const selected = p.member?.id || "";
-  const sync = useJournalSync(selected, !!p.account && !!selected);
+  const sync = useJournalSync(selected, !!p.account && !!selected, p.account?.role==='trainer'?p.account.id:undefined);
   const query = p.searchQuery || "";
   const [summaries,setSummaries]=useState<Record<string,Store|undefined>>({});
   const [summaryLoading,setSummaryLoading]=useState(false);
@@ -208,12 +214,12 @@ export default function TrainerWorkspace(
   const [trail, setTrail] = useState<{ view: string; scroll: number }[]>([]);
   const openPage = useCallback(
     (next: string, tab = false) => {
-      setMoreOpen(false);
       if (next === view) return;
       requestWorkflowNavigation(()=>{
       const scroll = window.scrollY;
       scrollPositions.current[view] = scroll;
-      setTrail((current) => (tab ? [] : [...current, { view, scroll }]));
+      const switchingWorkoutSection=workoutViews.has(view)&&workoutSections.some(([id])=>id===next);
+      setTrail((current) => switchingWorkoutSection?current.filter(entry=>!workoutViews.has(entry.view)):(tab ? [] : [...current, { view, scroll }]));
       restoreScroll.current = tab ? scrollPositions.current[next] || 0 : 0;
       setView(next);
       });
@@ -221,7 +227,6 @@ export default function TrainerWorkspace(
     [view],
   );
   const goBack = useCallback(() => {
-    setMoreOpen(false);
     scrollPositions.current[view] = window.scrollY;
     const previous = trail[trail.length - 1];
     if (previous) {
@@ -242,6 +247,11 @@ export default function TrainerWorkspace(
     );
     return () => cancelAnimationFrame(frame);
   }, [view, selected]);
+  useLayoutEffect(()=>{
+    const selectedPill=document.querySelector<HTMLElement>('.trainer-workout-sections [aria-current="page"]');
+    const rail=selectedPill?.parentElement;
+    if(rail&&selectedPill)rail.scrollLeft=Math.max(0,selectedPill.offsetLeft-rail.offsetLeft-6);
+  },[view,selected]);
   useLayoutEffect(() => {
     if (!selected) {
       p.onNavigationChange(null);
@@ -292,7 +302,6 @@ export default function TrainerWorkspace(
     const chosen = roster.find((person) => person.id === id);
     if (chosen) p.onMemberChange({ id: chosen.id, name: chosen.name });
     p.onClearSearch?.();
-    setMoreOpen(false);
     rosterScroll.current = window.scrollY;
     scrollPositions.current = {};
     restoreScroll.current = 0;
@@ -348,16 +357,14 @@ export default function TrainerWorkspace(
     );
   const update: ScreenProps["update"] = (fn, message) => {
     if (p.account) sync.update(fn);
-    else if (selected === "alex") p.update(fn, message);
+    else if (selected === "alex") p.update(s=>recordTrainerChange(s,fn(s),{id:"sample-trainer",name:"Sample trainer"},message), message);
     else
       p.update(
         (root) => ({
           ...root,
           memberJournals: {
             ...root.memberJournals,
-            [selected]: fn(
-              root.memberJournals?.[selected] || emptyJournal(person),
-            ),
+            [selected]: recordTrainerChange(root.memberJournals?.[selected]||emptyJournal(person),fn(root.memberJournals?.[selected]||emptyJournal(person)),{id:"sample-trainer",name:"Sample trainer"},message),
           },
         }),
         message,
@@ -383,6 +390,8 @@ export default function TrainerWorkspace(
         ? selected
         : undefined,
     trainerMode: true,
+    memberTools: false,
+    trainerScope: `${p.account?.id||"sample-trainer"}:${selected||"alex"}`,
     persistent: !!p.account,
   };
   const journal = journalDestinations.some(([id]) => id === view);
@@ -390,7 +399,7 @@ export default function TrainerWorkspace(
     ? "overview"
     : ["weight","baseline","weekly-feedback"].includes(view)
       ? "results"
-      : view === "actual" || view === "assignment" || view === "session"
+      : workoutViews.has(view)
         ? "workout"
         : (view === "food-edit" || view === "nutrition-plan")
           ? "nutrition"
@@ -418,7 +427,7 @@ export default function TrainerWorkspace(
         <NavGlassOptics />
         <div className="bottom-nav-tabs">
           {destinations.map(([id, label, Icon]) => {
-            const active = !moreOpen && section === id;
+            const active = section === id;
             return (
               <button
                 key={id}
@@ -447,22 +456,22 @@ export default function TrainerWorkspace(
         </div>
         <button
           type="button"
-          className={`trainer-more-trigger${!moreOpen && section === "more" ? " selected" : ""}`}
-          ref={moreTrigger}
-          aria-haspopup="dialog"
-          aria-expanded={moreOpen}
-          aria-controls={moreOpen ? moreId : undefined}
-          title="More"
-          aria-label="More"
-          aria-current={!moreOpen && section === "more" ? "page" : undefined}
+          className={`trainer-more-trigger trainer-feedback-trigger${view === "coach-feedback" ? " selected" : ""}`}
+          title="Feedback"
+          aria-label="Feedback"
+          aria-current={view === "coach-feedback" ? "page" : undefined}
           onClick={(event) => {
             playFeedback(event.currentTarget.querySelector("svg"), "value");
-            setMoreOpen((open) => !open);
+            openPage("coach-feedback", true);
           }}
         >
-          <MenuToggleIcon open={moreOpen} size={24} />
+          <MessageCircle size={24} />
         </button>
       </nav>
+      {workoutViews.has(view)&&<nav className="trainer-subnav trainer-workout-sections" aria-label="Workout sections">{workoutSections.map(([id,label])=>{
+        const active=id===view||(id==='workout'&&view==='assignment')||(id==='workout-log'&&view==='actual');
+        return <button key={id} type="button" aria-current={active?'page':undefined} onClick={()=>openPage(id)}>{label}</button>;
+      })}</nav>}
       {journal && (
         <nav className="trainer-subnav" aria-label="Journal sections">
           {journalDestinations.map(([id, label]) => (
@@ -619,26 +628,27 @@ export default function TrainerWorkspace(
           {...shared}
           detail={view.slice(7) as "body" | "blood" | "lung"}
         />
-      ) : view === "workout" ? (
+      ) : view === "workout" || view === "workout-log" ? (
         <>
           <WorkoutMuscleModel
             trainerMode
+            assignedFocus={view==='workout'}
             plan={data.plans[`alex:${p.date}`]}
             saved={data.logs[`alex:${p.date}`]}
             completions={data.setCompletions?.[`alex:${p.date}`]}
             date={p.date}
           />
-          <div className="trainer-actions">
-            <Button variant="secondary" onClick={() => navigate("actual")}>
-              Edit member’s actual log
-            </Button>
-          </div>
           <Trainer
+            key={view}
             {...shared}
             embedded
+            hubSection={view==='workout'?'plan':'log'}
+            onEditLog={()=>openPage('actual')}
             onEditRequested={() => openPage("assignment")}
           />
         </>
+      ) : view === "training-tools" ? (
+        <TrainerTrainingTools {...shared} embedded/>
       ) : view === "assignment" ? (
         <Trainer {...shared} embedded editingPage onCloseEditor={goBack} />
       ) : view === "actual" ? (
@@ -772,13 +782,6 @@ export default function TrainerWorkspace(
           )}
         </>
       ) : null}
-      <TrainerMoreMenu
-        open={moreOpen}
-        id={moreId}
-        trigger={moreTrigger}
-        onClose={() => setMoreOpen(false)}
-        onSelect={(page) => openPage(page)}
-      />
     </div>
   );
 }

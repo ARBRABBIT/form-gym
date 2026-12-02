@@ -2,8 +2,8 @@ import type { MemberWorkspaceState } from "./studio-workflows";
 import type { BodyCompositionScan } from "./body-composition";
 
 export type SetCompletions = Record<string, boolean[]>;
-export type SetEntry = { reps: string; weight: string };
-export type Exercise = { id: string; name: string; sets: SetEntry[] };
+export type SetEntry = { reps: string; weight: string; rpe?: string; rir?: string };
+export type Exercise = { id: string; name: string; sets: SetEntry[]; catalogId?: string; restSeconds?: number; effortScale?: "rpe" | "rir"; substitutedFrom?: string };
 export type Cardio = {
   id: string;
   type: string;
@@ -106,6 +106,9 @@ export type WorkoutTemplate = {
 };
 export type SmartBottleProvider = "hidratespark-pro-2" | "larq-purevis-2" | "other";
 export type Store = {
+  memberChanges?: import("./trainer-change-history").TrainerChange[];
+  memberSessionCheckIns?: Record<string,{energy:string;soreness:string;notes:string;savedAt:string}>;
+  trainerChanges?: import("./trainer-change-history").TrainerChange[];
   coachingAssessment?: import("./trainer-coaching").CoachingAssessment;
   coachingSessions?: import("./trainer-coaching").CoachingSession[];
   coachingWeeklyFeedback?: import("./trainer-coaching").CoachingWeeklyFeedback[];

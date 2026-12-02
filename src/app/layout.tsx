@@ -33,6 +33,7 @@ import "./trainer-coaching-canvas.css";
 import "./trainer-coaching-instruments.css";
 import "./trainer-coaching-spatial.css";
 import "./trainer-coaching-editorial.css";
+import "./trainer-training-tools.css";
 import "./workout-set-ledger.css";
 import "./food-entry-composer.css";
 import "./measurement-composer.css";
