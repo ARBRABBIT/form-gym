@@ -66,3 +66,5 @@
   .composition-secondary .composition-digits { font-size: 15px; }
   .composition-secondary dd { gap: 3px; }
 }
+
+.composition-primary .composition-reading-source { display:block; font-size:10px; line-height:1.4; color:#79616a; white-space:normal; overflow-wrap:anywhere; }

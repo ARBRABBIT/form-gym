@@ -28,3 +28,6 @@
 .monthly-measurement-ledger>.helper{font-size:11px;line-height:1.6;margin-top:16px}
 @media(max-width:760px){.monthly-measurement-ledger .measurement-header,.monthly-measurement-ledger .measurement-row{gap:12px}.journal-detail-screen .monthly-measurement-ledger .measurement-row input,.monthly-measurement-ledger .measurement-row input{font-size:26px}.monthly-measurement-ledger .measurement-previous{font-size:23px}.monthly-measurement-ledger .measurement-row>label{font-size:12px}}
 @media(max-width:359px){.monthly-measurement-ledger .measurement-header,.monthly-measurement-ledger .measurement-row{gap:8px}.monthly-measurement-ledger .measurement-header{font-size:10px}.monthly-measurement-ledger .measurement-row>label{font-size:11px}.monthly-measurement-ledger .measurement-row small{margin-left:4px;font-size:9px}}
+
+.monthly-measurement-ledger .measurement-current { min-width:0; }
+.monthly-measurement-ledger .measurement-row .measurement-source { display:block; margin:4px 0 0; font:400 10px/1.4 var(--font-urbanist),sans-serif; color:#667c91; white-space:normal; overflow-wrap:anywhere; }

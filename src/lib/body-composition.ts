@@ -5,6 +5,8 @@ export type BodyCompositionScan = {
   date: string;
   source: "sample" | "manual" | "inbody";
   deviceModel?: string;
+  recordedBy?: "trainer";
+  waistCm?: number | null;
   weightKg: number;
   bodyFatPercent: number;
   skeletalMuscleMassKg: number | null;

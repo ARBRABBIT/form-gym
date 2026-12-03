@@ -72,7 +72,7 @@ test("signup, optional goals, challenge, weight and habits carry into the curren
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByLabel("Height (cm)").fill("168");
-  await page.getByLabel("Maintain weight", { exact: true }).check();
+  await expect(page.locator("input[name=onboarding-weight-goal]")).toHaveCount(0);await expect(page.getByText("Agreed training goal",{exact:true})).toBeVisible();
   await page.screenshot({
     path: ".impeccable/review/starting-point-desktop.png",
     fullPage: true,

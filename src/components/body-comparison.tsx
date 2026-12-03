@@ -1,4 +1,5 @@
 "use client";
+import {sharedBodyReading,firstBodyReading,bodyReadingSource,machineWeight,machineWeightHistory} from "@/lib/body-readings";
 
 import { useRef, useState } from "react";
 import Image from "next/image";
@@ -29,8 +30,11 @@ export default function BodyComparison({ p, readOnly=false }: { p: ScreenProps; 
   const [active, setActive] = useState("Waist");
   const [angle, setAngle] = useState(0);
   const previousMonth = previousMeasurementMonth(p.data.month);
-  const now = p.data.measurements[p.data.month] || {};
-  const previous = p.data.measurements[previousMonth] || {};
+  const now:Record<string,string> = {...p.data.measurements[p.data.month],Weight:String(machineWeight(p.data,`${p.data.month}-31`)?.weightKg??'')};
+  for(const name of ['Waist','Body Fat %'])now[name]=String(sharedBodyReading(p.data,name,`${p.data.month}-31`)?.value??'');
+  const previous:Record<string,string> = {...p.data.measurements[previousMonth],Weight:String(machineWeight(p.data,`${previousMonth}-31`)?.weightKg??'')};
+
+  for(const name of ['Waist','Body Fat %'])previous[name]=String(sharedBodyReading(p.data,name,`${previousMonth}-31`)?.value??'');
 
   function tilt(x: number, y = 0) {
     if (!body.current) return;
@@ -74,8 +78,8 @@ export default function BodyComparison({ p, readOnly=false }: { p: ScreenProps; 
             <span>Change</span>
           </div>
           {measurements.map((name) => {
-            const value = baselineValue(p.data, name);
-            const change = measurementChange(now[name], value);
+            const shared=['Weight','Waist','Body Fat %'].includes(name);const baseline=shared?firstBodyReading(p.data,name,`${p.data.month}-31`):null;const value=shared?String(baseline?.value??''):baselineValue(p.data,name);
+            const change = measurementChange(name==='Weight'?String(machineWeight(p.data,`${p.data.month}-31`)?.weightKg??''):now[name], value);
             return (
               <div
                 className={`body-measure-row ${active === name ? "is-active" : ""}`}
@@ -89,7 +93,7 @@ export default function BodyComparison({ p, readOnly=false }: { p: ScreenProps; 
                       {name === "Body Fat %" ? "" : measurementUnit(name)}
                     </small>
                   </span>
-                  {readOnly?<span className="progress-readonly-value">{value||'—'}</span>:                  <input
+                  {readOnly||shared?<span className="progress-readonly-value">{value||'—'}{shared&&<small>{bodyReadingSource(baseline)}</small>}</span>:                  <input
                     aria-label={`${name} Before`}
                     type="number"
                     min="0"
@@ -120,7 +124,7 @@ export default function BodyComparison({ p, readOnly=false }: { p: ScreenProps; 
             );
           })}
           <p className="body-history-note">
-            Add the measurements you recorded when you started.
+            Starting waist, body fat and weight use the earliest dated reading. Correct that dated record in Progress if needed.
           </p>
         </div>
         <figure className="anatomy-figure">
@@ -173,6 +177,7 @@ export default function BodyComparison({ p, readOnly=false }: { p: ScreenProps; 
                 ? `${now[active]} ${measurementUnit(active)} this month`
                 : "No measurement this month"}
             </span>
+            {['Weight','Waist','Body Fat %'].includes(active)&&<small>{bodyReadingSource(sharedBodyReading(p.data,active,`${p.data.month}-31`))}</small>}
           </figcaption>
           <div className="anatomy-controls">
             <MoveHorizontal size={17} aria-hidden="true" />
@@ -216,7 +221,7 @@ export default function BodyComparison({ p, readOnly=false }: { p: ScreenProps; 
           </div>
           {measurements.map((name) => {
             const value = previous[name];
-            const change = measurementChange(now[name], value);
+            const change = measurementChange(name==='Weight'?String(machineWeight(p.data,`${p.data.month}-31`)?.weightKg??''):now[name], value);
             return (
               <div
                 className={`body-measure-row ${active === name ? "is-active" : ""}`}
@@ -234,7 +239,7 @@ export default function BodyComparison({ p, readOnly=false }: { p: ScreenProps; 
                       {name === "Body Fat %" ? "" : measurementUnit(name)}
                     </small>
                   </span>
-                  <strong>{value?.trim() || "—"}</strong>
+                  <strong>{value?.trim() || "—"}</strong>{["Weight","Waist","Body Fat %"].includes(name)&&<small>{bodyReadingSource(sharedBodyReading(p.data,name,`${previousMonth}-31`))}</small>}
                 </button>
                 <span
                   className="body-delta"

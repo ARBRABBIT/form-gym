@@ -1,7 +1,7 @@
 "use client";
 
+import {sharedBodyReading,bodyReadingSource,writeBodyMeasurement,machineWeight} from "@/lib/body-readings";
 import { useState, type CSSProperties } from "react";
-import { Plus } from "./icons";
 import { Button, Field, Sheet } from "./ui";
 import { TODAY, formatDate } from "@/lib/model";
 import {
@@ -23,7 +23,7 @@ const sourceLabel = (scan: BodyCompositionScan) =>
   scan.source === "sample"
     ? "Sample scan"
     : scan.source === "manual"
-      ? "Manual entry"
+      ? scan.recordedBy==="trainer"?"Trainer entry":"Manual entry"
       : scan.deviceModel || "InBody scan";
 
 export default function BodyCompositionCard({
@@ -31,7 +31,8 @@ export default function BodyCompositionCard({
   update,
   date,
   persistent = false,
-}: Pick<ScreenProps, "data" | "update" | "date" | "persistent">) {
+  trainerMode = false,
+}: Pick<ScreenProps, "data" | "update" | "date" | "persistent" | "trainerMode">) {
   const scans = [
     ...(data.sampleData ? sampleCompositionScans() : []),
     ...(data.bodyCompositionScans ?? []),
@@ -40,6 +41,9 @@ export default function BodyCompositionCard({
   const available = scans
     .filter((item) => item.date <= date)
     .sort((a, b) => b.date.localeCompare(a.date));
+  const summaryScan=latestCompositionScan(scans,date);
+  const sharedFat=sharedBodyReading(data,'Body Fat %',date);
+  const sharedWaist=sharedBodyReading(data,'Waist',date);
   const scan =
     available.find((item) => item.id === selectedId) ||
     latestCompositionScan(scans, date);
@@ -55,12 +59,13 @@ export default function BodyCompositionCard({
   });
   const [error, setError] = useState("");
   const edit = () => {
+    if(!trainerMode)return;
     if (!scan) return;
     setEditingId(scan.source === "sample" ? null : scan.id);
     setDraft({
       date: scan.date,
       weight: String(scan.weightKg),
-      fat: String(scan.bodyFatPercent),
+      fat: String(sharedBodyReading(data,'Body Fat %',scan.date)?.value??scan.bodyFatPercent),
       water:
         scan.totalBodyWaterLitres == null
           ? ""
@@ -74,12 +79,6 @@ export default function BodyCompositionCard({
           ? ""
           : String(scan.skeletalMuscleMassKg),
     });
-    setError("");
-    setDialog("record");
-  };
-  const record = () => {
-    setEditingId(null);
-    setDraft({ date, weight: "", fat: "", muscle: "", water: "", bmr: "" });
     setError("");
     setDialog("record");
   };
@@ -111,11 +110,11 @@ export default function BodyCompositionCard({
       >
         <header>
           <h3>Body composition</h3>
-          {scan && (
+          {summaryScan && (
             <div className="composition-scan-date">
               <span>Last scan</span>
-              <time dateTime={scan.date}>
-                {formatDate(scan.date, {
+              <time dateTime={summaryScan.date}>
+                {formatDate(summaryScan.date, {
                   day: "numeric",
                   month: "short",
                   year: "numeric",
@@ -124,7 +123,7 @@ export default function BodyCompositionCard({
             </div>
           )}
         </header>
-        {scan ? (
+        {summaryScan||sharedFat ? (
           <>
             <button
               type="button"
@@ -136,10 +135,10 @@ export default function BodyCompositionCard({
             <div
               className="composition-distribution"
               role="img"
-              aria-label={`Estimated body composition: ${value(scan.bodyFatPercent)} percent fat and ${value(100 - scan.bodyFatPercent)} percent fat-free mass`}
+              aria-label={`Estimated body composition: ${value(sharedFat?.value)} percent fat and ${value(sharedFat?100-sharedFat.value:null)} percent fat-free mass`}
               style={
                 {
-                  "--composition-fat": `${scan.bodyFatPercent}%`,
+                  "--composition-fat": `${sharedFat?.value??0}%`,
                 } as CSSProperties
               }
             >
@@ -152,14 +151,15 @@ export default function BodyCompositionCard({
                 <span>Body fat</span>
                 <p>
                   <strong className="composition-digits">
-                    {value(scan.bodyFatPercent)}
+                    {value(sharedFat?.value)}
                   </strong>
                   <small>%</small>
                 </p>
+                <span className="composition-reading-source">{bodyReadingSource(sharedFat)}</span>
               </div>
               <dl className="composition-secondary">
-                {reading("Weight", scan.weightKg, "kg")}
-                {reading("Skeletal muscle", scan.skeletalMuscleMassKg, "kg")}
+                {reading("Weight", machineWeight(data,date)?.weightKg, "kg")}
+                {reading("Skeletal muscle", summaryScan?.skeletalMuscleMassKg, "kg")}
               </dl>
             </div>
           </>
@@ -167,12 +167,9 @@ export default function BodyCompositionCard({
           <div className="composition-empty">
             <p>Your body composition, over time.</p>
             <span>
-              No scan recorded for this date yet. Add values from your report to
-              see weight, body fat and skeletal muscle together.
+              No body composition scan or dated trainer measurement is available for this date yet.
             </span>
-            <Button variant="secondary" onClick={record}>
-              <Plus size={15} /> Record a scan
-            </Button>
+
           </div>
         )}
       </article>
@@ -197,12 +194,14 @@ export default function BodyCompositionCard({
                   >
                     {available.map((item) => (
                       <option key={item.id} value={item.id}>
-                        {item.date} · {sourceLabel(item)} · {item.weightKg} kg
+                        {item.date} · {sourceLabel(item)}
                       </option>
                     ))}
                   </select>
                 </label>
               )}
+              <h3>Current body readings</h3><dl className="composition-detail-readings">{reading("Body fat",sharedFat?.value,"%")}{reading("Waist",sharedWaist?.value,"cm")}</dl><p className="composition-note">Body fat: {bodyReadingSource(sharedFat)}<br/>Waist: {bodyReadingSource(sharedWaist)}</p>
+              <h3>Historical scan values</h3>
               <p className="composition-sheet-source">
                 {sourceLabel(scan)} ·{" "}
                 {formatDate(scan.date, {
@@ -213,7 +212,7 @@ export default function BodyCompositionCard({
               </p>
               <dl className="composition-detail-readings">
                 {reading("Body fat", scan.bodyFatPercent, "%")}
-                {reading("Weight", scan.weightKg, "kg")}
+                {reading("Weight", machineWeight(data,scan.date)?.weightKg, "kg")}
                 {reading("Skeletal muscle", scan.skeletalMuscleMassKg, "kg")}
                 {reading("Fat mass", fatMass, "kg")}
                 {reading("Fat-free mass", leanMass, "kg")}
@@ -237,17 +236,16 @@ export default function BodyCompositionCard({
                   Illustrative sample values. InBody is not connected.
                 </p>
               )}
-              <div className="trainer-actions">
+              {trainerMode&&scan.source!=="sample"?<div className="trainer-actions">
                 <Button onClick={edit}>Edit scan values</Button>
-                <Button variant="secondary" onClick={record}>
-                  <Plus size={16} /> Record a scan
-                </Button>
-              </div>
+
+              </div>:<p className="composition-note">Weight is read-only and supplied by the body composition machine.</p>}
             </>
-          ) : (
+          ) : dialog==='details'? (<><h3>Current body readings</h3><dl className="composition-detail-readings">{reading("Body fat",sharedFat?.value,"%")}{reading("Waist",sharedWaist?.value,"cm")}</dl><p className="composition-note">Body fat: {bodyReadingSource(sharedFat)}<br/>Waist: {bodyReadingSource(sharedWaist)}<br/>No scan report is available for this date.</p></>) : trainerMode? (
             <form
               onSubmit={(event) => {
                 event.preventDefault();
+                if(!trainerMode)return;
                 const weightKg = Number(draft.weight),
                   bodyFatPercent = Number(draft.fat),
                   skeletalMuscleMassKg = draft.muscle.trim()
@@ -285,10 +283,11 @@ export default function BodyCompositionCard({
                 const entry: BodyCompositionScan = {
                   ...original,
                   id: editingId || crypto.randomUUID(),
-                  date: draft.date,
-                  source: "manual",
+                  date: original?.date || draft.date,
+                  source: original?.source || "manual",
+                  recordedBy: original?.recordedBy,
                   weightKg,
-                  bodyFatPercent,
+                  bodyFatPercent: original?.bodyFatPercent??bodyFatPercent,
                   skeletalMuscleMassKg,
                   totalBodyWaterLitres: draft.water.trim()
                     ? Number(draft.water)
@@ -298,47 +297,27 @@ export default function BodyCompositionCard({
                     : null,
                 };
                 update(
-                  (store) => ({
-                    ...store,
+                  (store) => {
+                    const next={...store,
                     bodyCompositionScans: [
                       ...(store.bodyCompositionScans ?? []).filter(
                         (item) => item.id !== editingId,
                       ),
                       entry,
-                    ],
-                  }),
+                    ]};
+                    return bodyFatPercent!==(sharedBodyReading(store,'Body Fat %',entry.date)?.value??original?.bodyFatPercent)?writeBodyMeasurement(next,'Body Fat %',String(bodyFatPercent),entry.date):next;
+                  },
                   "Body composition updated",
                 );
                 setDialog(null);
               }}
             >
               <p className="composition-note">
-                Copy the values from your body composition report. These will be
-                labelled as a manual entry.
+                Weight and scan date are read-only. Body fat corrections are saved as dated trainer measurements; original scan body fat is preserved.
               </p>
-              <Field
-                label="Scan date"
-                type="date"
-                required
-                max={TODAY}
-                value={draft.date}
-                onChange={(date) =>
-                  setDraft((current) => ({ ...current, date }))
-                }
-              />
+              <p className="composition-note">Scan date: {draft.date}</p>
               <div className="form-grid">
-                <Field
-                  label="Weight (kg)"
-                  type="number"
-                  required
-                  min="0.1"
-                  max="700"
-                  step="0.1"
-                  value={draft.weight}
-                  onChange={(weight) =>
-                    setDraft((current) => ({ ...current, weight }))
-                  }
-                />
+                <div className="field"><span>Weight (kg) · Machine reading</span><strong>{machineWeight(data,draft.date)?.weightKg??"—"}</strong></div>
                 <Field
                   label="Body fat (%)"
                   type="number"
@@ -400,7 +379,7 @@ export default function BodyCompositionCard({
                 <Button type="submit">Save scan</Button>
               </div>
             </form>
-          )}
+          ):null}
         </Sheet>
       )}
     </>

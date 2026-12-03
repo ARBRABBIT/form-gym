@@ -1,19 +1,16 @@
 "use client";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import {
   Activity,
   ArrowLeft,
-  ArrowRight,
-  Bell,
   Check,
   Droplet,
   RefreshCw,
-  Scale,
   Watch,
   Wind,
 } from "./icons";
 import { emptyHealth, type HealthMetrics } from "@/lib/health";
-import { dateKey, formatDate } from "@/lib/model";
+import { formatDate } from "@/lib/model";
 import type { ScreenProps } from "./journal-app";
 import { Button, Sheet } from "./ui";
 import DatePicker from "./date-picker";
@@ -22,7 +19,6 @@ import {useWearableHealth} from "./use-wearable-health";
 import RecoveryCard from "./recovery-card";
 import BloodHealthCard from "./blood-health-card";
 import LungCard from "./lung-card";
-import { MorningCheckIn, MorningReminders } from "./health-checkins";
 
 const display = (value: number | null | undefined, digits = 0) =>
   value == null || !Number.isFinite(value)
@@ -62,19 +58,9 @@ export default function HealthOverview(
   p: ScreenProps & { detail?: HealthSection; after?: (health:HealthMetrics,loading:boolean,error:string)=>ReactNode },
 ) {
   const {health,loading,error,setRefresh}=useWearableHealth({date:p.date,sampleData:p.data.sampleData,memberId:p.healthMemberId});
-  const [dialog,setDialog]=useState<"weight"|"reminders"|"whoop"|null>(null);
-  useEffect(() => {
-    if (location.hash === "#morning") setDialog("weight");
-  }, []);
-  const close = useCallback(() => {
-    setDialog(null);
-    if (location.hash === "#morning") p.navigate("overview");
-  }, [p.navigate]);
+  const [dialog,setDialog]=useState<"whoop"|null>(null);
+  const close = useCallback(() => setDialog(null), []);
   const currentHealth = health.date === p.date ? health : emptyHealth(p.date);
-  const weight = [...p.data.weights]
-    .reverse()
-    .filter((item) => item.date <= p.date)
-    .sort((a, b) => b.date.localeCompare(a.date))[0];
   return (
     <> <section
       className={`health-overview ${p.detail ? "health-detail" : "health-summary"}`}
@@ -116,15 +102,7 @@ export default function HealthOverview(
             </p>
           )}
         </div>
-        {!p.trainerMode && (
-          <button
-            className="health-reminder-button"
-            onClick={() => setDialog("reminders")}
-          >
-            <Bell size={17} />
-            <span>Morning reminders</span>
-          </button>
-        )}
+
       </div>
       {!p.detail && p.data.sampleData && (
         <p className="health-preview-label">Sample data</p>
@@ -271,26 +249,7 @@ export default function HealthOverview(
                   />
                 </dl>
               </div>
-              <div className="health-body-footer">
-                <div>
-                  <Scale size={18} />
-                  <span>
-                    <strong>
-                      {weight
-                        ? `${weight.weight} kg`
-                        : "Add your starting weight"}
-                    </strong>
-                    <small>
-                      {weight
-                        ? `You logged · ${formatDate(weight.date, { day: "numeric", month: "short" })}`
-                        : "A morning check-in is a lovely place to start."}
-                    </small>
-                  </span>
-                </div>
-                <Button onClick={() => setDialog("weight")}>
-                  Morning check-in <ArrowRight size={16} />
-                </Button>
-              </div>
+
             </article>
           )}
           {p.detail === "blood" && (
@@ -374,15 +333,6 @@ export default function HealthOverview(
           WHOOP strain follows the cycle starting on this date; sleep is shown
           on its ending date. Missing readings stay blank.
         </p>
-      )}
-      {dialog === "weight" && (
-        <MorningCheckIn data={p.data} update={p.update} onClose={close} />
-      )}
-      {dialog === "reminders" && (
-        <MorningReminders
-          onClose={close}
-          loggedToday={p.data.weights.some((entry) => entry.date === dateKey())}
-        />
       )}
       {dialog === "whoop" && (
         <Sheet

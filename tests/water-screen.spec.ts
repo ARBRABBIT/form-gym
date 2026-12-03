@@ -26,7 +26,7 @@ test('water servings, adjustments and nutrition share the same daily total', asy
   await page.getByRole('button', { name: 'Remove 12 ounces', exact: true }).click();
   await expect(amount).toHaveText(String(start + 8));
   await openNutrition(page);
-  await expect(page.locator('.water-entry')).toContainText('2.49 L logged');
+  await expect(page.locator('.water-entry')).toHaveCount(0);await expect(page.getByRole('heading',{name:'Food & nutrition',exact:true})).toBeVisible();
   await page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('button', { name: 'Open water tracker', exact: true }).click();
   await expect(amount).toHaveText(String(start + 8));
   await page.getByRole('button', { name: 'Back to journal', exact: true }).click();

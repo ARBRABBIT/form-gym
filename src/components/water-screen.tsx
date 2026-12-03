@@ -16,7 +16,7 @@ const servings = [
   { id: "bottle", label: "Bottle", ounces: 16 },
 ] as const;
 
-export default function WaterScreen({ data, update, date, setDate, navigate }: ScreenProps) {
+export default function WaterScreen({ data, update, date, setDate, navigate, trainerMode=false }: ScreenProps) {
   const [selected, setSelected] = useState<(typeof servings)[number]["id"]>("glass");
   const [method,setMethod] = useState<"manual"|"bottle">("manual");
   const [customAmount,setCustomAmount] = useState("");
@@ -28,13 +28,14 @@ export default function WaterScreen({ data, update, date, setDate, navigate }: S
   const ounces = Math.round(water * 1000 / ML_PER_OUNCE);
   const amountRef = useRef<HTMLOutputElement>(null);
   useValueFeedback(amountRef, ounces);
-  const logMl = (amount: number,message: string) => update(store => {
+  const logMl = (amount: number,message: string) => {if(trainerMode)return;return update(store => {
     const entry = store.nutrition[date] ?? emptyNutrition();
     const next = Math.max(0, Math.round((entry.water + amount / 1000) * 1e6) / 1e6);
     return { ...store, nutrition: { ...store.nutrition, [date]: { ...entry, water: next } } };
-  }, message);
+  }, message);};
   const log = (amount: number) => logMl(amount*ML_PER_OUNCE,amount > 0 ? `${amount} oz added` : "Water updated");
 
+  if(trainerMode)return <section className="water-screen" aria-label="Water readings"><div className="water-screen-content"><header className="water-screen-toolbar"><button type="button" className="water-back" aria-label="Back to overview" onClick={()=>navigate('overview')}><ArrowLeft/></button><div className="water-screen-date"><DatePicker value={date} onChange={setDate} label="Water date" showValue/></div></header><div className="water-screen-intro"><h1>Member’s hydration</h1><p>Read-only · Water is logged by the member.</p></div><div className="water-amount-control"><div className="water-amount-display"><output ref={amountRef} aria-label="Water consumed in ounces">{ounces}</output><span>Ounces</span></div></div><p className="water-daily-total">{water.toLocaleString('en-IN',{maximumFractionDigits:2})} L recorded · {formatDate(date,{month:'short',day:'numeric'})}{data.sampleData?' · Sample journal':''}</p>{!data.nutrition[date]&&<p>No water entry recorded for this date.</p>}<SmartBottlePanel data={data} update={update} date={date} readOnly/></div></section>;
   return <section className="water-screen" aria-label="Water tracker">
     <div className="water-screen-content">
       <header className="water-screen-toolbar">

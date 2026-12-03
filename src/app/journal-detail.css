@@ -121,19 +121,22 @@
 .journal-detail-screen .calendar-note-dot { background: #7a88a5; }
 .journal-detail-screen .monthly-goal-section { padding-top: 8px; }
 .journal-detail-screen .monthly-goal-section > h2 { font-weight: 500; font-size: 23px; }
-.journal-detail-screen .monthly-goal-card { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-start; gap: 6px; min-height: 0; padding: 16px 16px 0; border: 1px solid rgb(255 255 255 / 92%); border-radius: 30px; box-shadow: inset 0 1px 6px rgb(255 255 255 / 92%), 0 10px 26px rgb(46 66 84 / 8%); }
+.journal-detail-screen .monthly-goal-card { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-start; gap: 12px; min-height: 0; padding: 16px 16px 0; border: 1px solid rgb(255 255 255 / 92%); border-radius: 30px; box-shadow: inset 0 1px 6px rgb(255 255 255 / 92%), 0 10px 26px rgb(46 66 84 / 8%); }
 .journal-detail-screen .monthly-goal-card.goal-tone-1 { background: radial-gradient(ellipse 115% 65% at 50% 105%, #8ecbb6 0%, #c6e6da 45%, transparent 82%), linear-gradient(180deg, #f4f8f7 0%, #dceee8 100%); }
 .journal-detail-screen .monthly-goal-card.goal-tone-2 { background: radial-gradient(ellipse 115% 65% at 50% 105%, #92bce8 0%, #c7ddf5 45%, transparent 82%), linear-gradient(180deg, #f4f7fb 0%, #dce8f7 100%); }
 .journal-detail-screen .monthly-goal-card.goal-tone-3 { background: radial-gradient(ellipse 115% 65% at 50% 105%, #b6a6e0 0%, #d9d0f2 45%, transparent 82%), linear-gradient(180deg, #f6f4fb 0%, #e4ddf6 100%); }
 .journal-detail-screen .monthly-goal-card.goal-tone-4 { background: radial-gradient(ellipse 115% 65% at 50% 105%, #dca5ad 0%, #edd0d4 45%, transparent 82%), linear-gradient(180deg, #faf5f6 0%, #f1dfe2 100%); }
-.journal-detail-screen .monthly-goal-top { display: flex; align-items: center; justify-content: center; margin-bottom: 0; position: relative; z-index: 2; }
-.journal-detail-screen .monthly-goal-tag { font-size: 11px; font-weight: 500; color: #58687d; text-align: center; }
+.journal-detail-screen .monthly-goal-top { display: flex; align-items: center; justify-content: flex-start; margin-bottom: 0; position: relative; z-index: 2; }
+.journal-detail-screen .monthly-goal-tag { font-size: 11px; font-weight: 500; color: #58687d; text-align: left; }
 .journal-detail-screen .monthly-goal-card .field { position: relative; z-index: 2; margin: 0; }
 .journal-detail-screen .monthly-goal-card .field > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.journal-detail-screen .monthly-goal-card .field textarea { padding: 2px 4px; min-height: 44px; height: auto; border: 0; border-radius: 10px; background: transparent; box-shadow: none; text-align: center; font-size: 14px; font-weight: 500; line-height: 1.35; color: var(--detail-ink); resize: none; }
+.journal-detail-screen .monthly-goal-card .field textarea,
+.journal-detail-screen .monthly-priority-reading { margin: 0; padding: 0; font-family: var(--font-urbanist), sans-serif; font-size: 16px; font-weight: 400; line-height: 1.5; color: var(--detail-ink); text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; }
+.journal-detail-screen .monthly-goal-card .field textarea { width: 100%; min-height: 72px; height: auto; border: 0; border-radius: 10px; background: transparent; box-shadow: none; resize: vertical; }
 .journal-detail-screen .monthly-goal-card .field textarea:focus { background: rgb(255 255 255 / 55%); }
-.journal-detail-screen .monthly-goal-dial { position: relative; display: grid; place-items: end center; height: 58px; margin-top: 0; pointer-events: none; }
-.journal-detail-screen .monthly-goal-numeral { position: relative; z-index: 1; display: inline-flex; align-items: baseline; font-family: var(--font-roboto-condensed), var(--font-urbanist), sans-serif; font-size: 68px; font-weight: 600; line-height: 0.78; letter-spacing: -0.05em; color: var(--detail-accent); mask-image: linear-gradient(180deg, #000 45%, rgb(0 0 0 / 28%) 100%); -webkit-mask-image: linear-gradient(180deg, #000 45%, rgb(0 0 0 / 28%) 100%); transform: translateY(4px) scale(1.35); transform-origin: center bottom; }
+.journal-detail-screen .monthly-goal-card:focus-within { outline: 2px solid var(--detail-accent); outline-offset: 3px; }
+.journal-detail-screen .monthly-goal-dial { position: relative; display: grid; place-items: end center; height: 58px; margin-top: 24px; pointer-events: none; }
+.journal-detail-screen .monthly-goal-numeral { position: relative; z-index: 1; display: inline-flex; align-items: baseline; font-family: var(--font-roboto-condensed), var(--font-urbanist), sans-serif; font-size: 68px; font-weight: 600; line-height: 0.78; letter-spacing: -0.05em; color: var(--detail-accent); mask-image: linear-gradient(180deg, #000 45%, rgb(0 0 0 / 28%) 100%); -webkit-mask-image: linear-gradient(180deg, #000 45%, rgb(0 0 0 / 28%) 100%); transform: translateY(4px) scale(1.15); transform-origin: center bottom; }
 .journal-detail-screen .monthly-goal-numeral span:last-child { margin-left: -4px; text-shadow: -3px 0 10px rgb(255 255 255 / 65%); }
 .journal-detail-screen .monthly-goal-icon { background: rgb(255 255 255 / 45%); border: 1px solid #fff; color: var(--detail-accent); }
 .journal-detail-screen .daily-check .check-box { border-color: #92a8b3; background: rgb(255 255 255 / 35%); }

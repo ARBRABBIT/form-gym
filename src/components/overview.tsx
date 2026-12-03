@@ -1,4 +1,5 @@
 "use client";
+import {machineWeight} from "@/lib/body-readings";
 import { useEffect } from "react";
 import {
   ArrowRight,
@@ -51,12 +52,7 @@ export default function Dashboard({
       ? String(n[0])
       : `${Math.min(...n)}–${Math.max(...n)}`;
   };
-  const weight =
-    [...data.weights]
-      .reverse()
-      .filter((w) => w.date <= date)
-      .sort((a, b) => b.date.localeCompare(a.date))[0]?.weight ||
-    data.profile["Starting weight (kg)"];
+  const weight = machineWeight(data,date)?.weightKg;
   return (
     <div className="home-dashboard">
       <div className="journal-heading">
@@ -83,7 +79,7 @@ export default function Dashboard({
         navigate={navigate}
         date={date}
         setDate={setDate}
-        after={(health,loading,error)=><><BodyCompositionCard data={data} update={update} date={date} persistent={persistent}/><WearableActivityCards data={data} date={date} healthMemberId={healthMemberId} health={health} loading={loading} error={error}/></>}
+        after={(health,loading,error)=><><BodyCompositionCard data={data} update={update} date={date} persistent={persistent} trainerMode={trainerMode}/><WearableActivityCards data={data} date={date} healthMemberId={healthMemberId} health={health} loading={loading} error={error}/></>}
       />
       <div className="journal-columns">
         <div className="journal-main">
@@ -245,7 +241,7 @@ export default function Dashboard({
               ))}
             </div>
           </section>
-          <WaterCard liters={n.water} onOpen={() => navigate("water")} onChange={water => update(store => ({ ...store, nutrition: { ...store.nutrition, [date]: { ...(store.nutrition[date] ?? emptyNutrition()), water } } }))} />
+          <WaterCard readOnly={trainerMode} liters={n.water} onOpen={() => navigate("water")} onChange={water => update(store => ({ ...store, nutrition: { ...store.nutrition, [date]: { ...(store.nutrition[date] ?? emptyNutrition()), water } } }))} />
           <section className="wellness-section">
             <header className="journal-section-header">
               <h2>Daily check-in</h2>
@@ -311,10 +307,10 @@ export default function Dashboard({
           </section>
           <section className="goals-section">
             <header className="journal-section-header">
-              <h2>Monthly goals</h2>
+              <h2>Monthly priorities</h2>
               <button
                 className="icon-button"
-                aria-label="Edit monthly goals"
+                aria-label="View monthly priorities"
                 onClick={() => navigate("planner")}
               >
                 <ArrowUpRight size={20} />
@@ -324,7 +320,7 @@ export default function Dashboard({
               {monthlyGoals(data).map((g, i) => (
                 <button key={i} onClick={() => navigate("planner")}>
                   <span>{String(i + 1).padStart(2, "0")}</span>
-                  <p>{g || `Add goal ${i + 1}`}</p>
+                  <p>{g || `Priority ${i + 1} · Not assigned`}</p>
                 </button>
               ))}
             </div>

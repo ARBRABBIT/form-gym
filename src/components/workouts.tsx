@@ -27,7 +27,6 @@ import {ExerciseBrowser,PreviousExercise,RestTimer,ProgressionReview,type CoachW
 import WorkoutTemplatePicker from "./workout-template-picker";
 import { playFeedback, cancelFeedback } from "@/lib/interaction-feedback";
 import WorkoutMuscleModel from "./workout-muscle-model";
-import {NutritionPlanEditor,CoachingThread,workspace} from "./member-studio";
 import {SuggestedInput,workoutFocusOptions,exerciseOptions,CardioTypeSelect} from "./selection-controls";
 import {useUnsavedGuard} from "./workflow-ui";
 import {requestWorkflowNavigation} from "@/lib/workflow-navigation";
@@ -504,10 +503,7 @@ export function Trainer(
           </p>
         </Section>
       )}
-      <div className="studio-flows">
-        <NutritionPlanEditor key="nutrition-alex" {...p} date={date} memberId="alex" memberName={data.profile.Name || "Member"}/>
-        <CoachingThread key={`feedback-alex-${date}`} {...p} date={date} memberId="alex" memberName={data.profile.Name || "Member"} trainer/>
-      </div>
+      <Section title="Coaching guidance"><p>{p.trainerMode?'Manage nutrition plans and coach feedback in their dedicated screens.':'View your assigned nutrition plan and coach feedback.'}</p><div className="trainer-tool-actions"><Button variant="secondary" onClick={()=>p.navigate(p.trainerMode?'nutrition-plan':'meal-plan')}>Nutrition plan<ArrowUpRight size={16}/></Button><Button variant="secondary" onClick={()=>p.navigate(p.trainerMode?'coach-feedback':'feedback')}>Coach feedback<ArrowUpRight size={16}/></Button></div></Section>
     </>
   );
 }

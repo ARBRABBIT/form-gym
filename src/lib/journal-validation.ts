@@ -96,8 +96,18 @@ const checks: Record<string, Check> = {
   logs: record(workout),
 };
 const optional: Record<string, Check> = {
+  studio:fields({
+    membership:fields({plan:text,status:text,start:text,renewal:text}),
+    receipts:array(fields({id:text,date:text,plan:text,amount:number,method:text,status:text})),
+    classes:array(fields({id:text,name:text,date:text,time:text,duration:number,coach:text,room:text,capacity:number,bookings:array(fields({memberId:text,status:text}))})),
+    messages:array(fields({id:text,memberId:text,date:text,author:v=>v==='Coach'||v==='Member',text,read:v=>typeof v==='boolean'})),
+    nutritionPlans:record(fields({calories:v=>number(v)&&Number(v)>0,protein:v=>number(v)&&Number(v)>=0,carbs:v=>number(v)&&Number(v)>=0,fat:v=>number(v)&&Number(v)>=0,notes:text,updated:text,meals:array(fields({id:text,name:text,time:text,description:text}))})),
+    sharing:record(v=>typeof v==='boolean'),
+    notifications:array(fields({id:text,title:text,body:text,target:text,date:text,read:v=>typeof v==='boolean'})),
+    visits:array(fields({id:text,memberId:text,date:text,in:text,method:text})),
+  }),
   memberSessionCheckIns: record(fields({energy:text,soreness:text,notes:text,savedAt:text})),
-  trainerChanges: (v)=>Array.isArray(v)&&v.length<=60&&v.every(fields({id:text,at:text,actorId:text,actorName:text,label:text,sections:array(text),patches:array((p)=>object(p)&&text(p.key)&&(p.entry===undefined||text(p.entry))&&Object.hasOwn(p,'before')&&Object.hasOwn(p,'after')),undoable:(x)=>typeof x==='boolean'})),
+  trainerChanges: (v)=>Array.isArray(v)&&v.length<=60&&v.every(fields({id:text,at:text,actorId:text,actorName:text,label:text,sections:array(text),patches:array((p)=>object(p)&&text(p.key)&&(p.entry===undefined||text(p.entry))&&(p.path===undefined||array(text)(p.path))&&Object.hasOwn(p,'before')&&Object.hasOwn(p,'after')),undoable:(x)=>typeof x==='boolean'})),
   coachingAssessment: fields({step:number,goal:text,motivation:text,milestone:text,experience:text,days:array(text),duration:text,equipment:text,limitations:text,screening:text,foodPreferences:text,notes:text,firstSession:text,firstTime:text,checkInDay:text,nextReview:text}),
   coachingSessions: array(fields({id:text,date:text,time:text,status:text,energy:text,soreness:text,beforeNotes:text,afterNotes:text,nextAction:text,nextSession:text})),
   coachingWeeklyFeedback: array(fields({id:text,date:text,energy:text,sleepQuality:text,stress:text,hunger:text,soreness:text,barriers:text,wins:text,coachNotes:text,reviewed:(v)=>typeof v==='boolean'})),

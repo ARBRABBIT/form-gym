@@ -1,5 +1,7 @@
 "use client";
 import {SuggestedInput,servingOptions,CircleChoice} from "./selection-controls";
+import {sharedBodyReading,writeBodyMeasurement,bodyReadingSource,machineWeight,machineWeightHistory,bodyReadings} from "@/lib/body-readings";
+import {agreedGoal} from "@/lib/goal-permissions";
 import {workspace} from "./member-studio";
 import { useState, useEffect } from "react";
 import {
@@ -34,7 +36,6 @@ import {
   emptyNutrition,
   totalNutrition,
   type Food,
-  type WeightEntry,
   type Store,
 } from "@/lib/model";
 import {
@@ -86,11 +87,15 @@ export function Planner(p: ScreenProps) {
     <>
       <PageHeading
         title="Monthly planner"
-        description="Daily notes and four priorities for the month."
+        description="Daily notes and trainer-assigned monthly priorities."
         back={back(p)}
       />
+      <Section title="Agreed training goal">
+        <p>{agreedGoal(p.data)||'Your trainer has not agreed a training goal yet.'}</p>
+        <p className="helper">Set with your trainer during the assessment. Monthly priorities below do not change this goal.</p>
+        <Button variant="secondary" onClick={()=>p.navigate(p.trainerMode?'assessment-review':'assessment')}>{p.trainerMode?'Review assessment':'View assessment'}</Button>
+      </Section>
       <PlannerContent p={p} />
-      <SaveJournal p={p} />
     </>
   );
 }
@@ -150,13 +155,13 @@ function PlannerContent({ p }: { p: ScreenProps }) {
       </Section>
       <section
         className="monthly-goal-section"
-        aria-label="Most important goals of this month"
+        aria-label="Monthly priorities"
       >
-        <h2>Most important goals of this month</h2>
+        <h2>Monthly priorities</h2>
         <p className="section-description">
           {p.trainerMode
-            ? "Member’s key priorities for this month."
-            : "What are your most important goals this month?"}
+            ? "Set the member’s priorities for this month. These support the agreed training goal."
+            : "Set by your trainer · Read-only. Your trainer updates these monthly priorities."}
         </p>
         <div className="monthly-goal-cards">
           {monthlyGoals(data).map((g, i) => (
@@ -164,13 +169,10 @@ function PlannerContent({ p }: { p: ScreenProps }) {
               className={`monthly-goal-card goal-tone-${i + 1}`}
               key={i}
             >
-              <div className="monthly-goal-top">
-                <span className="monthly-goal-tag">Goal {i + 1}</span>
-              </div>
-              <TextArea
-                label={`Goal ${i + 1}`}
+              {!p.trainerMode?<p className="monthly-priority-reading">{g||'Not assigned by your trainer'}</p>:<TextArea
+                label={`Monthly priority ${i + 1}`}
                 value={g}
-                placeholder="What do you want to work toward?"
+                placeholder="A priority to support the member’s training goal"
                 onChange={(v) =>
                   update((s) => ({
                     ...s,
@@ -182,13 +184,8 @@ function PlannerContent({ p }: { p: ScreenProps }) {
                     },
                   }))
                 }
-              />
-              <div className="monthly-goal-dial" aria-hidden="true">
-                <span className="monthly-goal-numeral">
-                  <span>0</span>
-                  <span>{i + 1}</span>
-                </span>
-              </div>
+              />}
+              <div className="monthly-goal-dial" aria-hidden="true"><span className="monthly-goal-numeral"><span>0</span><span>{i+1}</span></span></div>
             </article>
           ))}
         </div>
@@ -463,192 +460,15 @@ export function Challenge(p: ScreenProps) {
   );
 }
 export function WeightTracker(p: ScreenProps) {
-  const { data, update } = p;
-  const [entry, setEntry] = useState<WeightEntry | null>(null);
-  const allSorted = [...data.weights].sort((a, b) =>
-    b.date.localeCompare(a.date),
-  );
-  const rows = allSorted.filter((w) => w.date.startsWith(data.month));
-  return (
-    <>
-      <PageHeading
-        title="Weight tracker"
-        description="Record your weight and keep a note of each check-in."
-        back={back(p)}
-        action={
-          <Button
-            onClick={() =>
-              setEntry({
-                id: uid(),
-                date:
-                  data.month === TODAY.slice(0, 7) ? TODAY : data.month + "-01",
-                weight: "",
-                gain: "",
-                loss: "",
-                notes: "",
-              })
-            }
-          >
-            <Plus size={16} />
-            Add entry
-          </Button>
-        }
-      />
-      <div className="month-control">{monthField(p)}</div>
-      <Section title="Your entries">
-        {!rows.length && (
-          <div className="empty-state">
-            No entries this month. Add your first check-in.
-          </div>
-        )}
-        {rows.map((w) => {
-          const prev =
-            allSorted[allSorted.findIndex((item) => item.id === w.id) + 1];
-          const diff =
-            prev && Number(w.weight) > 0 && Number(prev.weight) > 0
-              ? Number(w.weight) - Number(prev.weight)
-              : 0;
-          const gain = Number(w.gain) || 0;
-          const loss = Number(w.loss) || 0;
-          const trend =
-            Math.abs(diff) > 1e-6
-              ? diff > 0
-                ? "up"
-                : "down"
-              : gain > 0 && !(loss > 0)
-                ? "up"
-                : loss > 0 && !(gain > 0)
-                  ? "down"
-                  : null;
-          const goal = (data.profile["My Goal"] || "").toLowerCase();
-          const goalTone = !trend
-            ? ""
-            : goal.includes("gain")
-              ? trend === "up"
-                ? "is-positive"
-                : "is-negative"
-              : goal.includes("lose") || goal.includes("loss")
-                ? trend === "down"
-                  ? "is-positive"
-                  : "is-negative"
-                : "";
-          return (
-            <button
-              className="weight-entry"
-              key={w.id}
-              onClick={() => setEntry({ ...w })}
-            >
-              <div>
-                <strong>
-                  {formatDate(w.date, { day: "numeric", month: "short" })}
-                </strong>
-                <span>{w.notes || "No note added"}</span>
-              </div>
-              <div className="weight-values">
-                <div className="weight-reading">
-                  {trend === "up" && (
-                    <ArrowUp
-                      size={16}
-                      className={`weight-trend-icon ${goalTone}`.trim()}
-                      aria-label="Weight gained"
-                    />
-                  )}
-                  {trend === "down" && (
-                    <ArrowDown
-                      size={16}
-                      className={`weight-trend-icon ${goalTone}`.trim()}
-                      aria-label="Weight lost"
-                    />
-                  )}
-                  <strong>
-                    {w.weight} <small>kg</small>
-                  </strong>
-                </div>
-                <span>
-                  {trend === "down" ? (
-                    <>Loss+ {w.loss || "—"}</>
-                  ) : trend === "up" ? (
-                    <>Gain+ {w.gain || "—"}</>
-                  ) : (
-                    <>
-                      Gain+ {w.gain || "—"}
-                      <br />
-                      Loss+ {w.loss || "—"}
-                    </>
-                  )}
-                </span>
-                <ArrowRight size={16} />
-              </div>
-            </button>
-          );
-        })}
-      </Section>
-      {entry && (
-        <Sheet title="Weight check-in" onClose={() => setEntry(null)}>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              update(
-                (s) => ({
-                  ...s,
-                  weights: [
-                    ...s.weights.filter((w) => w.id !== entry.id),
-                    entry,
-                  ],
-                }),
-                "Weight entry saved",
-              );
-              setEntry(null);
-            }}
-          >
-            <div className="form-grid">
-              <Field
-                label="Date"
-                type="date"
-                value={entry.date}
-                required
-                onChange={(v) => setEntry({ ...entry, date: v })}
-              />
-              <Field
-                label="Weight (kg)"
-                type="number"
-                required
-                value={entry.weight}
-                onChange={(v) => setEntry({ ...entry, weight: v })}
-              />
-              <Field
-                label="Gain+ (kg)"
-                type="number"
-                value={entry.gain}
-                onChange={(v) => setEntry({ ...entry, gain: v })}
-              />
-              <Field
-                label="Loss+ (kg)"
-                type="number"
-                value={entry.loss}
-                onChange={(v) => setEntry({ ...entry, loss: v })}
-              />
-            </div>
-            <p className="helper">Gain+ and Loss+ are manual journal values.</p>
-            <TextArea
-              label="Notes"
-              value={entry.notes}
-              onChange={(v) => setEntry({ ...entry, notes: v })}
-            />
-            <Button type="submit" className="full-width">
-              Save entry <Check size={16} />
-            </Button>
-          </form>
-        </Sheet>
-      )}
-    </>
-  );
+ const scans=machineWeightHistory(p.data,`${p.data.month}-31`);
+ const rows=scans.filter(scan=>scan.date.startsWith(p.data.month));
+ return <><PageHeading title="Weight history" description="Read-only · Weight comes from the body composition machine." back={back(p)}/><div className="month-control">{monthField(p)}</div><Section title="Machine readings">{!rows.length?<p className="empty-state">No body composition machine readings for this month.</p>:rows.map(scan=><div className="weight-entry" key={scan.id}><div><strong>{formatDate(scan.date,{day:'numeric',month:'short'})}</strong><span>{scan.source==='sample'?'Sample scan':scan.deviceModel||'Body composition machine'}</span></div><div className="weight-values"><strong>{scan.weightKg} <small>kg</small></strong></div></div>)}</Section></>;
 }
 function ProfileFields({ p }: { p: ScreenProps }) {
   return (
     <>
       <div className="form-grid">
-        {["Name", "Starting weight (kg)", "Height (cm)"].map((label, i) => (
+        {["Name", "Height (cm)"].map((label, i) => (
           <Field
             key={label}
             label={label}
@@ -660,67 +480,22 @@ function ProfileFields({ p }: { p: ScreenProps }) {
           />
         ))}
       </div>
-      <fieldset className="goal-picker">
-        <legend>My Goal</legend>
-        {["Lose weight", "Maintain weight", "Gain weight"].map((g) => (
-          (p.trainerMode||p.memberTools)?<CircleChoice key={g} label={g} type="radio" name="weight-goal" className={p.data.profile["My Goal"]===g?'selected':''} checked={p.data.profile["My Goal"]===g} onChange={()=>p.update(s=>({...s,profile:{...s.profile,"My Goal":g}}))}/>:<label key={g} className={p.data.profile["My Goal"]===g?'selected':''}><input type="radio" name="weight-goal" checked={p.data.profile["My Goal"]===g} onChange={()=>p.update(s=>({...s,profile:{...s.profile,"My Goal":g}}))}/>{g}</label>
-        ))}
-      </fieldset>
+      <div className="goal-picker"><p>Agreed training goal</p><strong>{agreedGoal(p.data)||'Awaiting trainer assessment'}</strong>{p.trainerMode&&<Button variant="secondary" onClick={()=>p.navigate('assessment-review')}>Edit assessment goal</Button>}</div>
     </>
   );
 }
-function MeasurementFields({ p,readOnly=!p.trainerMode }: { p: ScreenProps;readOnly?:boolean }) {
-  return (
-    <div className="monthly-measurement-ledger">
-      <div className="measurement-header">
-        <span>Measurements</span>
-        <span>Now</span>
-        <span>Vs. Last Month</span>
-      </div>
-      {measurements.map((m, i) => (
-        <div key={m} className="measurement-row">
-          <label htmlFor={`measurement-${i}`}>
-            {m}
-            <small>
-              {m === "Weight" ? "kg" : m === "Body Fat %" ? "" : "cm"}
-            </small>
-          </label>
-          {readOnly?<span className="progress-readonly-value" aria-label={`${m} Now`}>{p.data.measurements[p.data.month]?.[m]||'—'}</span>:          <input
-            id={`measurement-${i}`}
-            aria-label={`${m} Now`}
-            type="number"
-            min="0"
-            step="any"
-            placeholder="—"
-            value={p.data.measurements[p.data.month]?.[m] || ""}
-            onChange={(e) =>
-              p.update((s) => ({
-                ...s,
-                measurements: {
-                  ...s.measurements,
-                  [s.month]: {
-                    ...s.measurements[s.month],
-                    [m]: e.target.value,
-                  },
-                },
-              }))
-            }
-          /> }
-          <span className="measurement-previous" data-missing={!p.data.measurements[previousMeasurementMonth(p.data.month)]?.[m]?.trim()}>
-            {p.data.measurements[previousMeasurementMonth(p.data.month)]?.[
-              m
-            ]?.trim() || "Unavailable"}
-          </span>
-        </div>
-      ))}
-      <p className="helper">
-        Previous values are from the calendar month before the selected month.
-      </p>
-    </div>
-  );
+function MeasurementFields({p,readOnly=!p.trainerMode}:{p:ScreenProps;readOnly?:boolean}){
+ const recordingDate=p.data.resultDates.now?.startsWith(p.data.month)?p.data.resultDates.now:p.date.startsWith(p.data.month)?p.date:'';
+ const cutoff=`${p.data.month}-31`,previousCutoff=`${previousMeasurementMonth(p.data.month)}-31`;
+ return <div className="monthly-measurement-ledger"><div className="measurement-header"><span>Measurements</span><span>Now</span><span>Vs. Last Month</span></div>{measurements.map((name,index)=>{
+  const shared=['Weight','Waist','Body Fat %'].includes(name),reading=shared?sharedBodyReading(p.data,name,cutoff):null,previous=shared?sharedBodyReading(p.data,name,previousCutoff):null;
+  const value=shared?(reading?.value.toString()||''):p.data.measurements[p.data.month]?.[name]||'';
+  const last=shared?(previous?.value.toString()||''):p.data.measurements[previousMeasurementMonth(p.data.month)]?.[name]||'';
+  return <div key={name} className="measurement-row"><label htmlFor={`measurement-${index}`}>{name}<small>{name==='Weight'?'kg':name==='Body Fat %'?'%':'cm'}</small></label><div className="measurement-current">{readOnly||name==='Weight'?<span className="progress-readonly-value" aria-label={`${name} Now`}>{value||'—'}</span>:<input id={`measurement-${index}`} aria-label={`${name} Now`} type="number" min="0" max={name==='Body Fat %'?'100':undefined} step="any" placeholder="—" value={value} disabled={shared&&(!recordingDate||recordingDate>TODAY)} onChange={event=>{const value=event.target.value;p.update(data=>name==='Waist'||name==='Body Fat %'?writeBodyMeasurement(data,name,value,recordingDate):({...data,measurements:{...data.measurements,[data.month]:{...data.measurements[data.month],[name]:value}}}));}}/>}{shared&&<small className="measurement-source">{bodyReadingSource(reading)}</small>}</div><div className="measurement-previous" data-missing={!last.trim()}><span>{last||'Unavailable'}</span>{shared&&<small className="measurement-source">{bodyReadingSource(previous)}</small>}</div></div>;
+ })}<p className="helper">Waist and body fat use shared dated readings across Overview and Progress. Weight comes from the body composition machine. {p.trainerMode&&(recordingDate&&recordingDate<=TODAY?`Monthly entry records a trainer measurement on ${recordingDate}.`:'Choose a Now date on or before today to record a measurement.')}</p></div>;
 }
 export function Results(p: ScreenProps&{readOnly?:boolean}) {
-  if(p.readOnly)return <div className="progress-readonly"><PageHeading title="Your measurements" description="Recorded by your trainer. Read-only." back={back(p)}/><div className="month-control">{monthField(p)}</div><BodyComparison p={p} readOnly/><Section title="Your starting point"><dl className="trainer-journal-records">{[['Name',p.data.profile.Name],['Starting weight',p.data.profile['Starting weight (kg)']],['Height',p.data.profile['Height (cm)']],['Goal',p.data.profile['My Goal']]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value||'Not recorded'}</dd></div>)}</dl></Section><div className="two-col"><Section title="Before"><p>{p.data.before||'Not recorded by your trainer'}</p></Section><Section title="After"><p>{p.data.after||'Not recorded by your trainer'}</p></Section></div><Section title="Your measurements"><MeasurementFields p={p} readOnly/><dl className="trainer-journal-records"><div><dt>Now date</dt><dd>{p.data.resultDates.now||'Not recorded'}</dd></div><div><dt>Comparison date</dt><dd>{p.data.resultDates.previous||'Not recorded'}</dd></div></dl></Section></div>;
+  if(p.readOnly)return <div className="progress-readonly"><PageHeading title="Your measurements" description="Recorded by your trainer. Read-only." back={back(p)}/><div className="month-control">{monthField(p)}</div><BodyComparison p={p} readOnly/><Section title="Your starting point"><dl className="trainer-journal-records">{[['Name',p.data.profile.Name],['Starting weight',machineWeightHistory(p.data,TODAY).at(-1)?.weightKg?.toString()],['Height',p.data.profile['Height (cm)']],['Goal',agreedGoal(p.data)]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value||'Not recorded'}</dd></div>)}</dl></Section><div className="two-col"><Section title="Before"><p>{p.data.before||'Not recorded by your trainer'}</p></Section><Section title="After"><p>{p.data.after||'Not recorded by your trainer'}</p></Section></div><Section title="Your measurements"><MeasurementFields p={p} readOnly/><dl className="trainer-journal-records"><div><dt>Now date</dt><dd>{p.data.resultDates.now||'Not recorded'}</dd></div><div><dt>Comparison date</dt><dd>{p.data.resultDates.previous||'Not recorded'}</dd></div></dl></Section></div>;
   return (
     <>
       <PageHeading
@@ -827,10 +602,12 @@ export function Review(p: ScreenProps) {
       />
       <div className="month-control">{monthField(p)}</div>
       <Section title="Measurements">
-        <MeasurementFields p={p} />
+        <p className="helper">Read-only summary. Your trainer updates measurements in Progress → Monthly measurements. Weight comes from the body composition machine.</p>
+        <MeasurementFields p={p} readOnly />
       </Section>
       <Section title="A moment to reflect">
-        {questions.map((q) => (
+        <p className="helper">{p.trainerMode?'Record your monthly review for the member.':'Recorded by your trainer · Read-only.'}</p>
+        {!p.trainerMode?<dl className="trainer-journal-records">{questions.map(q=><div key={q}><dt>{q}</dt><dd>{p.data.reviews[p.data.month]?.[q]||'Your trainer has not added this reflection yet.'}</dd></div>)}</dl>:questions.map((q) => (
           <TextArea
             key={q}
             label={q}
@@ -847,7 +624,7 @@ export function Review(p: ScreenProps) {
           />
         ))}
       </Section>
-      <SaveJournal p={p} label="Save monthly review" />
+      {p.trainerMode&&<SaveJournal p={p} label="Save monthly review" />}
     </>
   );
 }
@@ -869,6 +646,7 @@ function FoodEditorPage({
 export function DailyCheckInSection(p: ScreenProps&{wearableHealth?:HealthMetrics;wearableLoading?:boolean;wearableError?:string}) {
   const { data, update, date } = p;
   const n = data.nutrition[date] || emptyNutrition();
+  const readings = bodyReadings(data,date);
   const put = (next: typeof n, message?: string) =>
     update(
       (s) => ({ ...s, nutrition: { ...s.nutrition, [date]: next } }),
@@ -881,24 +659,8 @@ export function DailyCheckInSection(p: ScreenProps&{wearableHealth?:HealthMetric
         className={p.trainerMode ? "daily-checkin-section" : ""}
       >
         <WearableActivityCards {...p} health={p.wearableHealth} loading={p.wearableLoading} error={p.wearableError}/>
+        <section className="body-readings" aria-label="Body measurements"><h3>Body measurements</h3><dl className="body-readings-grid">{readings.map(({key,label,unit,reading})=><div key={key}><dt>{label}</dt><dd><strong>{reading?reading.value.toLocaleString('en-IN',{maximumFractionDigits:1}):'—'}</strong><span>{unit}</span></dd></div>)}</dl><details className="body-reading-sources"><summary>Sources &amp; dates</summary><dl>{readings.map(({key,label,reading})=><div key={key}><dt>{label}</dt><dd>{reading?<>{reading.source}<span>{formatDate(reading.date.length===7?`${reading.date}-01`:reading.date,{...(reading.date.length===7?{}:{day:'numeric'}),month:'short',year:'numeric'})}{reading.date.length===7?' · Day not recorded':''}</span></>:'No reading recorded'}</dd></div>)}</dl></details>{p.trainerMode&&<Button variant="secondary" onClick={()=>p.navigate('baseline')}>Record body measurements</Button>}</section>
         {!p.trainerMode&&<>
-            <div className="form-grid three-col">
-              {[
-                "Weight (kg)",
-                "Waist (cm)",
-                "Body Fat (%)",
-              ].map((m) => (
-                <Field
-                  key={m}
-                  label={m}
-                  type="number"
-                  value={n.metrics[m] || ""}
-                  onChange={(v) =>
-                    put({ ...n, metrics: { ...n.metrics, [m]: v } })
-                  }
-                />
-              ))}
-            </div>
             <div className="water-entry">
               <div>
                 <strong>Water</strong>
@@ -936,6 +698,7 @@ export function DailyCheckInSection(p: ScreenProps&{wearableHealth?:HealthMetric
       </Section>
       {p.trainerMode && (
         <WaterCard
+          readOnly
           liters={n.water}
           onOpen={() => p.navigate("water")}
           onChange={(water) => put({ ...n, water })}
@@ -969,8 +732,8 @@ export function NutritionScreen(
       {!p.foodEditor && (
         <>
           <PageHeading
-            title="Nutrition & wellness"
-            description="Meals, nutrition and daily wellness."
+            title="Food & nutrition"
+            description="Meals, nutrition totals and assigned targets."
             back={back(p)}
           />
           {p.trainerMode&&<section className="trainer-tool-permission" aria-label="Food diary permissions"><h2>Member food diary</h2><p>Add and update this member’s meals here. Assigned nutrition targets are managed separately.</p><Button variant="secondary" onClick={()=>p.navigate('nutrition-plan')}>{workspace(data).nutritionPlans.alex?'Edit nutrition plan':'Assign nutrition plan'}</Button></section>}
@@ -1003,7 +766,6 @@ export function NutritionScreen(
               <span>{workspace(data).nutritionPlans.alex ? `${totals.calories} / ${workspace(data).nutritionPlans.alex.calories} kcal · ${totals.protein} / ${workspace(data).nutritionPlans.alex.protein} g protein` : "Target unavailable"}</span>
             </div>
           </Section>
-          {!p.trainerMode && <DailyCheckInSection {...p} />}
           {meals.map((meal) => {
             const subtotal = totalNutrition({
               ...emptyNutrition(),

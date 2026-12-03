@@ -1,4 +1,5 @@
 "use client";
+import {machineWeight} from "@/lib/body-readings";
 import { LOCAL_ACCOUNTS } from "@/lib/local-journal-api";
 
 import { useLayoutEffect, useRef, useState } from "react";
@@ -15,28 +16,21 @@ import {
 } from "./icons";
 import { Button, Field } from "./ui";
 import DatePicker from "./date-picker";
-import WeightDial from "./weight-dial";
+import {agreedGoal} from "@/lib/goal-permissions";
 import WearableConnect from "./wearable-connect";
 import OnboardingIllustration, {
   setupArtwork,
 } from "./onboarding-illustration";
 import {
+  TODAY,
   dateKey,
   monthLabel,
+  monthlyGoals,
   uid,
   type Store,
   type OnboardingDraft,
 } from "@/lib/model";
 import type { ScreenProps } from "./journal-app";
-
-const suggestedGoals = [
-  "Move my body three times a week",
-  "Make more time for sleep",
-  "Build strength",
-  "Take a walk every day",
-  "Drink more water",
-  "Eat more balanced meals",
-];
 
 const suggestedHabits = [
   { name: "Take a daily walk", kind: "build" },
@@ -48,7 +42,7 @@ const suggestedHabits = [
 ] as const;
 
 const steps = [
-  "Monthly goals",
+  "Monthly priorities",
   "100-day challenge",
   "Weight tracker",
   "Habit tracker",
@@ -281,7 +275,7 @@ function makeDraft(data: Store): OnboardingDraft {
     target: data.challengeTarget,
     weight: {
       date: dateKey(),
-      weight: data.profile["Starting weight (kg)"] || "",
+      weight: String(machineWeight(data,TODAY)?.weightKg??''),
       gain: "",
       loss: "",
       notes: "",
@@ -289,7 +283,7 @@ function makeDraft(data: Store): OnboardingDraft {
     habits: data.habits.map((h) => ({ ...h, kind: h.kind || "build" })),
     name: data.profile.Name || "",
     height: data.profile["Height (cm)"] || "",
-    goal: data.profile["My Goal"] || "",
+    goal: agreedGoal(data),
   };
 }
 
@@ -328,24 +322,17 @@ export default function Onboarding({
     window.scrollTo({ top: 0, behavior: "instant" });
     heading.current?.focus({ preventScroll: true });
   }, [step, done]);
-  const weight = (key: keyof OnboardingDraft["weight"], value: string) =>
-    patch({ weight: { ...draft.weight, [key]: value } });
+
   const complete = () => {
     const next: Store = {
       ...data,
       onboarded: true,
       wearablePreference: draft.wearable || "none",
       onboardingDraft: undefined,
-      goalsByMonth: {
-        ...data.goalsByMonth,
-        [data.month]: draft.goals.map((g) => g.trim()),
-      },
       profile: {
         ...data.profile,
         Name: draft.name.trim(),
-        "Starting weight (kg)": draft.weight.weight,
         "Height (cm)": draft.height,
-        "My Goal": draft.goal,
       },
       habits: draft.habits
         .filter((h) => h.name.trim())
@@ -355,21 +342,7 @@ export default function Onboarding({
         : data.challenge,
       challengeTarget: draft.target.trim(),
       challengeAccepted: draft.accepted,
-      weights: draft.weight.weight
-        ? [...data.weights, { ...draft.weight, id: uid() }]
-        : data.weights,
-      baselineMeasurements: {
-        ...data.baselineMeasurements,
-        Weight: draft.weight.weight,
-      },
-      measurements: {
-        ...data.measurements,
-        [data.month]: {
-          ...data.measurements[data.month],
-          Weight: draft.weight.weight,
-        },
-      },
-      resultDates: { ...data.resultDates, now: draft.weight.date },
+
     };
     update(() => next);
     setDone(true);
@@ -447,9 +420,7 @@ export default function Onboarding({
                 <div>
                   <dt>Starting weight</dt>
                   <dd>
-                    {draft.weight.weight
-                      ? `${draft.weight.weight} kg`
-                      : "Add anytime"}
+                    {machineWeight(data,TODAY)?`${machineWeight(data,TODAY)!.weightKg} kg`:'Awaiting machine scan'}
                   </dd>
                 </div>
                 <div>
@@ -495,16 +466,7 @@ export default function Onboarding({
                 <span>
                   Step {step + 1} of {steps.length}
                 </span>
-                {step === 2 ? (
-                  <span className="setup-weight-date">
-                    <DatePicker
-                      label="Weight entry date"
-                      showValue
-                      value={draft.weight.date}
-                      onChange={(v) => weight("date", v)}
-                    />
-                  </span>
-                ) : (
+                {step === 2 ? (<span>Machine readings · Read-only</span>                ) : (
                   <span>
                     {step === 0
                       ? "A fresh beginning"
@@ -539,9 +501,9 @@ export default function Onboarding({
                   <h1 ref={heading} tabIndex={-1}>
                     {
                       [
-                        "What would make this month feel good?",
+                        "Your priorities for the month.",
                         "A hundred days. One day at a time.",
-                        "Let’s find your starting weight.",
+                        "Your machine-recorded starting point.",
                         "Make room for better habits.",
                         "A little more in sync.",
                         "Your starting point. Your story.",
@@ -550,17 +512,17 @@ export default function Onboarding({
                   </h1>
                   <OnboardingIllustration
                     variant={setupArtwork[step]}
-                    weight={draft.weight.weight}
+                    weight={String(machineWeight(data,TODAY)?.weightKg||'')}
                   />
                 </div>
                 <p className="setup-description">
                   {
                     [
-                      "Pick up to four goals for " +
+                      "Your trainer-assigned priorities for " +
                         monthLabel(data.month) +
-                        ". Choose a few below or write your own. This is completely optional.",
+                        ". These are read-only. Your trainer can update them in your monthly planner.",
                       "Choose something you want to show up for. Every checkmark is a little promise kept.",
-                      "An approximate weight is absolutely fine. This is a starting point, not a judgement.",
+                      "Weight is supplied by your body composition machine scan. You can continue setup before a scan is available.",
                       "Choose a habit to build or one to break. Pick a few below, or add your own.",
                       "Connect WHOOP for a fuller picture of your health. This is optional — your journal works beautifully on its own, too.",
                       "A few details to help you see how far you’ll go. You can update them in Starting point & results anytime.",
@@ -581,103 +543,15 @@ export default function Onboarding({
                     } else patch({ step: step + 1 });
                   }}
                 >
-                  {step === 0 && (
-                    <div className="setup-goals">
-                      <fieldset className="setup-goal-options">
-                        <legend>What would you like to focus on?</legend>
-                        {suggestedGoals.map((goal) => {
-                          const selected = draft.goals.includes(goal);
-                          const full =
-                            draft.goals.filter((g) => g.trim()).length >= 4;
-                          return (
-                            <label
-                              className={`setup-goal-option${selected ? " selected" : ""}`}
-                              key={goal}
-                            >
-                              <input
-                                type="checkbox"
-                                checked={selected}
-                                disabled={!selected && full}
-                                onChange={() =>
-                                  patch({
-                                    goals: selected
-                                      ? draft.goals.map((g) =>
-                                          g === goal ? "" : g,
-                                        )
-                                      : draft.goals.map((g, i) =>
-                                          i ===
-                                          draft.goals.findIndex(
-                                            (g) => !g.trim(),
-                                          )
-                                            ? goal
-                                            : g,
-                                        ),
-                                  })
-                                }
-                              />
-                              <span>{goal}</span>
-                            </label>
-                          );
-                        })}
-                      </fieldset>
-                      <p className="setup-goal-count" role="status">
-                        {draft.goals.filter((g) => g.trim()).length} of 4
-                        selected
-                        {draft.goals.every((g) => g.trim()) &&
-                          " · Remove a goal to choose another."}
-                      </p>
-                      <div className="setup-custom-goals">
-                        {draft.goals.map((goal, i) => {
-                          if (
-                            suggestedGoals.includes(goal) ||
-                            (!goal.trim() &&
-                              i !== draft.goals.findIndex((g) => !g.trim()))
-                          )
-                            return null;
-                          return (
-                            <div className="setup-custom-goal" key={i}>
-                              <Field
-                                label={`Custom goal ${i + 1}`}
-                                value={goal}
-                                placeholder="e.g. Feel stronger on the stairs"
-                                onChange={(value) =>
-                                  patch({
-                                    goals: draft.goals.map((g, j) =>
-                                      i === j ? value : g,
-                                    ),
-                                  })
-                                }
-                              />
-                              {goal.trim() && (
-                                <button
-                                  type="button"
-                                  className="setup-goal-remove"
-                                  aria-label={`Remove custom goal ${i + 1}`}
-                                  onClick={() =>
-                                    patch({
-                                      goals: draft.goals.map((g, j) =>
-                                        i === j ? "" : g,
-                                      ),
-                                    })
-                                  }
-                                >
-                                  <Trash2 size={17} aria-hidden="true" />
-                                </button>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
+                  {step === 0 && (<section className="setup-goals" aria-label="Trainer-assigned monthly priorities"><p className="helper">Your trainer sets these priorities. You can view them here.</p>{monthlyGoals(data).map((priority,index)=><p key={index}><strong>Priority {index+1}</strong> · {priority||'Not assigned by your trainer'}</p>)}</section>)}
                   {step === 1 && (
                     <>
-                      {draft.goals.some((goal) => goal.trim()) && (
+                      {monthlyGoals(data).some((goal) => goal.trim()) && (
                         <fieldset className="setup-goal-options setup-challenge-goals">
                           <legend>
-                            Your monthly goals · Pick one for your challenge
+                            Your monthly priorities · Pick one for your challenge
                           </legend>
-                          {draft.goals
+                          {monthlyGoals(data)
                             .filter((goal) => goal.trim())
                             .map((goal, i) => (
                               <label
@@ -753,10 +627,7 @@ export default function Onboarding({
                     </>
                   )}
                   {step === 2 && (
-                    <WeightDial
-                      value={draft.weight.weight}
-                      onChange={(v) => weight("weight", v)}
-                    />
+                    <p className="helper">Your weight will appear automatically after a body composition machine scan. Members and trainers cannot enter it manually.</p>
                   )}
                   {step === 3 && (
                     <>
@@ -917,14 +788,6 @@ export default function Onboarding({
                       />
                       <div className="form-grid">
                         <Field
-                          label="Approximate starting weight (kg)"
-                          type="number"
-                          min="1"
-                          max="700"
-                          value={draft.weight.weight}
-                          onChange={(v) => weight("weight", v)}
-                        />
-                        <Field
                           label="Height (cm)"
                           type="number"
                           min="1"
@@ -933,28 +796,9 @@ export default function Onboarding({
                           onChange={(v) => patch({ height: v })}
                         />
                       </div>
-                      <fieldset className="setup-weight-goals">
-                        <legend>My goal</legend>
-                        {["Lose weight", "Gain weight", "Maintain weight"].map(
-                          (g) => (
-                            <label
-                              key={g}
-                              className={draft.goal === g ? "selected" : ""}
-                            >
-                              <input
-                                type="radio"
-                                name="onboarding-weight-goal"
-                                checked={draft.goal === g}
-                                onChange={() => patch({ goal: g })}
-                              />
-                              {g}
-                              <Check size={16} aria-hidden="true" />
-                            </label>
-                          ),
-                        )}
-                      </fieldset>
+                      <div className="setup-weight-goals"><p>Agreed training goal</p><strong>{agreedGoal(data)||'Your trainer will set this during your assessment.'}</strong></div>
                       <p className="helper">
-                        Your weight and height are optional. Progress has more
+                        Your height is optional. Weight comes from the body composition machine. Progress has more
                         than one measure.
                       </p>
                     </>
