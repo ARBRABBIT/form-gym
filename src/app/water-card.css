@@ -24,7 +24,7 @@
 .water-wave-back { top: -66px; opacity: .6; filter: blur(12px); animation-duration: 19s; animation-direction: reverse; }
 .water-wave-back path { fill: #25a4be; }
 .water-glasses { display: flex; gap: 5px; margin: 0 0 16px -7px; }
-.water-glasses button { display: grid; place-items: center; width: 40px; height: 44px; padding: 5px; border: 0; border-radius: 10px; background: transparent; color: #d7f8ff; cursor: pointer; transition: transform 180ms ease, background-color 180ms ease; }
+.water-glasses :is(button,.water-glass-marker) { display: grid; place-items: center; width: 40px; height: 44px; padding: 5px; border: 0; border-radius: 10px; background: transparent; color: #d7f8ff; cursor: pointer; transition: transform 180ms ease, background-color 180ms ease; }
 .water-glasses svg { width: 30px; height: 38px; overflow: visible; filter: drop-shadow(0 3px 4px rgb(5 32 40 / 18%)); }
 .water-glass-outline { stroke: rgb(241 255 252 / 65%); stroke-width: .8; fill: none; stroke-linejoin: round; }
 .water-glass-rim { fill: rgb(234 255 250 / 12%); stroke: rgb(255 255 255 / 85%); stroke-width: .8; }
@@ -70,3 +70,5 @@
 @keyframes water-add-bubble{0%{opacity:0;transform:translate(0,8px) scale(.6)}25%{opacity:.8}100%{opacity:0;transform:translate(var(--bubble-x),-34px) scale(1.2)}}
 @keyframes water-surface-response{0%{opacity:0;transform:translateY(9px) scaleX(.75)}30%{opacity:1;transform:translateY(-5px) scaleX(1.03)}65%{opacity:.5;transform:translateY(2px) scaleX(1)}100%{opacity:0;transform:translateY(0) scaleX(1.07)}}
 @media(prefers-reduced-motion:reduce){.water-add-control[data-pulse] .water-plus-symbol{animation:none}.water-add-cue,.water-add-surface-pulse{display:none;animation:none}.water-card-adjust .water-add-control>button{transition:none}.water-card-adjust .water-add-control>button:active:not(:disabled){transform:none}}
+
+.water-glasses .water-glass-marker { cursor: default; }

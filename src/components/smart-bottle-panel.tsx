@@ -25,7 +25,7 @@ const providers = [
 
 const savedProvider = (bottle: ScreenProps["data"]["smartWaterBottle"]): SmartBottleProvider => bottle?.provider ?? (bottle?.brand.toLowerCase().includes("hidrate") ? "hidratespark-pro-2" : bottle?.brand.toLowerCase().includes("larq") ? "larq-purevis-2" : "other");
 
-export default function SmartBottlePanel({ data,update,date }: Pick<ScreenProps,"data"|"update"|"date">) {
+export default function SmartBottlePanel({ data,update,date,readOnly=false }: Pick<ScreenProps,"data"|"update"|"date">&{readOnly?:boolean}) {
   const bottle = data.smartWaterBottle;
   const [setup,setSetup] = useState(false);
   const [preview,setPreview] = useState(false);
@@ -33,6 +33,7 @@ export default function SmartBottlePanel({ data,update,date }: Pick<ScreenProps,
   const selectedProvider = providers.find(provider => provider.id === draft.provider)!;
   const currentProvider = providers.find(provider => provider.id === savedProvider(bottle))!;
   const edit = () => { setDraft({name:bottle?.name || "My water bottle",brand:bottle?.brand || "",provider:savedProvider(bottle)}); setSetup(true); };
+  if(readOnly)return <div className="smart-bottle-panel"><section className="water-bottle-card" aria-label="Smart bottle connection"><header><span><Droplet size={17}/> Member’s smart bottle</span><span className="water-bottle-status">{bottle?'Connection pending':'Not connected'}</span></header><div className="water-bottle-identity"><div className="water-bottle-illustration" aria-hidden="true"><DrinkVessel kind="bottle"/></div><div><h2>{bottle?.name||'No bottle details recorded'}</h2>{bottle&&<p>{bottle.brand} · Bottle details saved</p>}</div></div><p className="water-bottle-help">The member manages bottle settings from their own Water screen. {bottle?'Saving bottle details does not connect it or import water readings.':'No bottle is connected.'}</p></section></div>;
   return <div className="smart-bottle-panel">
     <section className="water-bottle-card" aria-label="Smart bottle connection">
       <header><span><Droplet size={17} /> Smart bottle</span><span className="water-bottle-status">{bottle ? "Connection pending" : "Not connected"}</span></header>

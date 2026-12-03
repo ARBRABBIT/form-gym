@@ -460,9 +460,7 @@ The Overview date strip now contains every day of the selected month, from day 1
 Member detail date controls now live in the header immediately before the profile avatar. Overview’s month strip contains only scrollable day buttons, with no month/year title or calendar control inside it. The selected date stays under the page title; the header calendar stays disabled while editing.
 
 
-Monthly goal ordinals retain their existing 68px type and 58px dial layout,
-but render at 1.35 scale anchored to the bottom center. This enlarges only
-the numbers; card dimensions, text spacing and surface styling stay unchanged.
+Monthly priority cards retain the previous responsive grid (four columns on desktop, two on mobile, one at very narrow widths), existing gradients, rounded surfaces and large bottom 01–04 ordinals. Remove visible Priority 1–4 labels. Keep readable 16px content, trainer-only editing and static member readings. Restore the 68px ordinal type, 58px dial and 1.15 scale with 24px separation above the dial so the numbers do not overlap content. Preserve existing colours and focus treatment.
 
 
 Habit tracker: keep month selection above a compact view-switcher row. Place
@@ -735,7 +733,7 @@ Member Session note cards use a uniform 24px radius on all four corners in previ
 
 ## Weekly response ownership
 
-Members alone edit weekly energy, sleep quality, stress, hunger, wins, barriers and soreness. Trainer weekly review uses the existing pastel feeling cards with static five-level indicators (no slider controls), read-only note cards and clear Member-reported / Not shared labels. Only Trainer’s review notes, Save review notes and Mark reviewed are editable. Preserve the current radial glass palette, slate text, card radii and layout; do not present read-only responses as disabled form fields. Trainer saves update only coaching notes/review state, preserving the latest member responses; member resubmission preserves coach notes and returns to awaiting review. No check-in means an honest awaiting-member state and no fabricated response.
+Only trainers edit weekly energy, sleep quality, stress, hunger, wins, barriers, soreness and review notes. Members browse saved weekly check-ins read-only: static five-level indicators, labelled note readings, no sliders, editable note cards or Save/Mark reviewed actions. Preserve the existing pastel palettes, radial glass, typography and layouts. Trainer weekly view provides sliders and note editors for all weekly fields and saves the complete dated record. Show honest missing states; preserve legacy values and label older records as previously recorded rather than falsely claiming trainer authorship. New trainer saves are attributed to the trainer. Local/server persistence and member Undo reject changes to weekly check-ins. Daily session readiness ownership remains unchanged.
 
 The member standalone circular bottom-navigation action opens the existing Water tracker, using its existing Droplet outline icon, glass surface, Open water tracker accessible label and selected state on Water. Coach feedback remains accessible in the member navigation menu. Trainer Feedback navigation is unchanged.
 
@@ -752,3 +750,57 @@ Trainers add, edit and remove actual meal entries for their linked member, along
 ## Trainer-managed progress records
 
 Only trainers add, upload, edit or delete weekly progress photos, measurements and coaching progress records. Members can browse dates, compare check-ins, select photo angles and enlarge available photos, but have no create/edit/delete/upload controls, including for older member-authored entries. Preserve legacy attribution and records; a trainer-edited record is attributed to the trainer. Empty member timelines explain that their coach will add the first check-in. Member monthly measurements, baseline readings and before/after summaries are static readings in existing comparison/table layouts; month selection and body viewing controls remain usable. Keep the current glass surfaces, slate text, white edges and spacing. Enforce ownership in local/server saves and disallow member Undo of trainer-managed progress fields. Photo blobs retain existing browser-local storage and consent behavior.
+
+## Trainer-owned agreed goal
+
+The training goal is edited only in Trainer: Overview > View assessment > Edit assessment > Goals. The assessment goal is the authoritative source; trainer saves mirror it into the legacy profile My Goal field. A legacy profile goal is displayed only when no assessment exists. Members see static agreed-goal readings in Home, Profile, profile editing, onboarding and Progress; remove goal radios from member profile/onboarding and prevent their saves from writing the goal. Trainer monthly measurements link to Edit assessment goal instead of maintaining a second goal picker. Reuse existing slate readings, glass panels and secondary buttons. Member journal persistence rejects goal changes while preserving other profile editing and existing trainer-assigned monthly priorities.
+
+## Dedicated trainer nutrition and feedback screens
+
+Only trainers assign/edit nutrition plans and publish coach feedback; members see the saved plan and dated feedback read-only. Trainer Workouts Plan and Actual log use one existing glass section with secondary Nutrition plan and Coach feedback navigation buttons instead of embedded editors. Keep member/date context and existing unsaved-navigation guards. Member plan/feedback screens contain no plan editor or publishing form. Enforce protected nutrition-plan and message-content ownership in local/server saves while retaining member sharing preferences and read markers. Validate studio plan/feedback records before accepting saved changes. Preserve existing plans, messages and notifications.
+
+## Authoritative body readings
+
+Trainer Overview displays Weight, Waist and Body fat as read-only labelled numeric readings, not fields. Select the latest available value on or before the chosen date from composition scans, trainer weekly check-ins or monthly trainer measurements; show each source/date and honest missing readings. Never infer waist or body fat, and do not use legacy daily food-journal metrics as a fallback. Keep water logging unchanged. Trainer Overview shows the same readings with Record body measurements linking to the trainer progress editor. Composition scan details remain viewable to members, with no record/edit controls; only trainers can record manual scan reports. Machine-origin records retain their source; no live machine connection is claimed without a configured connector. Use existing glass sections, slate labels, 16px spacing and Roboto Condensed readings. Reject member scan and daily body-metric changes in local/server saves. Preserve historical data in storage.
+
+## Trainer-assigned monthly priorities and agreed training goal
+
+Monthly planner displays two sections using existing Section, slate readings, helper text and secondary buttons. Agreed training goal is a static assessment reading with View assessment for members and Review assessment for trainers. Only trainers edit monthly Priority 1–4; members see static readings and honest unassigned states, including in Overview and onboarding. Member onboarding must preserve saved priorities. Local and server persistence reject member priority changes. Trainer Progress includes Monthly priorities navigation to the planner. Preserve stored records and the existing visual design.
+
+Monthly planner has no page-level Save changes CTA: trainer priority edits save through the existing automatic persistence flow. Keep the calendar-note sheet’s explicit Save entry action.
+
+Monthly review shows the shared monthly measurement ledger as static read-only readings for both roles. Keep month selection and reflections. Trainer measurement editing is available only in Progress > Monthly measurements; weight remains machine-owned and read-only. Reuse existing sections, ledger typography and helper text.
+
+Monthly reflections are trainer-authored. In Monthly review, members see labelled static readings using the existing journal-records layout, no reflection textareas or save action, and honest missing states. Trainers retain the three reflection editors and save action. Reject member changes to monthly reviews in persistence and Undo. Preserve stored question keys and all existing responses. Trainer Progress includes a Monthly review destination.
+
+## Member-owned hydration and bottle setup
+
+Members log water and configure their smart bottle. Trainers see static dated totals, glass markers and saved bottle identity/status, with no plus/minus, amount fields, serving buttons or bottle setup/edit/remove controls. Retain date browsing, the existing water gradients, typography, illustrations and glass surfaces. Trainer water-card action says View water and opens a read-only hydration screen. Render glass markers as non-interactive spans with the same dimensions as member buttons. Trainer device views use a static bottle summary and honest disconnected/pending states. Local and server persistence reject trainer changes to daily water and smartWaterBottle while permitting trainer food edits. Preserve member logging and bottle setup flows.
+
+Member Food contains meals, calories/macros and assigned-target comparisons only. Remove the DailyCheckInSection from Food; Sleep and Steps remain on Overview, body composition/measurements remain on Overview and Progress, and hydration remains on Overview and Water. Use Food & nutrition as the page/menu label. Preserve all wellness data and role permissions.
+
+## Shared measurement sources and role boundaries
+
+Assigned plans and the entire coaching assessment are trainer-owned. Daily member readiness is member-owned; trainers record separate session notes. Enforce these boundaries for local/server journal writes and member Undo, retaining member actual-workout logging. Weekly check-ins remain trainer-owned under the latest rule. Current waist/body-fat readings use one dated resolver across Overview, Progress comparisons and Monthly review. Trainer manual corrections from monthly measurements or scan details are saved to the dated transformation measurement record, preserving original scan reports and legacy monthly data. Show source and measurement date alongside readings; historical scan details are explicitly historical. Weight remains machine-only. Preserve existing surfaces, colours, spacing and controls; use existing small helper text for source labels.
+
+## Member coaching journey — electric blue/indigo payment-card reference
+
+Match the latest Upcoming Payments reference with a deep indigo #080a4c focal centre, cobalt #1747b7 base, electric blue #237bed along the sides, azure #399ed9 at the top, and a soft lavender #9c91d4 / sky-blue #5d8fd9 glow at the bottom. Build broad radial fades around the dark central lens; retain the existing frosted white rim and cool inner glow. Preserve white typography, the glass dial, layout, dimensions, content and actions. Scope only to .member-coaching-journey.coach-journey-dashboard.
+
+The member journey’s frosted edge uses a brighter translucent white border and three soft inset layers: 8px blur/3px spread at 92% white, 24px/8px at 52% #e7fbff, and 40px/12px at 22% #e7fbff. The milky perimeter feathers inward while leaving the indigo centre, text and dial crisp. Keep the current gradient, card geometry and content unchanged.
+
+## Member journey action hierarchy
+
+Keep exactly two CTAs below the member journey stage rail: Open your session as the existing white primary capsule and View assessment as the existing secondary glass capsule. Keep Weekly check-in and View progress shortcuts off this card; the stage rail and member menu retain those destinations. Centre the paired actions in two equal columns with a 12px gap and a 720px maximum group width, 48px minimum touch height, 13px centred labels and 12px/10px button padding. Preserve the blue gradient, frosted edge, stage navigation and trainer card actions.
+
+Member My nutrition plan does not show a meal-entry sharing switch: trainers manage these records and members view them read-only. Explain this beside the existing nutrition-summary preference, which applies only to gym summaries and does not control trainer access. Preserve the existing workflow-card, typography, summary switch and stored legacy preferences.
+
+Trainer Workouts > History > Change history includes actual meal edits, assigned nutrition plans, monthly priorities and monthly reviews. Reuse existing history articles, section labels and Undo confirmation. Scope Undo to dated meals, the assigned nutrition plan, or the affected month; preserve hydration, device settings, feedback, other months and later edits. Members cannot Undo trainer-managed records.
+
+## Retired manual morning check-in
+
+Recovery and Overall body show wearable readings only. Remove the manual Morning check-in sheet, its CTA and the legacy weight footer from both roles. Retire the associated Morning reminders entry points on Overview and Profile; preserve wearable connection, refresh and date-browsing controls. Old #morning bookmarks return to Overview. Weight remains available through existing machine-sourced body composition/weight history screens. Preserve all stored records and existing health-card styling.
+
+## Compact body-readings summary
+
+Keep Weight, Waist and Body fat in three equal columns with 16px gaps at every viewport. Use existing slate labels at 14px and Roboto Condensed 28px values with 12px units. Remove long source paragraphs beneath individual values. Place sources and dates in one collapsed native disclosure labelled Sources & dates below the numeric row, with 12px slate supporting text, 12px spacing, a subtle existing divider and three labelled rows when expanded. Keep full source names, honest missing readings and month-only dates without inventing a day. Preserve trainer-only measurement entry and all stored records.

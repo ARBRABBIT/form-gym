@@ -4,12 +4,12 @@ import { useId, useRef, useState, type CSSProperties } from "react";
 import { useValueFeedback } from "@/lib/interaction-feedback";
 import { ArrowUpRight, Droplet, Minus, Plus } from "./icons";
 
-export default function WaterCard({ liters, onChange, onOpen }: { liters: number; onChange: (liters: number) => void; onOpen: () => void }) {
+export default function WaterCard({ liters, onChange, onOpen, readOnly=false }: { liters: number; onChange?: (liters: number) => void; onOpen: () => void;readOnly?:boolean }) {
   const id = useId();
   const reading = useRef<HTMLParagraphElement>(null);
   const [addPulse, setAddPulse] = useState(0);
   useValueFeedback(reading, liters);
-  const change = (next: number) => onChange(Math.max(0, Math.round(next * 1e6) / 1e6));
+  const change = (next: number) => !readOnly&&onChange?.(Math.max(0, Math.round(next * 1e6) / 1e6));
   const addWater = () => {
     change(liters + .25);
     setAddPulse(pulse => pulse + 1);
@@ -25,15 +25,15 @@ export default function WaterCard({ liters, onChange, onOpen }: { liters: number
         </svg>
       </div>
       <div className="water-card-content">
-        <header className="water-card-heading"><h2><Droplet size={17} /> Water</h2><button type="button" className="water-card-open" aria-label="Open water tracker" onClick={onOpen}>Track water <ArrowUpRight size={14} /></button></header>
+        <header className="water-card-heading"><h2><Droplet size={17} /> Water</h2><button type="button" className="water-card-open" aria-label={readOnly?"View water readings":"Open water tracker"} onClick={onOpen}>{readOnly?"View water":"Track water"} <ArrowUpRight size={14} /></button></header>
         <div className="water-glasses" aria-label="Daily water amount">
           {Array.from({ length: 6 }, (_, index) => {
             const fill = Math.max(0, Math.min(1, liters - index));
             const glassId = `${id}-glass-${index}`;
             const waterY = 34 - fill * 24;
             const shape = "M5 7Q16 10 27 7L23.5 34Q16 37 8.5 34Z";
-            return <button key={index} type="button" aria-label={`Set water to ${index + 1} liter${index ? "s" : ""}`} aria-pressed={liters >= index + 1}
-              onClick={() => change(liters === index + 1 ? index : index + 1)}>
+            const Marker=readOnly?'span':'button';
+            return <Marker key={index} className={readOnly?'water-glass-marker':undefined} {...(readOnly?{'aria-hidden':true as const}:{type:'button' as const,'aria-label':`Set water to ${index + 1} liter${index ? 's' : ''}`,'aria-pressed':liters>=index+1,onClick:()=>change(liters===index+1?index:index+1)})}>
               <svg viewBox="0 0 32 40" aria-hidden="true">
                 <defs>
                   <clipPath id={`${glassId}-clip`}><path d={shape} /></clipPath>
@@ -63,13 +63,13 @@ export default function WaterCard({ liters, onChange, onOpen }: { liters: number
                 <ellipse cx="16" cy="7" rx="11" ry="2.5" className="water-glass-rim" />
                 <path d="M11 34Q16 35.5 21 34" className="water-glass-base" />
               </svg>
-            </button>;
+            </Marker>;
           })}
         </div>
         <p className="water-card-label">Water intake</p>
         <div className="water-card-bottom">
           <p ref={reading} className="water-card-reading" role="status" aria-live="polite" aria-atomic="true"><span>{liters.toLocaleString("en-IN", { maximumFractionDigits: 2 })}</span><span> L</span></p>
-          <div className="water-card-adjust">
+          {!readOnly&&<div className="water-card-adjust">
             <button type="button" aria-label="Remove 250 ml" disabled={liters === 0} onClick={() => change(liters - .25)}><Minus size={18} /></button>
             <div className="water-add-control" data-pulse={addPulse || undefined}>
               <button type="button" aria-label="Add 250 ml" onClick={addWater}>
@@ -79,9 +79,9 @@ export default function WaterCard({ liters, onChange, onOpen }: { liters: number
                 <span>+250 ml</span><i /><i /><i />
               </span>}
             </div>
-          </div>
+          </div>}
         </div>
-        <p className="water-card-caption">Each marker = 1 L · Today’s journal</p>
+        <p className="water-card-caption">Each marker = 1 L · {readOnly?"Member’s recorded water":"Today’s journal"}</p>
       </div>
     </section>
   );

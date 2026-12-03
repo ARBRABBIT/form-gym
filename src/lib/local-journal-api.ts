@@ -1,7 +1,13 @@
 "use client";
+import {trainerTrainingChanged,memberReadinessChanged,trainingPermissionError,readinessPermissionError} from './training-permissions';
+import {memberHydrationChanged,hydrationPermissionError} from './hydration-permissions';
+import {machineWeightChanged,machineWeightPermissionError} from './body-readings';
 import type { Account } from "./accounts";
 import { newMemberStore, type Store } from "./model";
 import {recordTrainerChange,recordMemberChange} from "./trainer-change-history";
+import {trainerCoachingContentChanged,coachingContentPermissionError} from "./coaching-content-permissions";
+import {memberBodyMetricsChanged} from "./body-readings";
+import {personalPrioritiesChanged,personalPrioritiesPermissionError,trainerGoalChanged,alignAgreedGoal,goalPermissionError} from "./goal-permissions";
 import {trainerProgressChanged,progressPermissionError} from "./progress-permissions";
 import {actualMealsChanged,foodDiaryPermissionError} from "./food-diary-permissions";
 import { validJournal } from "./journal-validation";
@@ -85,7 +91,15 @@ export async function journalFetch(input: string, init?: RequestInit): Promise<R
         let next = structuredClone(journal.data);
         for (const c of changes) { if (c.after === null) delete next[c.key]; else Object.assign(next, { [c.key]: c.after }); }
         if (!validJournal(next)) return json({ error: "Invalid journal values." }, 400);
-        if(actor.role==="member"&&trainerProgressChanged(journal.data,next))return json({error:progressPermissionError},403);
+        if(actor.role==="member"&&trainerTrainingChanged(journal.data,next))return json({error:trainingPermissionError},403);
+        if(actor.role==="trainer"&&memberReadinessChanged(journal.data,next))return json({error:readinessPermissionError},403);
+        if(machineWeightChanged(journal.data,next))return json({error:machineWeightPermissionError},403);
+        if(actor.role==="member"&&trainerCoachingContentChanged(journal.data,next))return json({error:coachingContentPermissionError},403);
+        if(actor.role==="member"&&trainerGoalChanged(journal.data,next))return json({error:goalPermissionError},403);
+        if(actor.role==="member"&&personalPrioritiesChanged(journal.data,next))return json({error:personalPrioritiesPermissionError},403);
+        if(actor.role==="trainer"&&memberHydrationChanged(journal.data,next))return json({error:hydrationPermissionError},403);
+        if(actor.role==="trainer")next=alignAgreedGoal(next);
+        if(actor.role==="member"&&(trainerProgressChanged(journal.data,next)||memberBodyMetricsChanged(journal.data,next)))return json({error:progressPermissionError},403);
         if(actor.role==="member"&&actualMealsChanged(journal.data,next))return json({error:foodDiaryPermissionError},403);
         if(actor.role==="trainer"&&actor.id!==id)next=recordTrainerChange(journal.data,next,actor);
         if(actor.role==="member"&&actor.id===id)next=recordMemberChange(journal.data,next,actor);

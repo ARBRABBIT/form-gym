@@ -9,7 +9,7 @@ import { TODAY } from "../src/lib/model";
 async function selectMemberSection(page: Page, label: string) {
   const aliases: Record<string, string> = {
     "Body & health": "Overview",
-    "Nutrition & wellness": "Food",
+    "Food & nutrition": "Food",
     "Member journal": "Journal",
     Connections: "Devices",
   };
@@ -253,7 +253,7 @@ test("separate trainer and member browsers share food, goals, scans, water and w
         exact: true,
       }),
     ).toBeVisible();
-    await selectMemberSection(trainer, "Nutrition & wellness");
+    await selectMemberSection(trainer, "Food & nutrition");
     await trainer.getByRole("button", { name: /^Oats/ }).click();
     await trainer.getByLabel(/^Product/).fill("Oats and yogurt");
     await trainer
@@ -347,18 +347,9 @@ test("separate trainer and member browsers share food, goals, scans, water and w
       { timeout: 10000 },
     );
     await selectMemberSection(trainer, "Water");
-    await trainer
-      .getByRole("spinbutton", { name: "Custom water amount" })
-      .fill("250");
-    await trainer
-      .getByRole("button", { name: "Add water", exact: true })
-      .click();
-    await expect
-      .poll(async () => {
-        const r = await memberContext.request.get("/api/journal");
-        return (await r.json()).data.nutrition[TODAY].water;
-      })
-      .toBe(0.5);
+    await expect(trainer.getByRole("spinbutton", { name: "Custom water amount" })).toHaveCount(0);
+    await expect(trainer.getByRole("button", { name: "Add water", exact: true })).toHaveCount(0);
+    await expect.poll(async () => {const r=await memberContext.request.get("/api/journal");return (await r.json()).data.nutrition[TODAY].water;}).toBe(0.25);
     await selectMemberSection(trainer, "Progress");
     await expect(
       trainer.getByRole("heading", { name: "Body measurements over time" }),

@@ -15,14 +15,18 @@ test("scan selection preserves dates, missing measurements and newest same-day e
   expect(compositionError(80,101,30)).not.toBe("");
 });
 
-async function openHome(page: Page) {
+async function openHome(page: Page,trainer=false) {
   await page.clock.setFixedTime(new Date("2026-11-26T06:30:00Z"));
   await page.setViewportSize({width:390,height:1000});
   await page.goto("/");
+  if(trainer){await page.getByRole("button",{name:"Log in",exact:true}).click();await page.getByRole("group",{name:"Choose workspace"}).getByRole("button",{name:"Trainer",exact:true}).click();}
   await page.getByRole("button",{name:"Explore the sample journal"}).click();
+  if(trainer)await page.getByRole("button",{name:/AS Arjun Sharma/}).click();
   return page.getByRole("article",{name:"Body composition",exact:true});
 }
 async function changeDate(page: Page, date: string) {
+  if(await page.getByRole('navigation',{name:'Member sections',exact:true}).count()){const calendar=page.getByRole('button',{name:'Member journal date',exact:true});const current=(await calendar.getAttribute('data-date'))!;await calendar.click();let months=(Number(current.slice(0,4))-Number(date.slice(0,4)))*12+Number(current.slice(5,7))-Number(date.slice(5,7));while(months-->0)await page.getByRole('dialog',{name:'Choose date',exact:true}).getByRole('button',{name:'Previous month',exact:true}).click();const label=new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'});await page.getByRole('dialog',{name:'Choose date',exact:true}).getByRole('button',{name:label,exact:true}).click();return;}
+
   const nav = page.getByRole("navigation",{name:"Mobile navigation"});
   await nav.getByRole("button",{name:"Workout",exact:true}).click();
   await page.getByLabel("Workout date",{exact:true}).fill(date);
@@ -53,7 +57,7 @@ test("composition card fits phone and desktop and opens a clearly labelled sampl
 });
 
 test("manual scan updates composition without inventing unavailable machine readings or changing past dates", async ({page}) => {
-  const card = await openHome(page);
+  const card = await openHome(page,true);
   await card.getByRole("button",{name:"View body composition",exact:true}).click();
   await page.getByRole("dialog").getByRole("button",{name:"Record a scan",exact:true}).click();
   const form = page.getByRole("dialog",{name:"Record body composition",exact:true});
@@ -79,7 +83,7 @@ test("manual scan updates composition without inventing unavailable machine read
 });
 
 test("inconsistent muscle values are rejected and cancelling does not change a scan", async ({page}) => {
-  const card = await openHome(page);
+  const card = await openHome(page,true);
   await card.getByRole("button",{name:"View body composition",exact:true}).click();
   await page.getByRole("dialog").getByRole("button",{name:"Record a scan",exact:true}).click();
   const dialog = page.getByRole("dialog",{name:"Record body composition",exact:true});

@@ -26,7 +26,7 @@ test("custom ml and ounce amounts share the existing journal total and reject ov
   await expect(page.locator(".water-daily-total")).toContainText("2.74 L logged");
   await page.getByRole("button",{name:"Back to journal",exact:true}).click();
   await page.getByRole("navigation",{name:"Mobile navigation"}).getByRole("button",{name:"Food",exact:true}).click();
-  await expect(page.locator(".water-entry")).toContainText("2.74 L logged");
+  await expect(page.locator(".water-entry")).toHaveCount(0);await expect(page.getByRole("heading",{name:"Food & nutrition",exact:true})).toBeVisible();
 });
 
 test("bottle setup stays explicitly pending and never changes logged water",async({page})=>{

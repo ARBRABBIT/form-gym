@@ -6,7 +6,7 @@ test("rounded interface icons render consistently across journal screens", async
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Explore the sample journal' }).click();
-  for (const label of ['Overview', 'My workouts', 'Workout library', 'Nutrition & wellness', 'Monthly planner', 'Habit tracker', '100-day challenge', 'Weight tracker', 'Starting point & results', 'Monthly review']) {
+  for (const label of ['Overview', 'My workouts', 'Workout library', 'Food & nutrition', 'Monthly planner', 'Habit tracker', '100-day challenge', 'Weight tracker', 'Starting point & results', 'Monthly review']) {
     await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: label, exact: true }).click();
     await expect(page.locator('.sidebar .nav-item.active')).toContainText(label);
     const icons = page.locator('.app-icon');

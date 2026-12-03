@@ -1,4 +1,6 @@
 "use client";
+import {machineWeight} from "@/lib/body-readings";
+import {agreedGoal} from "@/lib/goal-permissions";
 import {recordTrainerChange} from "@/lib/trainer-change-history";
 import { journalFetch, LOCAL_ACCOUNTS } from "@/lib/local-journal-api";
 import {
@@ -110,10 +112,8 @@ const pageTitles: Record<string, string> = {
   "health-lung": "Breathing",
 };
 const journalDestinations = [
-  ["planner", "Goals & planner"],
   ["habits", "Habits"],
   ["challenge", "100-day challenge"],
-  ["review", "Monthly review"],
 ] as const;
 function emptyJournal(person: Person) {
   const data = newMemberStore(person.email || "", person.name);
@@ -133,7 +133,7 @@ export default function TrainerWorkspace(
   },
 ) {
   const [people, setPeople] = useState<Person[]>([]),
-    [view, setView] = useState("overview"),
+    [view, setView] = useState(p.landingAction||"overview"),
     [error, setError] = useState("");
   const [foodDraft,setFoodDraft]=useState<{meal:string;item:Food}|null>(null);
   const selected = p.member?.id || "";
@@ -394,7 +394,7 @@ export default function TrainerWorkspace(
   const journal = journalDestinations.some(([id]) => id === view);
   const section = view.startsWith("health-")
     ? "overview"
-    : ["weight","baseline","weekly-feedback"].includes(view)
+    : ["weight","baseline","weekly-feedback","planner","review"].includes(view)
       ? "results"
       : workoutViews.has(view)
         ? "workout"
@@ -404,9 +404,7 @@ export default function TrainerWorkspace(
             ? "more"
             : view;
   const nutrition = totalNutrition(data.nutrition[p.date] || emptyNutrition());
-  const latestWeight = [...data.weights]
-    .filter((w) => w.date <= p.date)
-    .sort((a, b) => b.date.localeCompare(a.date))[0];
+  const latestWeight = machineWeight(data,p.date);
   return (
     <div className="trainer-workspace">
       {view === "overview" && (
@@ -487,6 +485,8 @@ export default function TrainerWorkspace(
           {[
             ["results", "Transformation"],
             ["weight", "Weight history"],
+            ["planner", "Monthly priorities"],
+            ["review", "Monthly review"],
           ].map(([id, label]) => (
             <button
               key={id}
@@ -513,10 +513,8 @@ export default function TrainerWorkspace(
                 <span>Latest weight</span>
                 <strong>
                   {latestWeight
-                    ? `${latestWeight.weight} kg`
-                    : data.profile["Starting weight (kg)"]
-                      ? `${data.profile["Starting weight (kg)"]} kg`
-                      : "Not recorded"}
+                    ? `${latestWeight.weightKg} kg`
+                    : "Not recorded"}
                 </strong>
                 <small>
                   {latestWeight
@@ -524,7 +522,7 @@ export default function TrainerWorkspace(
                         day: "numeric",
                         month: "short",
                       })
-                    : "Starting profile"}
+                    : "Awaiting machine reading"}
                 </small>
               </div>
               <img
@@ -615,7 +613,7 @@ export default function TrainerWorkspace(
       ) : view === "weekly-feedback" ? (
         <TrainerWeeklyFeedback key={`${selected}-${p.date}`} {...shared}/>
       ) : view === "coach-feedback" ? (
-        <div className="coach-weekly"><CoachingThread {...shared} memberId="alex" memberName={memberName||'Member'} trainer/><Button variant="secondary" onClick={()=>shared.update(s=>({...s,studio:s.studio?{...s.studio,messages:s.studio.messages.map(message=>message.author==='Member'&&message.date<=p.date?{...message,read:true}:message)}:s.studio}),'Member messages marked reviewed')}>Mark member messages reviewed</Button></div>
+        <div className="coach-weekly"><CoachingThread {...shared} memberId="alex" memberName={memberName||'Member'} trainer/></div>
       ) : view === "baseline" ? (
         <TrainerTransformation key={`baseline-${selected}`} {...shared} startCheckIn/>
       ) : view.startsWith("health-") ? (
@@ -679,7 +677,7 @@ export default function TrainerWorkspace(
                   Height: data.profile["Height (cm)"]
                     ? `${data.profile["Height (cm)"]} cm`
                     : "Not recorded",
-                  Goal: data.profile["My Goal"] || "Not set",
+                  Goal: agreedGoal(data) || "Not set",
                   "Workout logs": Object.keys(data.logs).filter(
                     (key) => key.startsWith("alex:") && key.slice(5) <= TODAY,
                   ).length,
@@ -764,7 +762,7 @@ export default function TrainerWorkspace(
                   </p>
                 )}
               </Section>
-              <SmartBottlePanel data={data} update={update} date={p.date} />
+              <SmartBottlePanel data={data} update={update} date={p.date} readOnly />
             </>
           )}
         </>

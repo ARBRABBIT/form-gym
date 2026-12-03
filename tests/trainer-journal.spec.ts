@@ -2,7 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 async function selectMemberSection(page: Page, label: string) {
   const aliases: Record<string, string> = {
     "Body & health": "Overview",
-    "Nutrition & wellness": "Food",
+    "Food & nutrition": "Food",
     "Member journal": "Journal",
     Connections: "Devices",
   };
@@ -211,7 +211,7 @@ test("trainer has health, food, progress and essential coaching navigation on ph
   ).toBeTruthy();
 
   for (const [label, heading] of [
-    ["Nutrition & wellness", "Daily nutrition totals"],
+    ["Food & nutrition", "Daily nutrition totals"],
     ["Progress", "Weekly transformation"],
     ["Coaching inbox", "Coaching inbox"],
   ]) {
@@ -235,7 +235,7 @@ test("trainer has health, food, progress and essential coaching navigation on ph
     "Progress",
     "Assessment",
     "Coaching inbox",
-    "Nutrition & wellness",
+    "Food & nutrition",
     "Workouts",
   ]) {
     await selectMemberSection(page, view);

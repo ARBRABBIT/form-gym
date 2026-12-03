@@ -191,7 +191,7 @@ test("all three health cards share the same title, reading, and unit typography"
   }
 });
 
-test("sample readings are labeled and weight check-in stays available", async ({ page }) => {
+test("sample readings are labeled and manual weight check-in is removed", async ({ page }) => {
   await page.setViewportSize({ width: 425, height: 851 });
   const current = await openHome(page, false);
   await expect(page.getByRole("region", { name: "Your health overview" }).getByText("Sample data", { exact: true })).toBeVisible();
@@ -200,8 +200,8 @@ test("sample readings are labeled and weight check-in stays available", async ({
   await expect(page.getByRole("link", { name: "Lung details" })).toContainText("15.2/min");
   await expect(page.getByRole("link", { name: "Gut details" })).toHaveCount(0);
   await page.getByRole("link", { name: "Overall body details" }).click();
-  await page.getByRole("button", { name: "Morning check-in", exact: true }).click();
-  await expect(page.getByRole("dialog", { name: "Morning check-in", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Morning check-in", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("dialog", { name: "Morning check-in", exact: true })).toHaveCount(0);
 });
 
 // Retired bookmarks must not expose the archived feature.

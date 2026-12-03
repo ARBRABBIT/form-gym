@@ -1043,7 +1043,7 @@ test("trainer can view and inspect member nutrition and wellness in member detai
   await page.getByRole("tab", { name: "Trainer view" }).click();
   await page.getByRole("button", { name: /AS Arjun Sharma/ }).click();
   await page
-    .getByRole("button", { name: "Nutrition & wellness", exact: false })
+    .getByRole("button", { name: "Food & nutrition", exact: false })
     .click();
   await expect(
     page.getByText("MEMBER’S NUTRITION & WELLNESS"),

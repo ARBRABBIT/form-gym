@@ -1,11 +1,11 @@
 "use client";
+import {machineWeight} from "@/lib/body-readings";
 
 import { useState } from "react";
 import type { ScreenProps } from "./journal-app";
 import { TODAY } from "@/lib/model";
 import {
   ArrowUpRight,
-  Bell,
   BookOpen,
   Check,
   Flag,
@@ -17,11 +17,11 @@ import {
 } from "./icons";
 import { Button, Field, PageHeading, Section, Sheet } from "./ui";
 import WearableConnect from "./wearable-connect";
-import { MorningReminders } from "./health-checkins";
 import {useUnsavedGuard} from "./workflow-ui";
+import {agreedGoal} from "@/lib/goal-permissions";
 import {MeasurementSharing} from "./member-studio";
 
-const goals = ["Lose weight", "Maintain weight", "Gain weight"];
+
 
 export default function ProfileScreen({
   data,
@@ -30,7 +30,7 @@ export default function ProfileScreen({
   onSignOut,
   persistent = false,
 }: ScreenProps & { onSignOut: () => void; persistent?: boolean }) {
-  const [dialog, setDialog] = useState<"edit" | "devices" | "reminders" | null>(
+  const [dialog, setDialog] = useState<"edit" | "devices" | null>(
     null,
   );
   const [draft, setDraft] = useState(data.profile);
@@ -43,11 +43,7 @@ export default function ProfileScreen({
       .map((part) => part[0])
       .join("")
       .toUpperCase() || "You";
-  const latestWeight =
-    [...data.weights]
-      .filter((entry) => entry.date <= TODAY && Number(entry.weight) > 0)
-      .sort((a, b) => b.date.localeCompare(a.date))[0]?.weight ||
-    data.profile["Starting weight (kg)"];
+  const latestWeight = machineWeight(data,TODAY)?.weightKg;
   const workouts = Object.keys(data.logs).filter(
     (key) => key.startsWith("alex:") && key.slice(5) <= TODAY,
   ).length;
@@ -102,7 +98,7 @@ export default function ProfileScreen({
           <div>
             <dt>My goal</dt>
             <dd className="profile-goal-value">
-              {data.profile["My Goal"] || "Not set"}
+              {agreedGoal(data) || "Awaiting trainer assessment"}
             </dd>
           </div>
         </dl>
@@ -179,7 +175,7 @@ export default function ProfileScreen({
           </Section>
         </div>
         <div>
-          <Section title="Connections & reminders">
+          <Section title="Connections">
             <div className="profile-links">
               <button onClick={() => setDialog("devices")}>
                 <span className="profile-link-icon">
@@ -191,16 +187,7 @@ export default function ProfileScreen({
                 </span>
                 <ArrowUpRight />
               </button>
-              <button onClick={() => setDialog("reminders")}>
-                <span className="profile-link-icon">
-                  <Bell />
-                </span>
-                <span>
-                  <strong>Morning reminders</strong>
-                  <small>Choose your check-in time</small>
-                </span>
-                <ArrowUpRight />
-              </button>
+
             </div>
           </Section>
           <section className="profile-session" aria-label="Journal session">
@@ -229,12 +216,13 @@ export default function ProfileScreen({
                 setError("Enter your name to save your profile.");
                 return;
               }
+              const {"My Goal":_goal,"Starting weight (kg)":_weight,...editable}=draft;
               update(
                 (store) => ({
                   ...store,
                   profile: {
                     ...store.profile,
-                    ...draft,
+                    ...editable,
                     Name: draft.Name.trim(),
                   },
                 }),
@@ -253,19 +241,6 @@ export default function ProfileScreen({
             />
             <div className="form-grid">
               <Field
-                label="Starting weight (kg)"
-                type="number"
-                min="1"
-                max="700"
-                value={draft["Starting weight (kg)"] || ""}
-                onChange={(value) =>
-                  setDraft((current) => ({
-                    ...current,
-                    "Starting weight (kg)": value,
-                  }))
-                }
-              />
-              <Field
                 label="Height (cm)"
                 type="number"
                 min="1"
@@ -276,25 +251,7 @@ export default function ProfileScreen({
                 }
               />
             </div>
-            <fieldset className="goal-picker profile-edit-goals">
-              <legend>My goal</legend>
-              {goals.map((goal) => (
-                <label
-                  key={goal}
-                  className={draft["My Goal"] === goal ? "selected" : ""}
-                >
-                  <input
-                    type="radio"
-                    name="profile-goal"
-                    checked={draft["My Goal"] === goal}
-                    onChange={() =>
-                      setDraft((current) => ({ ...current, "My Goal": goal }))
-                    }
-                  />
-                  {goal}
-                </label>
-              ))}
-            </fieldset>
+            <div className="profile-edit-goals"><p>Agreed goal</p><strong>{agreedGoal(data)||'Awaiting trainer assessment'}</strong><p className="helper">Your trainer sets this goal during your assessment.</p></div>
             {error && <p role="alert">{error}</p>}
             <p className="helper">
               {persistent
@@ -324,12 +281,7 @@ export default function ProfileScreen({
           />
         </Sheet>
       )}
-      {dialog === "reminders" && (
-        <MorningReminders
-          onClose={close}
-          loggedToday={data.weights.some((entry) => entry.date === TODAY)}
-        />
-      )}
+
     </div>
   );
 }

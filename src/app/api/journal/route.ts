@@ -1,3 +1,6 @@
+import {trainerTrainingChanged,memberReadinessChanged,trainingPermissionError,readinessPermissionError} from '@/lib/training-permissions';
+import {memberHydrationChanged,hydrationPermissionError} from '@/lib/hydration-permissions';
+import {machineWeightChanged,machineWeightPermissionError} from '@/lib/body-readings';
 import { NextRequest, NextResponse } from "next/server";
 import {
   accountDb,
@@ -8,6 +11,9 @@ import {
 import { sameOrigin } from "@/lib/whoop";
 import { validJournal } from "@/lib/journal-validation";
 import {recordTrainerChange,recordMemberChange} from "@/lib/trainer-change-history";
+import {trainerCoachingContentChanged,coachingContentPermissionError} from "@/lib/coaching-content-permissions";
+import {memberBodyMetricsChanged} from "@/lib/body-readings";
+import {personalPrioritiesChanged,personalPrioritiesPermissionError,trainerGoalChanged,alignAgreedGoal,goalPermissionError} from "@/lib/goal-permissions";
 import {trainerProgressChanged,progressPermissionError} from "@/lib/progress-permissions";
 import {actualMealsChanged,foodDiaryPermissionError} from "@/lib/food-diary-permissions";
 import type { Store } from "@/lib/model";
@@ -23,6 +29,7 @@ export async function GET(request: NextRequest) {
   return json(readJournal(id) || { error: "Journal not found." });
 }
 const allowed = new Set([
+  "studio",
   "memberSessionCheckIns",
   "coachingAssessment",
   "coachingSessions",
@@ -119,7 +126,15 @@ export async function PATCH(request: NextRequest) {
           400,
         );
       }
-      if(actor.role==="member"&&trainerProgressChanged(original,data as Store)){db.exec("ROLLBACK");return json({error:progressPermissionError},403);}
+      if(actor.role==="member"&&trainerTrainingChanged(original,data as Store)){db.exec("ROLLBACK");return json({error:trainingPermissionError},403);}
+      if(actor.role==="trainer"&&memberReadinessChanged(original,data as Store)){db.exec("ROLLBACK");return json({error:readinessPermissionError},403);}
+      if(machineWeightChanged(original,data as Store)){db.exec("ROLLBACK");return json({error:machineWeightPermissionError},403);}
+      if(actor.role==="member"&&trainerCoachingContentChanged(original,data as Store)){db.exec("ROLLBACK");return json({error:coachingContentPermissionError},403);}
+      if(actor.role==="member"&&trainerGoalChanged(original,data as Store)){db.exec("ROLLBACK");return json({error:goalPermissionError},403);}
+      if(actor.role==="member"&&personalPrioritiesChanged(original,data as Store)){db.exec("ROLLBACK");return json({error:personalPrioritiesPermissionError},403);}
+      if(actor.role==="trainer"&&memberHydrationChanged(original,data as Store)){db.exec("ROLLBACK");return json({error:hydrationPermissionError},403);}
+      if(actor.role==="trainer")data=alignAgreedGoal(data as Store) as unknown as Record<string,unknown>;
+      if(actor.role==="member"&&(trainerProgressChanged(original,data as Store)||memberBodyMetricsChanged(original,data as Store))){db.exec("ROLLBACK");return json({error:progressPermissionError},403);}
       if(actor.role==="member"&&actualMealsChanged(original,data as Store)){db.exec("ROLLBACK");return json({error:foodDiaryPermissionError},403);}
       if(actor.role==="trainer"&&actor.id!==id)data=recordTrainerChange(original,data as Store,actor) as unknown as Record<string,unknown>;
       if(actor.role==="member"&&actor.id===id)data=recordMemberChange(original,data as Store,actor) as unknown as Record<string,unknown>;

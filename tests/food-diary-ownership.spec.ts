@@ -24,3 +24,22 @@ test('local persistence rejects member meal mutations but accepts trainer meals 
  const water=structuredClone(before);water['2026-12-02'].water=2;expect((await journalFetch('/api/journal?memberId=diary-member',{method:'PATCH',body:JSON.stringify({changes:[{key:'nutrition',before,after:water}]})})).status).toBe(200);session.set('form-local-session-v1','diary-coach');const member=structuredClone(water);member['2026-12-02'].meals.Breakfast[0].product='Coach update';expect((await journalFetch('/api/journal?memberId=diary-member',{method:'PATCH',body:JSON.stringify({changes:[{key:'nutrition',before:water,after:member}]})})).status).toBe(200);
  }finally{names.forEach((name,index)=>{if(previous[index])Object.defineProperty(globalThis,name,previous[index]!);else Reflect.deleteProperty(globalThis,name);});}
 });
+
+test('nutrition plan explains trainer meal access without a misleading meal-sharing switch',async({page})=>{
+ await enter(page,false);
+ await page.goto('/#meal-plan');
+ await expect(page.getByRole('heading',{name:'Your sharing preferences',exact:true})).toBeVisible();
+ await expect(page.getByRole('switch',{name:'Share meal entries with my assigned coach',exact:true})).toHaveCount(0);
+ await expect(page.getByText('Your trainer manages your meal entries and nutrition plan.',{exact:false})).toBeVisible();
+ const summaries=page.getByRole('switch',{name:'Share nutrition summaries with my gym',exact:true});
+ await expect(summaries).not.toBeChecked();
+ await summaries.check();
+ await expect.poll(async()=>(await saved(page)).studio?.sharing.alex).toBe(true);
+ await summaries.uncheck();
+ await expect.poll(async()=>(await saved(page)).studio?.sharing.alex).toBe(false);
+ await page.evaluate(()=>sessionStorage.setItem('form-local-session-v1','diary-coach'));
+ await page.reload();
+ await page.getByRole('region',{name:'My members',exact:true}).getByRole('button',{name:/Diary Member/}).click();
+ await page.getByRole('navigation',{name:'Member sections'}).getByRole('button',{name:'Food',exact:true}).click();
+ await expect(page.getByRole('button',{name:/^Member oats/})).toBeVisible();
+});

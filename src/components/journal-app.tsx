@@ -100,7 +100,7 @@ const nav = [
   { id: "weekly-check-in", label: "Weekly check-in", icon: CheckCheck },
   { id: "workout", label: "My workouts", icon: Dumbbell },
   { id: "library", label: "Workout library", icon: LibraryBig },
-  { id: "nutrition", label: "Nutrition & wellness", icon: Leaf },
+  { id: "nutrition", label: "Food & nutrition", icon: Leaf },
   { id: "water", label: "Water", icon: Droplet },
   { id: "planner", label: "Monthly planner", icon: CalendarDays },
   { id: "habits", label: "Habit tracker", icon: CheckCheck },
@@ -111,7 +111,7 @@ const nav = [
 ];
 export default function JournalApp() {
   const [demoData, setData] = useState<Store | null>(null),
-    [view, setView] = useState("overview"),
+    [requestedView, setView] = useState("overview"),
     [signedIn, setSignedIn] = useState(false),
     [demoMode, setDemoMode] = useState(false),
     [role, setRole] = useState("member"),
@@ -129,6 +129,17 @@ export default function JournalApp() {
   const [trainerSearchQuery, setTrainerSearchQuery] = useState("");
   const [account, setAccount] = useState<Account | null>(null);
   const [sessionLoading, setSessionLoading] = useState(true);
+  const trainer = role === "trainer" && (!account || account.role === "trainer");
+  const trainerRoutes:Record<string,string> = {
+    'meal-plan':'trainer-nutrition', feedback:'trainer-feedback', inbox:'trainer-feedback',
+    membership:'trainer', classes:'trainer', attendance:'trainer', onboarding:'trainer',
+  };
+  const view = trainer ? trainerRoutes[requestedView] || requestedView : requestedView;
+  useEffect(() => {
+    if (!trainer || sessionLoading || (!signedIn && !demoMode) || requestedView === view) return;
+    history.replaceState(null, "", `#${view}`);
+    setView(view);
+  }, [trainer, sessionLoading, signedIn, demoMode, requestedView, view]);
   const sync = useJournalSync(account?.id, !!account, account?.role==='member'?account.id:undefined);
   const data = account ? sync.data : demoData;
   useEffect(() => {
@@ -140,7 +151,7 @@ export default function JournalApp() {
           setSignedIn(true);
           if (body.account.role === "trainer") {
             setRole("trainer");
-            location.hash = "trainer";
+            if (!location.hash || location.hash === "#overview") location.hash = "trainer";
           }
         }
       })
@@ -194,8 +205,9 @@ export default function JournalApp() {
       const retiredHealthView =
         requested.startsWith("health-") &&
         !["body", "blood", "lung"].includes(requested.slice(7));
-      const v = retiredHealthView ? "overview" : requested;
-      if (retiredHealthView) history.replaceState(null, "", "#overview");
+      const retiredMorningView = requested === "morning";
+      const v = retiredHealthView || retiredMorningView ? "overview" : requested;
+      if (retiredHealthView || retiredMorningView) history.replaceState(null, "", "#overview");
       setView(v);
     };
     hash();
@@ -406,7 +418,7 @@ export default function JournalApp() {
     );
   if (
     (signedIn && account?.role !== "trainer" && !data.onboarded) ||
-    view === "onboarding"
+    (!trainer && view === "onboarding")
   )
     return (
       <>
@@ -425,9 +437,7 @@ export default function JournalApp() {
         {launchOverlay}
       </>
     );
-  const trainer =
-    role === "trainer" && (!account || account.role === "trainer");
-  const memberDetail = trainer && view === "trainer" ? trainerMember : null;
+  const memberDetail = trainer && ["trainer","trainer-nutrition","trainer-feedback"].includes(view) ? trainerMember : null;
   const signOut = async () => {
     if (!(await flushAllJournals())) {
       setToast("Save or resolve your journal changes before logging out.");
@@ -766,7 +776,7 @@ export default function JournalApp() {
             <div
               className={`screen-content${view !== "overview" && view !== "water" && view !== "onboarding" ? " journal-detail-screen" : ""}`}
               data-screen={view}
-              key={`${role}-${view}`}
+              key={`${role}-${trainer && ["trainer","trainer-nutrition","trainer-feedback"].includes(view) ? "trainer" : view}`}
             >
               {account && !trainer && <JournalSyncStatus sync={sync} />}
               {render()}
