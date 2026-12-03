@@ -44,7 +44,7 @@ test('trainer choices retain independent weekdays and accept custom workout and 
  await expect(page.getByRole('combobox',{name:'Type',exact:true}).last()).toHaveValue('Sled intervals');
 });
 
-test('member workout, personal template and serving fields use the shared choice controls',async({page})=>{
+test('member workout and personal template use shared choices while meals stay read-only',async({page})=>{
  await page.goto('/');await page.getByRole('button',{name:'Explore the sample journal'}).click();
  await page.getByRole('navigation',{name:'Mobile navigation'}).getByRole('button',{name:'Workout',exact:true}).click();
  await page.getByRole('button',{name:'Start logging',exact:true}).click();
@@ -54,7 +54,5 @@ test('member workout, personal template and serving fields use the shared choice
  await expect(page.getByRole('combobox',{name:'Muscle Group',exact:true})).toBeVisible();
  await expect(page.locator('.suggested-input').first()).toBeVisible();
  await page.evaluate(()=>location.hash='nutrition');
- const meal=page.locator('.panel').filter({has:page.getByRole('heading',{name:'Breakfast',exact:true})});
- await meal.getByRole('button',{name:'Add food',exact:true}).click();
- const serving=page.getByRole('dialog',{name:'Add to Breakfast',exact:true}).getByRole('combobox',{name:'Serving Size',exact:true});await serving.fill('1 custom serving');await expect(serving).toHaveValue('1 custom serving');
+ await expect(page.getByRole('button',{name:'Add food',exact:true})).toHaveCount(0);await expect(page.getByRole('region',{name:'Food diary permissions'})).toContainText('Read-only');
 });

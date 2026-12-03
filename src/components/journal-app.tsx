@@ -9,7 +9,6 @@ import {
 } from "react";
 import {
   Activity,
-  MessageCircle,
   Bell,
   ArrowUpRight,
   ArrowLeft,
@@ -822,12 +821,12 @@ export default function JournalApp() {
           {!trainer && (
             <button
               type="button"
-              className={`bottom-nav-add${view==='feedback'?' selected':''}`}
-              aria-label="Feedback"
-              aria-current={view==='feedback'?'page':undefined}
-              onClick={() => navigate("feedback")}
+              className={`bottom-nav-add${view==='water'?' selected':''}`}
+              aria-label="Open water tracker"
+              aria-current={view==='water'?'page':undefined}
+              onClick={() => navigate("water")}
             >
-              <MessageCircle aria-hidden="true" />
+              <Droplet aria-hidden="true" />
             </button>
           )}
         </nav>

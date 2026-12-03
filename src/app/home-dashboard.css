@@ -190,3 +190,8 @@
 .activity-sleep-wave i{background:rgb(255 255 255 / 70%)}
 .activity-steps-dots i{background:rgb(255 255 255 / 32%)}
 .activity-steps-dots .activity-dot-strong{background:#fff}
+
+/* Wearable measurements are readings, not editable controls. */
+article.activity-metric-card{cursor:default}article.activity-metric-card:hover{translate:none;transform:none;box-shadow:var(--activity-card-rim)}
+.wearable-activity{min-width:0}.wearable-activity-source{color:#667c91;font-size:12px;line-height:1.5;margin:8px 0 20px}.daily-checkin-section .daily-activity-cards{margin-top:16px}
+.home-dashboard>.wearable-activity>.daily-activity-cards{margin-top:var(--home-card-gap);column-gap:var(--home-card-gap)}

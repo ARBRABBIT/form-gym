@@ -1,20 +1,14 @@
-import {test,expect} from '@playwright/test';
+import {test,expect,type Page} from '@playwright/test';
+import {initialStore,emptyNutrition} from '../src/lib/model';
 async function enter(page:import('@playwright/test').Page){await page.goto('/');await page.getByRole('button',{name:'Explore the sample journal'}).click();}
-test('sleep and steps cards show the edited daily readings and preserve weight',async({page})=>{
- await enter(page);await page.getByRole('button',{name:'Edit sleep entry',exact:true}).click();await expect(page).toHaveURL(/#nutrition$/);
- await page.getByLabel('Sleep (hours)',{exact:true}).fill('7.1');await page.getByLabel('Steps',{exact:true}).fill('8040');
- await page.evaluate(()=>{location.hash='overview'});
- const cards=page.getByRole('region',{name:'Daily activity',exact:true});await expect(cards.locator('.activity-sleep-card')).toContainText('7.1');await expect(cards.locator('.activity-steps-card')).toContainText('8,040');
- await expect(page.locator('.wellness-ledger-single')).toContainText('Weight');
- await cards.getByRole('button',{name:'Edit steps entry',exact:true}).click();await expect(page.getByLabel('Steps',{exact:true})).toHaveValue('8040');
- await page.getByLabel('Sleep (hours)',{exact:true}).fill('');await page.getByLabel('Steps',{exact:true}).fill('0');await page.evaluate(()=>{location.hash='overview'});
- await expect(cards.locator('.activity-sleep-card strong')).toHaveText('—');await expect(cards.locator('.activity-steps-card strong')).toHaveText('0');
+test('sample cards are labelled wearable previews and cannot open manual editors',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await enter(page);const cards=page.getByRole('region',{name:'Daily activity',exact:true});await expect(cards.locator('.activity-sleep-card')).toContainText('7.6');await expect(page.getByText('Sample wearable data',{exact:true})).toBeVisible();await expect(cards.getByRole('button')).toHaveCount(0);await cards.locator('.activity-sleep-card').click();await expect(page.getByRole('dialog')).toHaveCount(0);await expect(page).toHaveURL(/#overview$/);await page.getByRole('navigation',{name:'Mobile navigation'}).getByRole('button',{name:'Food',exact:true}).click();await expect(page.getByLabel('Sleep (hours)',{exact:true})).toHaveCount(0);await expect(page.getByLabel('Steps',{exact:true})).toHaveCount(0);await expect(page.getByLabel('Weight (kg)',{exact:true})).toBeVisible();
 });
 test('activity cards stay paired and readable across phone and desktop widths',async({page})=>{
- await enter(page);
+ await enter(page);await page.evaluate(()=>document.fonts.ready);
  for(const width of [320,390,760,1440]){
   await page.setViewportSize({width,height:1000});const cards=page.getByRole('region',{name:'Daily activity',exact:true});
-  await expect(cards).toBeVisible();const [sleep,steps]=await cards.locator('.activity-metric-card').evaluateAll(elements=>elements.map(element=>{const {x,y,width,height}=element.getBoundingClientRect();return {x,y,width,height};}));
+  await expect(cards).toBeVisible();await expect.poll(()=>cards.evaluate(el=>{const [sleep,steps]=[...el.children].map(card=>card.getBoundingClientRect());return sleep.width>100&&steps.left>sleep.right&&steps.right<=innerWidth;})).toBe(true);const [sleep,steps]=await cards.locator('.activity-metric-card').evaluateAll(elements=>elements.map(element=>{const {x,y,width,height}=element.getBoundingClientRect();return {x,y,width,height};}));
   expect(sleep).not.toBeNull();expect(steps).not.toBeNull();expect(Math.abs(sleep!.y-steps!.y)).toBeLessThan(2);expect(steps!.x).toBeGreaterThan(sleep!.x+sleep!.width);
   for(const card of await cards.locator('.activity-metric-card').all()){
    const header=await card.locator('.activity-card-header').boundingBox(),reading=await card.locator('.activity-card-reading').boundingBox();
@@ -22,4 +16,20 @@ test('activity cards stay paired and readable across phone and desktop widths',a
   }
   expect(await cards.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  }
+});
+
+async function liveJournal(page:Page,trainer:boolean,readings:{sleepHours:number|null;steps:number|null;connected:boolean},fail=false){
+ await page.clock.setFixedTime(new Date('2026-12-02T06:30:00Z'));await page.setViewportSize({width:390,height:844});const data=initialStore();data.sampleData=false;data.onboarded=true;data.profile.Name='Wearable Member';data.nutrition['2026-12-02']={...emptyNutrition(),metrics:{'Sleep (hours)':'19','Steps':'999999'}};
+ await page.addInitScript(({data,trainer})=>{if(!localStorage.getItem('wearable-seeded')){localStorage.setItem('form-local-accounts-v1',JSON.stringify({accounts:[{id:'wearable-member',name:'Wearable Member',email:'wearable-member@example.test',role:'member',coachCode:null},{id:'wearable-coach',name:'Wearable Coach',email:'wearable-coach@example.test',role:'trainer',coachCode:'wearable-code'}],journals:{'wearable-member':{data,revision:0},'wearable-coach':{data,revision:0}},links:[['wearable-coach','wearable-member']]}));sessionStorage.setItem('form-local-session-v1',trainer?'wearable-coach':'wearable-member');localStorage.setItem('wearable-seeded','yes');}},{data,trainer});
+ await page.route('**/api/whoop/metrics?**',route=>route.fulfill({status:fail?502:200,json:{...readings,configured:true,date:new URL(route.request().url()).searchParams.get('date'),...(fail?{error:'unavailable'}:{})}}));await page.goto('/');if(trainer)await page.getByRole('region',{name:'My members',exact:true}).getByRole('button',{name:/Wearable Member/}).click();
+}
+for(const trainer of [false,true])test(`${trainer?'trainer':'member'} Sleep and Steps use wearable readings and cannot be edited`,async({page})=>{
+ const requests:string[]=[];page.on('request',request=>{if(request.url().includes('/api/whoop/metrics?'))requests.push(request.url());});await liveJournal(page,trainer,{sleepHours:6.8,steps:12345,connected:true});const cards=page.getByRole('region',{name:'Daily activity',exact:true});await expect(cards.locator('.activity-sleep-card strong')).toHaveText('6.8');await expect(cards.locator('.activity-steps-card strong')).toHaveText('12,345');await expect(cards.getByRole('button')).toHaveCount(0);await cards.locator('.activity-sleep-card').click();await cards.locator('.activity-steps-card').click();await expect(page.getByRole('dialog',{name:/Update (sleep|steps)/})).toHaveCount(0);await expect(page.getByLabel('Sleep (hours)',{exact:true})).toHaveCount(0);if(trainer){expect(requests.some(url=>new URL(url).searchParams.get('memberId')==='wearable-member')).toBe(true);await cards.screenshot({path:'/tmp/wearable-activity-trainer.png'});await page.getByRole('navigation',{name:'Member sections'}).getByRole('button',{name:'Food',exact:true}).click();}else await page.getByRole('navigation',{name:'Mobile navigation'}).getByRole('button',{name:'Food',exact:true}).click();await expect(page.getByLabel('Sleep (hours)',{exact:true})).toHaveCount(0);await expect(page.getByLabel('Steps',{exact:true})).toHaveCount(0);
+ const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('form-local-accounts-v1')!).journals['wearable-member'].data.nutrition['2026-12-02'].metrics);expect(stored).toEqual({'Sleep (hours)':'19',Steps:'999999'});
+});
+test('missing wearable readings never fall back to manual entries and zero remains valid',async({page})=>{
+ await liveJournal(page,false,{sleepHours:null,steps:0,connected:true});const cards=page.getByRole('region',{name:'Daily activity',exact:true});await expect(cards.locator('.activity-sleep-card strong')).toHaveText('—');await expect(cards.locator('.activity-steps-card strong')).toHaveText('0');await expect(page.getByText('Some readings unavailable from wearable',{exact:true})).toBeVisible();
+});
+test('disconnected wearable and sync errors show honest unavailable states',async({page})=>{
+ await liveJournal(page,false,{sleepHours:null,steps:null,connected:false});await expect(page.getByText('No wearable connected',{exact:true})).toBeVisible();const cards=page.getByRole('region',{name:'Daily activity',exact:true});await expect(cards.locator('strong')).toHaveText(['—','—']);await page.route('**/api/whoop/metrics?**',route=>route.fulfill({status:502,json:{date:new URL(route.request().url()).searchParams.get('date'),error:'unavailable'}}));await page.reload();await expect(page.getByText('Wearable readings unavailable',{exact:true})).toBeVisible();await expect(cards.locator('strong')).toHaveText(['—','—']);
 });

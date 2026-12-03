@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import {
   Activity,
   ArrowLeft,
@@ -12,12 +12,13 @@ import {
   Watch,
   Wind,
 } from "./icons";
-import { emptyHealth, sampleHealth, type HealthMetrics } from "@/lib/health";
+import { emptyHealth, type HealthMetrics } from "@/lib/health";
 import { dateKey, formatDate } from "@/lib/model";
 import type { ScreenProps } from "./journal-app";
 import { Button, Sheet } from "./ui";
 import DatePicker from "./date-picker";
 import WearableConnect from "./wearable-connect";
+import {useWearableHealth} from "./use-wearable-health";
 import RecoveryCard from "./recovery-card";
 import BloodHealthCard from "./blood-health-card";
 import LungCard from "./lung-card";
@@ -58,63 +59,13 @@ const sectionNames: Record<HealthSection, string> = {
   lung: "Lung",
 };
 export default function HealthOverview(
-  p: ScreenProps & { detail?: HealthSection },
+  p: ScreenProps & { detail?: HealthSection; after?: (health:HealthMetrics,loading:boolean,error:string)=>ReactNode },
 ) {
-  const [health, setHealth] = useState<HealthMetrics>(() =>
-      emptyHealth(p.date),
-    ),
-    [loading, setLoading] = useState(true),
-    [error, setError] = useState(""),
-    [refresh, setRefresh] = useState(0),
-    [dialog, setDialog] = useState<"weight" | "reminders" | "whoop" | null>(
-      null,
-    );
+  const {health,loading,error,setRefresh}=useWearableHealth({date:p.date,sampleData:p.data.sampleData,memberId:p.healthMemberId});
+  const [dialog,setDialog]=useState<"weight"|"reminders"|"whoop"|null>(null);
   useEffect(() => {
     if (location.hash === "#morning") setDialog("weight");
   }, []);
-  useEffect(() => {
-    if (p.data.sampleData) {
-      setHealth(sampleHealth(p.date));
-      setLoading(false);
-      setError("");
-      return;
-    }
-    const controller = new AbortController();
-    setLoading(true);
-    setError("");
-    setHealth(emptyHealth(p.date));
-    const timezone =
-      Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Kolkata";
-    fetch(
-      `/api/whoop/metrics?${new URLSearchParams({ date: p.date, timezone, ...(p.healthMemberId ? { memberId: p.healthMemberId } : {}) })}`,
-      { cache: "no-store", signal: controller.signal },
-    )
-      .then(async (response) => {
-        const body = await response.json();
-        if (controller.signal.aborted) return;
-        if (body.date !== p.date) throw new Error();
-        if (!response.ok) {
-          setHealth({
-            ...emptyHealth(p.date, body.configured, body.connected),
-          });
-          setError(
-            body.error === "reconnect"
-              ? "WHOOP needs to be reconnected."
-              : "WHOOP couldn’t sync. Your journal entries are still here.",
-          );
-          return;
-        }
-        setHealth(body);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted)
-          setError("Couldn’t check WHOOP. Try refreshing when you’re online.");
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
-      });
-    return () => controller.abort();
-  }, [p.date, refresh, p.data.sampleData, p.healthMemberId]);
   const close = useCallback(() => {
     setDialog(null);
     if (location.hash === "#morning") p.navigate("overview");
@@ -125,7 +76,7 @@ export default function HealthOverview(
     .filter((item) => item.date <= p.date)
     .sort((a, b) => b.date.localeCompare(a.date))[0];
   return (
-    <section
+    <> <section
       className={`health-overview ${p.detail ? "health-detail" : "health-summary"}`}
       aria-label={
         p.detail ? `${sectionNames[p.detail]} details` : "Your health overview"
@@ -451,6 +402,6 @@ export default function HealthOverview(
           />
         </Sheet>
       )}
-    </section>
+    </section>{!p.detail&&p.after?.(currentHealth,loading,error)}</>
   );
 }

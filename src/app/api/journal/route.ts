@@ -8,6 +8,8 @@ import {
 import { sameOrigin } from "@/lib/whoop";
 import { validJournal } from "@/lib/journal-validation";
 import {recordTrainerChange,recordMemberChange} from "@/lib/trainer-change-history";
+import {trainerProgressChanged,progressPermissionError} from "@/lib/progress-permissions";
+import {actualMealsChanged,foodDiaryPermissionError} from "@/lib/food-diary-permissions";
 import type { Store } from "@/lib/model";
 export const runtime = "nodejs";
 const json = (body: object, status = 200) =>
@@ -117,6 +119,8 @@ export async function PATCH(request: NextRequest) {
           400,
         );
       }
+      if(actor.role==="member"&&trainerProgressChanged(original,data as Store)){db.exec("ROLLBACK");return json({error:progressPermissionError},403);}
+      if(actor.role==="member"&&actualMealsChanged(original,data as Store)){db.exec("ROLLBACK");return json({error:foodDiaryPermissionError},403);}
       if(actor.role==="trainer"&&actor.id!==id)data=recordTrainerChange(original,data as Store,actor) as unknown as Record<string,unknown>;
       if(actor.role==="member"&&actor.id===id)data=recordMemberChange(original,data as Store,actor) as unknown as Record<string,unknown>;
       // Account identity and sample mode cannot be replaced through journal edits.

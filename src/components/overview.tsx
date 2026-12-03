@@ -24,7 +24,7 @@ import DatePicker from "./date-picker";
 import HealthOverview from "./health-overview";
 import BodyCompositionCard from "./body-composition-card";
 import WaterCard from "./water-card";
-import DailyActivityCards from "./daily-activity-cards";
+import {WearableActivityCards} from "./daily-activity-cards";
 export default function Dashboard({
   data,
   update,
@@ -83,9 +83,8 @@ export default function Dashboard({
         navigate={navigate}
         date={date}
         setDate={setDate}
+        after={(health,loading,error)=><><BodyCompositionCard data={data} update={update} date={date} persistent={persistent}/><WearableActivityCards data={data} date={date} healthMemberId={healthMemberId} health={health} loading={loading} error={error}/></>}
       />
-      <BodyCompositionCard data={data} update={update} date={date} persistent={persistent} />
-      <DailyActivityCards sleep={n.metrics["Sleep (hours)"]} steps={n.metrics.Steps} onEdit={() => navigate("nutrition")} />
       <div className="journal-columns">
         <div className="journal-main">
           <section className="training-section">

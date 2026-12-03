@@ -121,8 +121,10 @@ Members now use the same light glass system and shared training controls, with r
 - **Home → Your coaching journey** links to the read-only assessment, session, weekly check-in and progress.
 - **Workouts → Plan / Session / Actual log / History** separates assigned prescriptions, member readiness and actual performance. Plan highlights assigned muscles; actual logs provide exercise search/substitutions, set steppers, earlier sessions, RPE/RIR and rest timers. Progression suggestions require coach approval; members cannot apply them to assigned plans.
 - **Workouts → History** supports template CSV preview/import, saved log navigation, bounded member-authored change history and guarded Undo. Trainer history stays separate.
-- **Feedback** is the standalone speech-bubble navigation action. The inbox shows the saved assessment summary, replies and a Weekly check-in entry point. Member responses preserve coach notes and return to awaiting review.
+- **Feedback** is the standalone speech-bubble navigation action. The read-only inbox shows dated coach feedback, the saved assessment summary and a Weekly check-in entry point. Members cannot send chat replies. Member responses preserve coach notes and return to awaiting review.
 - **Progress** includes weekly photo/measurement comparisons, member-owned check-ins, monthly measurements and read-only coach decisions. Legacy check-ins are treated as coach-recorded. Progress photos remain stored in this browser; unavailable remote photos are labelled rather than fabricated.
 - Member pending saves recover on the same device and safely merge independent edits. Default accounts remain browser-local; optional server mode enables shared server journals. This is not a native offline app shell or background wearable integration.
 
 Water entry, device setup, profile and personal planning remain available to members. Coach assessment completion, assigned-plan changes, progression approval and coach review editing remain trainer actions.
+
+Member Feedback is one-way: trainers publish feedback; members read dated coach updates. Legacy member replies remain stored but are hidden from the member feedback feed.

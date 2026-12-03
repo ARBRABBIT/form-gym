@@ -19,6 +19,8 @@ import {
 } from "./icons";
 import { playFeedback } from "@/lib/interaction-feedback";
 import WaterCard from "./water-card";
+import {WearableActivityCards} from "./daily-activity-cards";
+import type {HealthMetrics} from "@/lib/health";
 import type { ScreenProps } from "./journal-app";
 import {
   TODAY,
@@ -667,7 +669,7 @@ function ProfileFields({ p }: { p: ScreenProps }) {
     </>
   );
 }
-function MeasurementFields({ p }: { p: ScreenProps }) {
+function MeasurementFields({ p,readOnly=!p.trainerMode }: { p: ScreenProps;readOnly?:boolean }) {
   return (
     <div className="monthly-measurement-ledger">
       <div className="measurement-header">
@@ -683,7 +685,7 @@ function MeasurementFields({ p }: { p: ScreenProps }) {
               {m === "Weight" ? "kg" : m === "Body Fat %" ? "" : "cm"}
             </small>
           </label>
-          <input
+          {readOnly?<span className="progress-readonly-value" aria-label={`${m} Now`}>{p.data.measurements[p.data.month]?.[m]||'—'}</span>:          <input
             id={`measurement-${i}`}
             aria-label={`${m} Now`}
             type="number"
@@ -703,7 +705,7 @@ function MeasurementFields({ p }: { p: ScreenProps }) {
                 },
               }))
             }
-          />
+          /> }
           <span className="measurement-previous" data-missing={!p.data.measurements[previousMeasurementMonth(p.data.month)]?.[m]?.trim()}>
             {p.data.measurements[previousMeasurementMonth(p.data.month)]?.[
               m
@@ -717,7 +719,8 @@ function MeasurementFields({ p }: { p: ScreenProps }) {
     </div>
   );
 }
-export function Results(p: ScreenProps) {
+export function Results(p: ScreenProps&{readOnly?:boolean}) {
+  if(p.readOnly)return <div className="progress-readonly"><PageHeading title="Your measurements" description="Recorded by your trainer. Read-only." back={back(p)}/><div className="month-control">{monthField(p)}</div><BodyComparison p={p} readOnly/><Section title="Your starting point"><dl className="trainer-journal-records">{[['Name',p.data.profile.Name],['Starting weight',p.data.profile['Starting weight (kg)']],['Height',p.data.profile['Height (cm)']],['Goal',p.data.profile['My Goal']]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value||'Not recorded'}</dd></div>)}</dl></Section><div className="two-col"><Section title="Before"><p>{p.data.before||'Not recorded by your trainer'}</p></Section><Section title="After"><p>{p.data.after||'Not recorded by your trainer'}</p></Section></div><Section title="Your measurements"><MeasurementFields p={p} readOnly/><dl className="trainer-journal-records"><div><dt>Now date</dt><dd>{p.data.resultDates.now||'Not recorded'}</dd></div><div><dt>Comparison date</dt><dd>{p.data.resultDates.previous||'Not recorded'}</dd></div></dl></Section></div>;
   return (
     <>
       <PageHeading
@@ -863,119 +866,26 @@ function FoodEditorPage({
     </section>
   );
 }
-const checkInCards = [
-  {
-    key: "Sleep (hours)",
-    label: "Sleep",
-    subtitle: "Duration",
-    unit: "hrs",
-    tone: "sleep",
-  },
-  {
-    key: "Steps",
-    label: "Steps",
-    subtitle: "Daily move",
-    unit: "steps",
-    tone: "steps",
-  },
-] as const;
-
-function CheckInVisual({
-  tone,
-  raw,
-}: {
-  tone: (typeof checkInCards)[number]["tone"];
-  raw: string;
-}) {
-  const num = Number(raw);
-  if (tone === "sleep") {
-    const heights = [6, 10, 14, 22, 30, 38, 30, 22, 14, 10, 6];
-    return (
-      <div className="checkin-visual checkin-bars" aria-hidden="true">
-        {heights.map((height, index) => (
-          <span
-            key={index}
-            style={{ height: `${height}px` }}
-            className={index === 5 ? "is-peak" : ""}
-          />
-        ))}
-      </div>
-    );
-  }
-  const filled = Number.isFinite(num)
-    ? Math.min(8, Math.max(1, Math.round(num / 1500)))
-    : 4;
-  return (
-    <div className="checkin-visual checkin-dots" aria-hidden="true">
-      {Array.from({ length: 8 }, (_, index) => (
-        <span key={index} className={index < filled ? "is-active" : ""} />
-      ))}
-    </div>
-  );
-}
-
-export function DailyCheckInSection(p: ScreenProps) {
+export function DailyCheckInSection(p: ScreenProps&{wearableHealth?:HealthMetrics;wearableLoading?:boolean;wearableError?:string}) {
   const { data, update, date } = p;
   const n = data.nutrition[date] || emptyNutrition();
-  const [editingKey, setEditingKey] = useState<string | null>(null);
-  const [draftValue, setDraftValue] = useState("");
   const put = (next: typeof n, message?: string) =>
     update(
       (s) => ({ ...s, nutrition: { ...s.nutrition, [date]: next } }),
       message,
     );
-  const editingCard = checkInCards.find((card) => card.key === editingKey);
   return (
     <>
       <Section
         title={p.trainerMode ? "Member’s daily check-in" : "Your daily check-in"}
         className={p.trainerMode ? "daily-checkin-section" : ""}
       >
-        {p.trainerMode ? (
-          <div className="checkin-cards-grid">
-            {checkInCards.map((card) => {
-              const raw = n.metrics[card.key] || "";
-              const formatted =
-                card.key === "Steps" && raw && Number.isFinite(Number(raw))
-                  ? Number(raw).toLocaleString("en-IN")
-                  : raw || "—";
-              return (
-                <button
-                  key={card.key}
-                  type="button"
-                  className={`checkin-card checkin-tone-${card.tone}`}
-                  data-checkin-key={card.key}
-                  onClick={(event) => {
-                    playFeedback(event.currentTarget, "value");
-                    setDraftValue(raw);
-                    setEditingKey(card.key);
-                  }}
-                >
-                  <div className="checkin-card-head">
-                    <div className="checkin-card-title">
-                      <span className="checkin-card-label">{card.label}</span>
-                      <span className="checkin-card-sub">{card.subtitle}</span>
-                    </div>
-                  </div>
-                  <div className="checkin-card-center">
-                    <strong className="checkin-card-value">
-                      {formatted}
-                      {raw ? <small>{card.unit}</small> : null}
-                    </strong>
-                    <CheckInVisual tone={card.tone} raw={raw} />
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        ) : (
-          <>
+        <WearableActivityCards {...p} health={p.wearableHealth} loading={p.wearableLoading} error={p.wearableError}/>
+        {!p.trainerMode&&<>
             <div className="form-grid three-col">
               {[
                 "Weight (kg)",
                 "Waist (cm)",
-                "Sleep (hours)",
-                "Steps",
                 "Body Fat (%)",
               ].map((m) => (
                 <Field
@@ -1022,54 +932,7 @@ export function DailyCheckInSection(p: ScreenProps) {
                 ))}
               </div>
             </div>
-          </>
-        )}
-        {editingCard && (
-          <Sheet
-            title={`Update ${editingCard.label.toLowerCase()}`}
-            onClose={() => setEditingKey(null)}
-          >
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
-                const targetKey = editingCard.key;
-                put(
-                  {
-                    ...n,
-                    metrics: { ...n.metrics, [targetKey]: draftValue },
-                  },
-                  `${editingCard.label} updated`,
-                );
-                setEditingKey(null);
-                requestAnimationFrame(() => {
-                  const tile = document.querySelector(
-                    `[data-checkin-key="${targetKey}"]`,
-                  );
-                  playFeedback(tile, "complete");
-                });
-              }}
-            >
-              <Field
-                label={editingCard.key}
-                type="number"
-                value={draftValue}
-                onChange={setDraftValue}
-                placeholder="Enter value"
-              />
-              <div className="form-actions">
-                <Button
-                  variant="secondary"
-                  onClick={() => setEditingKey(null)}
-                >
-                  Cancel
-                </Button>
-                <Button type="submit">
-                  <Check size={16} /> Save
-                </Button>
-              </div>
-            </form>
-          </Sheet>
-        )}
+          </>}
       </Section>
       {p.trainerMode && (
         <WaterCard
@@ -1090,14 +953,15 @@ export function NutritionScreen(
   const { data, update, date, setDate } = p;
   const n = data.nutrition[date] || emptyNutrition();
   const [localFood, setLocalFood] = useState<FoodDraft | null>(null);
-  const food = p.foodEditor || localFood;
+  const food = !p.trainerMode?null:p.foodEditor || localFood;
   const setFood = (next: FoodDraft | null) => {
+    if(!p.trainerMode)return;
     if (p.onFoodEdit) p.onFoodEdit(next);
     else setLocalFood(next);
   };
   const FoodContainer = p.trainerMode ? FoodEditorPage : Sheet;
-  const put = (next: typeof n) =>
-    update((s) => ({ ...s, nutrition: { ...s.nutrition, [date]: next } }));
+  const put = (next: typeof n) => {if(!p.trainerMode)return;
+    update((s) => ({ ...s, nutrition: { ...s.nutrition, [date]: next } }));};
   const totals = totalNutrition(n);
   const nutrients = ["calories", "protein", "carbs", "fat"] as const;
   return (
@@ -1109,6 +973,8 @@ export function NutritionScreen(
             description="Meals, nutrition and daily wellness."
             back={back(p)}
           />
+          {p.trainerMode&&<section className="trainer-tool-permission" aria-label="Food diary permissions"><h2>Member food diary</h2><p>Add and update this member’s meals here. Assigned nutrition targets are managed separately.</p><Button variant="secondary" onClick={()=>p.navigate('nutrition-plan')}>{workspace(data).nutritionPlans.alex?'Edit nutrition plan':'Assign nutrition plan'}</Button></section>}
+          {!p.trainerMode&&<section className="trainer-tool-permission" aria-label="Food diary permissions"><h2>Your food diary · Read-only</h2><p>Your trainer records and updates your meal entries. Review your meals and nutrition totals here.</p></section>}
           <div className="month-control">
             <Field
               label="Journal date"
@@ -1147,7 +1013,7 @@ export function NutritionScreen(
               <Section
                 key={meal}
                 title={meal}
-                action={
+                action={p.trainerMode?
                   <Button
                     variant="ghost"
                     onClick={() =>
@@ -1167,7 +1033,7 @@ export function NutritionScreen(
                   >
                     <Plus size={16} />
                     Add food
-                  </Button>
+                  </Button>:undefined
                 }
               >
                 {!n.meals[meal]?.length && (
@@ -1175,7 +1041,7 @@ export function NutritionScreen(
                 )}
                 {n.meals[meal]?.map((f) => (
                   <div className="food-row" key={f.id}>
-                    <button onClick={() => setFood({ meal, item: { ...f } })}>
+                    {!p.trainerMode?<div className="food-reading"><strong>{f.product}</strong><span>{f.serving||'Serving not recorded'} · {f.calories||0} kcal</span><small>P {f.protein||0}g · C {f.carbs||0}g · F {f.fat||0}g</small></div>:<button onClick={() => setFood({ meal, item: { ...f } })}>
                       <strong>{f.product}</strong>
                       <span>
                         {f.serving || "Serving not recorded"} ·{" "}
@@ -1185,8 +1051,8 @@ export function NutritionScreen(
                         P {f.protein || 0}g · C {f.carbs || 0}g · F {f.fat || 0}
                         g
                       </small>
-                    </button>
-                    <button
+                    </button>}
+                    {p.trainerMode&&<button
                       className="icon-button"
                       aria-label={`Remove ${f.product}`}
                       onClick={() =>
@@ -1200,7 +1066,7 @@ export function NutritionScreen(
                       }
                     >
                       <Trash2 size={16} />
-                    </button>
+                    </button>}
                   </div>
                 ))}
                 <div className="meal-subtotal">
@@ -1214,7 +1080,7 @@ export function NutritionScreen(
               </Section>
             );
           })}
-          <SaveJournal p={p} label="Save daily journal" />
+          {p.trainerMode&&<SaveJournal p={p} label="Save daily journal" />}
         </>
       )}
       {food && (

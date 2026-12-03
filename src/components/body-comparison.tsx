@@ -24,7 +24,7 @@ const points: Record<string, [number, number]> = {
   Calf: [61, 79],
 };
 
-export default function BodyComparison({ p }: { p: ScreenProps }) {
+export default function BodyComparison({ p, readOnly=false }: { p: ScreenProps; readOnly?:boolean }) {
   const body = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState("Waist");
   const [angle, setAngle] = useState(0);
@@ -89,7 +89,7 @@ export default function BodyComparison({ p }: { p: ScreenProps }) {
                       {name === "Body Fat %" ? "" : measurementUnit(name)}
                     </small>
                   </span>
-                  <input
+                  {readOnly?<span className="progress-readonly-value">{value||'—'}</span>:                  <input
                     aria-label={`${name} Before`}
                     type="number"
                     min="0"
@@ -106,7 +106,7 @@ export default function BodyComparison({ p }: { p: ScreenProps }) {
                         },
                       }))
                     }
-                  />
+                  /> }
                 </label>
                 <span
                   className="body-delta"

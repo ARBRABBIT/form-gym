@@ -8,13 +8,11 @@ test.use({viewport:{width:390,height:844}});
 test('trainer home leads a first assessment into the member’s starting plan',async({page})=>{
  await enter(page);await expect(page.getByRole('region',{name:'Coaching attention queue'})).toBeVisible();await page.getByRole('button',{name:/MI Meera Iyer/}).click();await expect(page.getByRole('region',{name:'Member coaching journey'})).toContainText('Assessment pending');await page.getByRole('button',{name:'Start assessment',exact:true}).click();
  await expect(page.getByRole('status').filter({hasText:'Dummy data loaded'})).toBeVisible();await expect(page.getByRole('button',{name:'Edit Why this goal matters',exact:true})).not.toBeEmpty();await choose(page,'Main goal','Build strength');await editNote(page,'Why this goal matters','Feel confident training independently.');await editNote(page,'First agreed milestone','Learn the starting routine.');await page.getByRole('button',{name:'Save & continue',exact:true}).click();await choose(page,'Training experience','First time in a gym');await page.getByLabel('Monday',{exact:true}).check();await page.getByLabel('Thursday',{exact:true}).check();await choose(page,'Session duration','45 min');await expect(page.getByLabel('Screening review status',{exact:true})).toHaveValue('Reviewed with member');await page.getByRole('button',{name:'Save & continue',exact:true}).click();await page.getByRole('button',{name:'Record baseline photos & measurements',exact:true}).click();const modal=page.getByRole('dialog',{name:'Weekly transformation check-in'});await modal.getByLabel('Waist (cm)',{exact:true}).fill('80');await modal.getByRole('button',{name:'Save check-in',exact:true}).click();await page.getByRole('button',{name:'Back to Member assessment',exact:true}).click();await expect(page.getByText('1 measurements',{exact:false})).toBeVisible();await page.getByRole('button',{name:'Save & continue',exact:true}).click();await page.getByRole('button',{name:'Create starting workout',exact:true}).click();await page.getByLabel('Muscle Group',{exact:true}).fill('First full-body session');await page.getByRole('button',{name:'Add exercise',exact:true}).click();await page.getByLabel('Exercise',{exact:true}).fill('Bodyweight squat');await page.getByRole('button',{name:'Save assignment',exact:false}).click();await page.getByRole('button',{name:'Save & continue',exact:true}).click();await page.getByLabel('First session time',{exact:false}).fill('09:00');await page.getByLabel('Weekly check-in day',{exact:true}).selectOption('Monday');await page.getByRole('button',{name:'Complete assessment',exact:true}).click();await expect(page.getByRole('region',{name:'Member coaching journey'})).toContainText('Ready for first session');
- await page.getByRole('button',{name:'Start session',exact:true}).click();await choose(page,'Member-reported energy','Good');await page.getByRole('button',{name:'Start session & open workout',exact:true}).click();await expect(page.getByRole('heading',{name:'Member’s workout log',exact:true})).toBeVisible();await page.getByRole('button',{name:'Back to Workouts',exact:true}).click();await expect(page.locator('.coach-session')).toContainText('In progress');await wrapUp(page);await choose(page,'Session outcome','Completed');await editNote(page,'Member feedback and coaching notes','Member completed the introductory visit.');await page.getByRole('button',{name:'Save session outcome',exact:true}).click();await memberNav(page,'Overview');await expect(page.getByRole('region',{name:'Member coaching journey'})).toContainText('Active coaching');
+ await page.getByRole('button',{name:'Start session',exact:true}).click();await expect(page.getByRole('region',{name:'Member readiness summary'})).toContainText('Earlier coach record');await page.getByRole('button',{name:'Start session & open workout',exact:true}).click();await expect(page.getByRole('heading',{name:'Member’s workout log',exact:true})).toBeVisible();await page.getByRole('button',{name:'Back to Workouts',exact:true}).click();await expect(page.locator('.coach-session')).toContainText('In progress');await wrapUp(page);await choose(page,'Session outcome','Completed');await editNote(page,'Member feedback and coaching notes','Member completed the introductory visit.');await page.getByRole('button',{name:'Save session outcome',exact:true}).click();await memberNav(page,'Overview');await expect(page.getByRole('region',{name:'Member coaching journey'})).toContainText('Active coaching');
 });
-test('weekly conversations protect drafts and appear in the trainer review queue',async({page})=>{
- await enter(page);await page.getByRole('button',{name:/AS Arjun Sharma/}).click();await page.getByRole('button',{name:'Weekly conversation',exact:true}).click();await editNote(page,'What got in the way?','Busy work schedule.',false);await memberNav(page,'Overview');const guard=page.getByRole('dialog',{name:'Discard unsaved changes?'});await expect(guard).toBeVisible();await guard.getByRole('button',{name:'Keep editing',exact:true}).click();await expect(page.getByLabel('What got in the way?',{exact:true})).toHaveValue('Busy work schedule.');await page.getByRole('button',{name:'Save responses',exact:true}).click();await memberNav(page,'Overview');await page.getByRole('button',{name:'Back to members',exact:true}).click();const queue=page.getByRole('region',{name:'Coaching attention queue'});await expect(queue).toContainText('Weekly feedback to review');await queue.getByRole('button',{name:/Arjun Sharma.*Weekly feedback to review/}).click();await expect(page.getByRole('button',{name:'Edit What got in the way?',exact:true})).toContainText('Busy work schedule.');await page.getByRole('button',{name:'Mark reviewed',exact:true}).click();
- for(const width of [320,390,760,1440]){await page.setViewportSize({width,height:900});await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
+test('weekly trainer review guards coaching notes without allowing member-response edits',async({page})=>{
+ await enter(page);await page.getByRole('button',{name:/AS Arjun Sharma/}).click();await page.getByRole('button',{name:'Weekly conversation',exact:true}).click();await expect(page.locator('.coach-weekly input[type=range]')).toHaveCount(0);await expect(page.getByRole('button',{name:'Edit What got in the way?',exact:true})).toHaveCount(0);await editNote(page,'Trainer’s review notes','Discuss the next agreed steps.',false);await memberNav(page,'Overview');const guard=page.getByRole('dialog',{name:'Discard unsaved changes?'});await expect(guard).toBeVisible();await guard.getByRole('button',{name:'Keep editing',exact:true}).click();await expect(page.getByLabel('Trainer’s review notes',{exact:true})).toHaveValue('Discuss the next agreed steps.');await page.getByRole('button',{name:'Save review notes',exact:true}).click();await expect(page.getByRole('status').filter({hasText:'Awaiting the member’s weekly check-in'})).toBeVisible();
 });
-
 test('journey stages require an actual plan and retain completed onboarding after its first date',async()=>{
  const {initialStore,emptyWorkout}=await import('../src/lib/model');
  const {emptyAssessment,coachingStage,coachingTasks}=await import('../src/lib/trainer-coaching');
@@ -72,7 +70,7 @@ test('starting workout review opens the saved assignment when another date is se
  await expect(page.locator('.coach-starting-plan-date')).toContainText('Reviewed lower body');
 });
 
-test('sample sessions show editable readiness, outcomes and dated history without replacing edits',async({page})=>{
+test('sample sessions show historical readiness, editable outcomes and dated history without replacing edits',async({page})=>{
  await enter(page);
  await page.getByRole('button',{name:/AS Arjun Sharma/}).click();
  await page.getByRole('button',{name:'Session coaching',exact:true}).click();
@@ -80,7 +78,7 @@ test('sample sessions show editable readiness, outcomes and dated history withou
  await expect(history.getByRole('button')).toHaveCount(3);
  await expect(history).toContainText('Partially completed');
  await expect(page.getByRole('button',{name:'Edit Pre-session notes',exact:true})).not.toBeEmpty();
- await expect(page.getByRole('group',{name:'Member-reported energy',exact:true}).getByRole('radio',{name:'Good',exact:true})).toBeChecked();await wrapUp(page);
+ await expect(page.getByRole('region',{name:'Member readiness summary'})).toContainText('Earlier coach record');await expect(page.getByRole('group',{name:'Member-reported energy',exact:true})).toHaveCount(0);await wrapUp(page);
  await editNote(page,'Member feedback and coaching notes','Coach-edited sample session.');
  await page.getByRole('button',{name:'Save session outcome',exact:true}).click();
  await history.getByRole('button').last().click();
@@ -89,7 +87,7 @@ test('sample sessions show editable readiness, outcomes and dated history withou
  await expect(page.getByRole('button',{name:'Edit Member feedback and coaching notes',exact:true})).toContainText('Coach-edited sample session.');
 });
 
-test('coaching choices and feeling sliders work with the keyboard and preserve unrecorded values',async({page})=>{
+test('coaching choices work with the keyboard and trainer weekly readings stay non-interactive',async({page})=>{
  await enter(page);await page.getByRole('button',{name:/MI Meera Iyer/}).click();
  await page.getByRole('button',{name:'Start assessment',exact:true}).click();
  const goals=page.getByRole('group',{name:'Main goal',exact:true});
@@ -100,13 +98,10 @@ test('coaching choices and feeling sliders work with the keyboard and preserve u
  for(const width of [320,390,760,920,1440]){await page.setViewportSize({width,height:900});await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);const days=await page.getByRole('checkbox').evaluateAll(inputs=>inputs.map(input=>({width:input.closest('label')!.getBoundingClientRect().width,height:input.closest('label')!.getBoundingClientRect().height})));for(const day of days){expect(day.width).toBeGreaterThanOrEqual(44);expect(day.height).toBeGreaterThanOrEqual(44);}}
  await page.getByRole('button',{name:'Back to Overview',exact:true}).click();
  await page.getByRole('button',{name:'Weekly conversation',exact:true}).click();
- await expect(page.locator('.coach-weekly textarea')).toHaveCount(0);const energy=page.getByRole('slider',{name:'Energy',exact:true});
- await expect(energy).toHaveAttribute('aria-valuetext','Not shared');
- await energy.focus();await page.keyboard.press('End');await expect(energy).toHaveAttribute('aria-valuetext','Very high');
- await page.keyboard.press('Home');await expect(energy).toHaveAttribute('aria-valuetext','Not shared');
- await page.keyboard.press('ArrowRight');await expect(energy).toHaveAttribute('aria-valuetext','Very low');
- await page.getByRole('button',{name:'Save responses',exact:true}).click();
- for(const width of [320,390,760,1440]){await page.setViewportSize({width,height:900});await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);const bounds=await energy.boundingBox();expect(bounds!.height).toBeGreaterThanOrEqual(44);}
+ await expect(page.locator('.coach-weekly textarea')).toHaveCount(0);await expect(page.getByRole('slider')).toHaveCount(0);await expect(page.getByRole('button',{name:'Save responses',exact:true})).toHaveCount(0);
+ await expect(page.locator('.coach-feeling-value').first()).toHaveText('Not shared');
+ for(const width of [320,390,760,1440]){await page.setViewportSize({width,height:900});await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
+
 });
 
 test('planned muscle preview starts neutral and isolates the selected group with the appropriate view',async({page})=>{

@@ -135,10 +135,7 @@ export default function TrainerWorkspace(
   const [people, setPeople] = useState<Person[]>([]),
     [view, setView] = useState("overview"),
     [error, setError] = useState("");
-  const [foodDraft, setFoodDraft] = useState<{
-    meal: string;
-    item: Food;
-  } | null>(null);
+  const [foodDraft,setFoodDraft]=useState<{meal:string;item:Food}|null>(null);
   const selected = p.member?.id || "";
   const sync = useJournalSync(selected, !!p.account && !!selected, p.account?.role==='trainer'?p.account.id:undefined);
   const query = p.searchQuery || "";
@@ -609,9 +606,7 @@ export default function TrainerWorkspace(
               Adjust food <ArrowRight size={16} />
             </Button>
           </div>
-          <HealthOverview {...shared} />
-          <BodyCompositionCard {...shared} />
-          <DailyCheckInSection {...shared} />
+          <HealthOverview {...shared} after={(health,loading,error)=><><BodyCompositionCard {...shared}/><DailyCheckInSection {...shared} wearableHealth={health} wearableLoading={loading} wearableError={error}/></>}/>
         </>
       ) : view === "assessment" || view === "assessment-review" ? (
         <TrainerAssessment key={`${selected}-${view}`} sample={!p.account} review={view==='assessment-review'} {...shared}/>
@@ -656,15 +651,7 @@ export default function TrainerWorkspace(
           <WorkoutScreen {...shared} onSaved={goBack} />
         </>
       ) : view === "nutrition" || view === "food-edit" ? (
-        <NutritionScreen
-          {...shared}
-          foodEditor={view === "food-edit" ? foodDraft : null}
-          onFoodEdit={(food) => {
-            setFoodDraft(food);
-            if (food) openPage("food-edit");
-            else goBack();
-          }}
-        />
+        <NutritionScreen {...shared} foodEditor={view==="food-edit"?foodDraft:null} onFoodEdit={food=>{setFoodDraft(food);if(food)openPage("food-edit");else goBack();}}/>
       ) : view === "nutrition-plan" ? (
         <TrainerNutritionPlan {...shared} />
       ) : view === "water" ? (

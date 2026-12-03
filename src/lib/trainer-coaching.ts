@@ -1,6 +1,8 @@
 import {TODAY,type Store} from './model';
 import {addDays} from './studio-workflows';
 export const weekDays=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'] as const;
+export const sessionEnergyOptions=[{value:'Low',label:'Very low'},{value:'Somewhat low',label:'Low'},{value:'Usual',label:'Usual'},{value:'Good',label:'High'},{value:'Very good',label:'Very high'}];
+export const sessionEnergyLabel=(value:string)=>sessionEnergyOptions.find(option=>option.value===value)?.label||value;
 export type CoachingAssessment={step:number;goal:string;motivation:string;milestone:string;experience:string;days:string[];duration:string;equipment:string;limitations:string;screening:string;foodPreferences:string;notes:string;firstSession:string;firstTime:string;checkInDay:string;nextReview:string;completedAt?:string;dummyData?:boolean};
 export type CoachingSession={id:string;date:string;time:string;status:'In progress'|'Completed'|'Partially completed'|'Missed'|'Rescheduled';energy:string;soreness:string;beforeNotes:string;afterNotes:string;nextAction:string;nextSession:string;nextSessionTime?:string;dummyData?:boolean};
 export type CoachingWeeklyFeedback={id:string;date:string;energy:string;sleepQuality:string;stress:string;hunger:string;soreness:string;barriers:string;wins:string;coachNotes:string;reviewed:boolean};

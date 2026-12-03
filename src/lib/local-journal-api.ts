@@ -2,6 +2,8 @@
 import type { Account } from "./accounts";
 import { newMemberStore, type Store } from "./model";
 import {recordTrainerChange,recordMemberChange} from "./trainer-change-history";
+import {trainerProgressChanged,progressPermissionError} from "./progress-permissions";
+import {actualMealsChanged,foodDiaryPermissionError} from "./food-diary-permissions";
 import { validJournal } from "./journal-validation";
 
 export const LOCAL_ACCOUNTS = process.env.NEXT_PUBLIC_ACCOUNT_MODE !== "server";
@@ -83,6 +85,8 @@ export async function journalFetch(input: string, init?: RequestInit): Promise<R
         let next = structuredClone(journal.data);
         for (const c of changes) { if (c.after === null) delete next[c.key]; else Object.assign(next, { [c.key]: c.after }); }
         if (!validJournal(next)) return json({ error: "Invalid journal values." }, 400);
+        if(actor.role==="member"&&trainerProgressChanged(journal.data,next))return json({error:progressPermissionError},403);
+        if(actor.role==="member"&&actualMealsChanged(journal.data,next))return json({error:foodDiaryPermissionError},403);
         if(actor.role==="trainer"&&actor.id!==id)next=recordTrainerChange(journal.data,next,actor);
         if(actor.role==="member"&&actor.id===id)next=recordMemberChange(journal.data,next,actor);
         saved.journals[id] = { data: next, revision: journal.revision + 1, updatedBy: actor.id, updatedAt: new Date().toISOString() };
