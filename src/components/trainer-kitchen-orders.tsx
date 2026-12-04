@@ -1,0 +1,5 @@
+"use client";
+import {useEffect,useState} from 'react';
+import {LOCAL_ACCOUNTS} from '@/lib/local-journal-api';
+import KitchenOrdersView from './kitchen-orders-view';
+export default function TrainerKitchenOrders({memberId}:{memberId:string}){const [ready,setReady]=useState(false),[error,setError]=useState('');useEffect(()=>{let active=true;setReady(false);async function start(){try{if(LOCAL_ACCOUNTS){const response=await fetch('/api/kitchen/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scope:'trainer',subject:'trainer-orders-preview',name:'Local trainer'})});if(!response.ok)throw new Error('Kitchen preview could not connect.');}if(active){setReady(true);setError('');}}catch(error){if(active)setError(error instanceof Error?error.message:'Kitchen could not connect.');}}void start();return()=>{active=false;};},[memberId]);return <div>{error&&<p role="alert">{error}</p>}<KitchenOrdersView query={`?scope=trainer&memberId=${encodeURIComponent(memberId)}${LOCAL_ACCOUNTS?'&preview=1':''}`} ready={ready}/></div>;}

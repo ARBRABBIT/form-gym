@@ -11,8 +11,6 @@ import {
   Eye,
   EyeOff,
   Flag,
-  Plus,
-  Trash2,
 } from "./icons";
 import { Button, Field } from "./ui";
 import DatePicker from "./date-picker";
@@ -26,20 +24,11 @@ import {
   dateKey,
   monthLabel,
   monthlyGoals,
-  uid,
   type Store,
   type OnboardingDraft,
 } from "@/lib/model";
 import type { ScreenProps } from "./journal-app";
 
-const suggestedHabits = [
-  { name: "Take a daily walk", kind: "build" },
-  { name: "Stretch for five minutes", kind: "build" },
-  { name: "Read before bed", kind: "build" },
-  { name: "Late-night scrolling", kind: "break" },
-  { name: "Skipping meals", kind: "break" },
-  { name: "Sitting for long stretches", kind: "break" },
-] as const;
 
 const steps = [
   "Monthly priorities",
@@ -246,7 +235,7 @@ export function AccountEntry({
               <ArrowRight size={17} />
             </Button>
           </form>
-          <p className="account-demo-note">
+          <p className="account-demo-note"><a href="/kitchen">Kitchen workspace</a><br/>
             {LOCAL_ACCOUNTS
               ? "Your account and journal are saved only in this browser. Clearing browser data removes them. Sample access stays separate."
               : "Create an account to save your journal across devices. Sample access below stays separate from your saved records."}
@@ -334,9 +323,6 @@ export default function Onboarding({
         Name: draft.name.trim(),
         "Height (cm)": draft.height,
       },
-      habits: draft.habits
-        .filter((h) => h.name.trim())
-        .map((h) => ({ ...h, name: h.name.trim() })),
       challenge: draft.accepted
         ? [...new Set([...data.challenge, ...(draft.dayOne ? [1] : [])])]
         : data.challenge,
@@ -439,7 +425,7 @@ export default function Onboarding({
                 </div>
                 <div>
                   <dt>Habits to track</dt>
-                  <dd>{draft.habits.filter((h) => h.name.trim()).length}</dd>
+                  <dd>{data.habits.filter((h) => h.name.trim()).length}</dd>
                 </div>
               </dl>
               <div ref={launchButton} className="setup-launch">
@@ -523,7 +509,7 @@ export default function Onboarding({
                         ". These are read-only. Your trainer can update them in your monthly planner.",
                       "Choose something you want to show up for. Every checkmark is a little promise kept.",
                       "Weight is supplied by your body composition machine scan. You can continue setup before a scan is available.",
-                      "Choose a habit to build or one to break. Pick a few below, or add your own.",
+                      "Your trainer assigns your habits and records your progress. These are view-only.",
                       "Connect WHOOP for a fuller picture of your health. This is optional — your journal works beautifully on its own, too.",
                       "A few details to help you see how far you’ll go. You can update them in Starting point & results anytime.",
                     ][step]
@@ -630,146 +616,10 @@ export default function Onboarding({
                     <p className="helper">Your weight will appear automatically after a body composition machine scan. Members and trainers cannot enter it manually.</p>
                   )}
                   {step === 3 && (
-                    <>
-                      <div className="setup-habit-suggestions">
-                        {(["build", "break"] as const).map((kind) => (
-                          <fieldset className="setup-goal-options" key={kind}>
-                            <legend>
-                              {kind === "build"
-                                ? "Habits to build"
-                                : "Habits to break"}
-                            </legend>
-                            {suggestedHabits
-                              .filter((habit) => habit.kind === kind)
-                              .map((habit) => {
-                                const selected = draft.habits.some(
-                                  (h) =>
-                                    h.name === habit.name && h.kind === kind,
-                                );
-                                return (
-                                  <label
-                                    className={`setup-goal-option${selected ? " selected" : ""}`}
-                                    key={habit.name}
-                                  >
-                                    <input
-                                      type="checkbox"
-                                      checked={selected}
-                                      onChange={() =>
-                                        patch({
-                                          habits: selected
-                                            ? draft.habits.filter(
-                                                (h) =>
-                                                  !(
-                                                    h.name === habit.name &&
-                                                    h.kind === kind
-                                                  ),
-                                              )
-                                            : [
-                                                ...draft.habits,
-                                                {
-                                                  id: uid(),
-                                                  ...habit,
-                                                  marks: [],
-                                                },
-                                              ],
-                                        })
-                                      }
-                                    />
-                                    <span>{habit.name}</span>
-                                  </label>
-                                );
-                              })}
-                          </fieldset>
-                        ))}
-                      </div>
-                      <div className="setup-habits">
-                        {draft.habits.map((h, i) =>
-                          suggestedHabits.some(
-                            (habit) =>
-                              habit.name === h.name && habit.kind === h.kind,
-                          ) ? null : (
-                            <div className="setup-habit" key={h.id}>
-                              <Field
-                                label={`Habit ${i + 1}`}
-                                value={h.name}
-                                onChange={(v) =>
-                                  patch({
-                                    habits: draft.habits.map((a) =>
-                                      a.id === h.id ? { ...a, name: v } : a,
-                                    ),
-                                  })
-                                }
-                                placeholder="e.g. Read before bed / less late-night scrolling"
-                              />
-                              <div className="habit-row-actions">
-                                <fieldset className="habit-kind">
-                                  <legend className="sr-only">
-                                    Habit {i + 1} direction
-                                  </legend>
-                                  {(["build", "break"] as const).map((kind) => (
-                                    <label
-                                      key={kind}
-                                      className={
-                                        h.kind === kind ? "selected" : ""
-                                      }
-                                    >
-                                      <input
-                                        type="radio"
-                                        name={`habit-${h.id}`}
-                                        checked={h.kind === kind}
-                                        onChange={() =>
-                                          patch({
-                                            habits: draft.habits.map((a) =>
-                                              a.id === h.id
-                                                ? { ...a, kind }
-                                                : a,
-                                            ),
-                                          })
-                                        }
-                                      />
-                                      {kind === "build"
-                                        ? "Good habit to build"
-                                        : "Bad habit to break"}
-                                    </label>
-                                  ))}
-                                </fieldset>
-                                <button
-                                  type="button"
-                                  className="icon-button"
-                                  aria-label={`Remove habit ${i + 1}`}
-                                  onClick={() =>
-                                    patch({
-                                      habits: draft.habits.filter(
-                                        (a) => a.id !== h.id,
-                                      ),
-                                    })
-                                  }
-                                >
-                                  <Trash2 size={17} />
-                                </button>
-                              </div>
-                            </div>
-                          ),
-                        )}
-                      </div>
-                      <Button
-                        variant="secondary"
-                        onClick={() =>
-                          patch({
-                            habits: [
-                              ...draft.habits,
-                              { id: uid(), name: "", kind: "build", marks: [] },
-                            ],
-                          })
-                        }
-                      >
-                        <Plus size={17} /> Add a habit
-                      </Button>
-                      <p className="helper">
-                        Track a day you practised a good habit or avoided a bad
-                        one.
-                      </p>
-                    </>
+                    <div className="setup-habits">
+                      <p className="helper">Your trainer assigns habits and records completion. You can view them here and in your habit tracker.</p>
+                      {data.habits.length?<dl className="trainer-journal-records">{data.habits.map(h=><div key={h.id}><dt>{h.kind==='break'?'Habit to break':'Habit to build'}</dt><dd>{h.name||'Unnamed habit'}</dd></div>)}</dl>:<p className="helper">Your trainer has not assigned any habits yet.</p>}
+                    </div>
                   )}
                   {step === 4 && (
                     <WearableConnect

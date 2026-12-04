@@ -56,6 +56,7 @@ import SmartBottlePanel from "./smart-bottle-panel";
 import JournalSyncStatus from "./journal-sync-status";
 import NavGlassOptics from "./nav-glass-optics";
 import MobileNavIcon from "./mobile-nav-icon";
+import TrainerKitchenOrders from "./trainer-kitchen-orders";
 import TrainerTrainingTools from "./trainer-training-tools";
 import {requestWorkflowNavigation} from "@/lib/workflow-navigation";
 import {CoachingThread} from "./member-studio";
@@ -99,6 +100,7 @@ const pageTitles: Record<string, string> = {
   assignment: "Edit workout",
   "food-edit": "Edit food",
   "nutrition-plan": "Nutrition plan",
+  "kitchen-orders": "Kitchen orders",
   assessment: "Member assessment",
   "assessment-review": "Review assessment",
   session: "Workouts",
@@ -394,11 +396,11 @@ export default function TrainerWorkspace(
   const journal = journalDestinations.some(([id]) => id === view);
   const section = view.startsWith("health-")
     ? "overview"
-    : ["weight","baseline","weekly-feedback","planner","review"].includes(view)
+    : ["weight","baseline","weekly-feedback","planner","review","habits","challenge"].includes(view)
       ? "results"
       : workoutViews.has(view)
         ? "workout"
-        : (view === "food-edit" || view === "nutrition-plan")
+        : (view === "food-edit" || view === "nutrition-plan" || view === "kitchen-orders")
           ? "nutrition"
           : journal || ["water", "connections", "profile","assessment","assessment-review","coach-feedback"].includes(view)
             ? "more"
@@ -467,7 +469,7 @@ export default function TrainerWorkspace(
         const active=id===view||(id==='workout'&&view==='assignment')||(id==='workout-log'&&view==='actual');
         return <button key={id} type="button" aria-current={active?'page':undefined} onClick={()=>openPage(id)}>{label}</button>;
       })}</nav>}
-      {journal && (
+      {journal && section!=="results" && (
         <nav className="trainer-subnav" aria-label="Journal sections">
           {journalDestinations.map(([id, label]) => (
             <button
@@ -480,6 +482,7 @@ export default function TrainerWorkspace(
           ))}
         </nav>
       )}
+      {section === "nutrition"&&<nav className="trainer-subnav" aria-label="Food sections">{[["nutrition","Food diary"],["nutrition-plan","Nutrition plan"],["kitchen-orders","Kitchen orders"]].map(([id,label])=><button key={id} aria-current={view===id?"page":undefined} onClick={()=>openPage(id)}>{label}</button>)}</nav>}
       {section === "results" && (
         <nav className="trainer-subnav" aria-label="Progress sections">
           {[
@@ -487,6 +490,8 @@ export default function TrainerWorkspace(
             ["weight", "Weight history"],
             ["planner", "Monthly priorities"],
             ["review", "Monthly review"],
+            ["habits", "Habits"],
+            ["challenge", "Challenge"],
           ].map(([id, label]) => (
             <button
               key={id}
@@ -650,6 +655,8 @@ export default function TrainerWorkspace(
         </>
       ) : view === "nutrition" || view === "food-edit" ? (
         <NutritionScreen {...shared} foodEditor={view==="food-edit"?foodDraft:null} onFoodEdit={food=>{setFoodDraft(food);if(food)openPage("food-edit");else goBack();}}/>
+      ) : view === "kitchen-orders" ? (
+        <TrainerKitchenOrders memberId={selected||"alex"}/>
       ) : view === "nutrition-plan" ? (
         <TrainerNutritionPlan {...shared} />
       ) : view === "water" ? (

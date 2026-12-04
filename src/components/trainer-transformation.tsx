@@ -59,7 +59,7 @@ function ReviewEditor({from,to,existing,onSave,onClose}:{from:string;to:string;e
  </form></Sheet>;
 }
 
-export function TrainerNutritionPlan(p:ScreenProps){return <div className="trainer-transformation"><Section title="Member nutrition plan"><p className="section-description">Set targets and meal guidance for this member, alongside their actual food diary.</p></Section><NutritionPlanEditor {...p} memberId="alex" memberName={p.data.profile.Name||'Member'}/><Button variant="secondary" onClick={()=>p.navigate('nutrition')}>Open food diary <ArrowUpRight size={16}/></Button></div>;}
+export function TrainerNutritionPlan(p:ScreenProps){return <div className="trainer-transformation"><Section title="Member nutrition plan"><p className="section-description">Set targets and meal guidance for this member, alongside their actual food diary.</p></Section><NutritionPlanEditor {...p} memberId="alex" memberName={p.data.profile.Name||'Member'}/><Button variant="secondary" onClick={()=>p.navigate('kitchen-orders')}>View Kitchen orders</Button><Button variant="secondary" onClick={()=>p.navigate('nutrition')}>Open food diary <ArrowUpRight size={16}/></Button></div>;}
 
 export default function TrainerTransformation(p:ScreenProps&{startCheckIn?:boolean;memberMode?:boolean}){
  const [tab,setTab]=useState('weekly');const [editor,setEditor]=useState<TransformationCheckIn|null>(()=>!p.memberMode&&p.startCheckIn?blank(p.date>TODAY?TODAY:p.date):null);const [fromId,setFromId]=useState('');const [toId,setToId]=useState('');const [angle,setAngle]=useState<PhotoAngle>('Front');const [zoom,setZoom]=useState<{id:string;label:string}|null>(null);const [review,setReview]=useState<TransformationReview|true|null>(null);const [notice,setNotice]=useState('');

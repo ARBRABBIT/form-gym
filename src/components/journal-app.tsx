@@ -24,6 +24,7 @@ import {
   House,
   LibraryBig,
   Leaf,
+  Food,
   Menu,
   Plus,
   Settings2,
@@ -66,6 +67,8 @@ import ProfileScreen from "./profile-screen";
 import {MemberWorkoutHub,MemberAssessment} from "./member-coaching";
 import TrainerTransformation from "./trainer-transformation";
 import {TrainerWeeklyFeedback} from "./trainer-coaching-flow";
+import MemberKitchenOrdersPage from "./member-kitchen-orders-page";
+import MemberKitchenMenu from "./member-kitchen-menu";
 import MemberStudio, {workspace} from "./member-studio";
 import {requestWorkflowNavigation} from "@/lib/workflow-navigation";
 import DatePicker from "./date-picker";
@@ -94,6 +97,8 @@ const nav = [
   { id: "classes", label: "Classes & bookings", icon: CalendarDays },
   { id: "attendance", label: "Studio pass & visits", icon: CheckCheck },
   { id: "meal-plan", label: "My nutrition plan", icon: Leaf },
+  { id: "kitchen-orders", label: "Kitchen orders", icon: Food },
+  { id: "kitchen-menu", label: "Kitchen menu", icon: Food },
   { id: "feedback", label: "Coach feedback", icon: Users },
   { id: "inbox", label: "Notifications", icon: Bell },
   { id: "assessment", label: "My assessment", icon: Target },
@@ -131,7 +136,7 @@ export default function JournalApp() {
   const [sessionLoading, setSessionLoading] = useState(true);
   const trainer = role === "trainer" && (!account || account.role === "trainer");
   const trainerRoutes:Record<string,string> = {
-    'meal-plan':'trainer-nutrition', feedback:'trainer-feedback', inbox:'trainer-feedback',
+    'meal-plan':'trainer-nutrition', 'kitchen-menu':'trainer-nutrition', 'kitchen-orders':'trainer-nutrition', feedback:'trainer-feedback', inbox:'trainer-feedback',
     membership:'trainer', classes:'trainer', attendance:'trainer', onboarding:'trainer',
   };
   const view = trainer ? trainerRoutes[requestedView] || requestedView : requestedView;
@@ -513,6 +518,10 @@ export default function JournalApp() {
         return <TrainerWeeklyFeedback key={date} {...props} memberMode/>;
       case "review":
         return <Review {...props} />;
+      case "kitchen-orders":
+        return <MemberKitchenOrdersPage {...props}/>;
+      case "kitchen-menu":
+        return <MemberKitchenMenu {...props}/>;
       case "nutrition":
         return <NutritionScreen {...props} />;
       case "water":
@@ -812,6 +821,7 @@ export default function JournalApp() {
                   !menu &&
                   (view === item.id ||
                     (item.id==='workout'&&['member-session','workout-log'].includes(view)) ||
+                    (item.id==='nutrition'&&['kitchen-menu','kitchen-orders','meal-plan'].includes(view)) ||
                     (item.id === "overview" && !!healthSection));
                 return (
                   <button

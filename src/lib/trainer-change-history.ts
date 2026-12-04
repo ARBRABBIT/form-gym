@@ -1,9 +1,9 @@
-import {emptyNutrition,type Store} from './model';
+import {emptyNutrition,uid,type Store} from './model';
 export type TrainerPatch={key:string;entry?:string;path?:string[];before:unknown;after:unknown};
 export type TrainerChange={id:string;at:string;actorId:string;actorName:string;label:string;sections:string[];patches:TrainerPatch[];undoable:boolean};
-const tracked=['plans','logs','setCompletions','memberSessionCheckIns','coachingAssessment','coachingSessions','coachingWeeklyFeedback','transformationReviews','transformationCheckIns','baselineMeasurements','bodyCompositionScans','measurements','weights','workoutLibrary','goalsByMonth','reviews','nutrition','studio'];
-const maps=new Set(['plans','logs','setCompletions','measurements','goalsByMonth','reviews']);
-const titles:Record<string,string>={goalsByMonth:'Monthly priorities',reviews:'Monthly reviews',nutrition:'Meal entries',studio:'Nutrition plans',memberSessionCheckIns:'Session check-ins',transformationCheckIns:'Transformation check-ins',baselineMeasurements:'Baseline measurements',bodyCompositionScans:'Body composition',plans:'Workout plans',logs:'Workout logs',setCompletions:'Set completion',coachingAssessment:'Assessment',coachingSessions:'Sessions',coachingWeeklyFeedback:'Weekly feedback',transformationReviews:'Progress reviews',measurements:'Measurements',weights:'Weight history',workoutLibrary:'Workout library'};
+const tracked=['plans','logs','setCompletions','memberSessionCheckIns','coachingAssessment','coachingSessions','coachingWeeklyFeedback','transformationReviews','transformationCheckIns','baselineMeasurements','bodyCompositionScans','measurements','weights','workoutLibrary','goalsByMonth','reviews','nutrition','studio','habits','planner','challenge','challengeTarget','challengeNote'];
+const maps=new Set(['plans','logs','setCompletions','measurements','goalsByMonth','reviews','planner']);
+const titles:Record<string,string>={planner:'Daily planner',challenge:'Challenge days',challengeTarget:'Challenge target',challengeNote:'Challenge notes',habits:'Habits',goalsByMonth:'Monthly priorities',reviews:'Monthly reviews',nutrition:'Meal entries',studio:'Nutrition plans',memberSessionCheckIns:'Session check-ins',transformationCheckIns:'Transformation check-ins',baselineMeasurements:'Baseline measurements',bodyCompositionScans:'Body composition',plans:'Workout plans',logs:'Workout logs',setCompletions:'Set completion',coachingAssessment:'Assessment',coachingSessions:'Sessions',coachingWeeklyFeedback:'Weekly feedback',transformationReviews:'Progress reviews',measurements:'Measurements',weights:'Weight history',workoutLibrary:'Workout library'};
 const same=(a:unknown,b:unknown)=>JSON.stringify(a??null)===JSON.stringify(b??null);
 const obj=(value:unknown):Record<string,unknown>=>value&&typeof value==='object'&&!Array.isArray(value)?value as Record<string,unknown>:{};
 const mealEntries=(value:unknown)=>Object.fromEntries(Object.entries(obj(value)).filter(([,foods])=>!Array.isArray(foods)||foods.length>0).sort(([a],[b])=>a.localeCompare(b)));
@@ -40,7 +40,7 @@ export function recordTrainerChange(before:Store,after:Store,actor:{id:string;na
  }
  if(!patches.length)return after;
  const sections=Array.from(new Set(patches.map(patch=>titles[patch.key]))),undoable=JSON.stringify(patches).length<100000&&patches.length<=200&&!patches.some(p=>p.key==='transformationCheckIns'&&JSON.stringify(p.before??'').includes('progress-')&&JSON.stringify(p.before)!==JSON.stringify(p.after));
- const record:TrainerChange={id:crypto.randomUUID(),at:new Date().toISOString(),actorId:actor.id,actorName:actor.name,label:label||`Updated ${sections.join(', ').toLowerCase()}`,sections,patches:undoable?structuredClone(patches):[],undoable};
+ const record:TrainerChange={id:uid(),at:new Date().toISOString(),actorId:actor.id,actorName:actor.name,label:label||`Updated ${sections.join(', ').toLowerCase()}`,sections,patches:undoable?structuredClone(patches):[],undoable};
  const history=[...(before.trainerChanges||[]),record].slice(-60);
  while(history.length>1&&JSON.stringify(history).length>500000)history.shift();
  return {...after,trainerChanges:history};
@@ -66,7 +66,7 @@ export function undoTrainerChange(data:Store,change:TrainerChange):{data:Store;e
 }
 export function trainingChangeSummary(change:TrainerChange){return change.sections.join(' · ');}
 
-const memberTracked=['logs','setCompletions','memberSessionCheckIns','coachingWeeklyFeedback','transformationCheckIns','measurements','weights','workoutLibrary'];
+const memberTracked=['logs','setCompletions','memberSessionCheckIns','coachingWeeklyFeedback','transformationCheckIns','measurements','weights'];
 export function recordMemberChange(before:Store,after:Store,actor:{id:string;name:string},label?:string):Store{
  const temporary=recordTrainerChange({...before,trainerChanges:before.memberChanges},after,actor,label,memberTracked);
  return {...after,memberChanges:temporary.trainerChanges===after.trainerChanges?before.memberChanges:temporary.trainerChanges};

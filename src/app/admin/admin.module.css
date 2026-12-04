@@ -328,3 +328,6 @@
  .overviewTheme.memberOverview .chartGrid .visitsDonut{grid-row:2;max-width:250px}
  .visitsDonutLegend{grid-row:3}
 }
+
+/* Keep the owner breadcrumb and actions inside narrow phone headers. */
+@media(max-width:400px){.topActions .sampleTag{display:none}.breadcrumb{min-width:0}.breadcrumb strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}

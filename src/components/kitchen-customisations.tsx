@@ -1,0 +1,2 @@
+import type {KitchenOrder} from '@/lib/kitchen';
+export default function KitchenCustomisations({order}:{order:KitchenOrder}){return <>{order.source==='menu'&&<span className="kitchen-order-source">Chosen from kitchen menu</span>}{!!order.customizations?.length&&<dl className="kitchen-order-choices" aria-label="Meal customisations">{order.customizations.map((choice,index)=><div key={`${choice.label}-${index}`}><dt>{choice.label}</dt><dd>{choice.value}</dd></div>)}</dl>}</>;}

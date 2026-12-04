@@ -258,3 +258,14 @@ body:has(.journal-detail-screen) .wheel-picker-done { background: linear-gradien
   .journal-detail-screen .habit-total { min-width: 58px; }
   .journal-detail-screen .habit-total > span { max-width: 64px; white-space: normal; }
 }
+
+/* Trainer-recorded habits remain readable without editable affordances. */
+.journal-detail-screen .habit-name-reading{flex:1;min-width:0}
+.journal-detail-screen .habit-name-reading>span{font-size:12px;color:var(--detail-muted)}
+.journal-detail-screen .habit-name-reading h3{margin:8px 0;font:400 20px/1.4 var(--font-urbanist),sans-serif;color:var(--detail-ink);overflow-wrap:anywhere}
+.journal-detail-screen .habit-detail[data-readonly=true] .habit-detail-heading{padding-top:0}
+.journal-detail-screen .habit-month-grid>span{display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;border:1px solid rgb(255 255 255 / 80%);border-radius:12px;background:rgb(255 255 255 / 35%);font-size:11px;color:#5d6b82}
+.journal-detail-screen .habit-month-grid>span.marked{color:#fff;background:var(--detail-selected);box-shadow:inset 0 1px 4px rgb(255 255 255 / 65%)}
+.journal-detail-screen div.daily-check,.home-dashboard div.habit-row{cursor:default}
+.journal-detail-screen div.daily-check:active:not(:focus-visible),.home-dashboard div.habit-row:active:not(:focus-visible){transform:none}
+.home-dashboard div.habit-row:hover{background:transparent}

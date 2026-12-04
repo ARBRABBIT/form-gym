@@ -33,72 +33,27 @@ For the field checklist, trainer/member walkthrough and unresolved product decis
 Health cards, morning photo check-ins, gut tracking and scheduled push reminders are described in [HEALTH.md](HEALTH.md). The dev/start commands also run the reminder worker. Local photo OCR works without an API key; WHOOP and optional cloud OCR need credentials. Phone notifications need HTTPS and user permission.
 
 
-## Gym owner workspace
+## Business dashboard
 
-The local owner preview is at `/admin`. It uses the same self-hosted fonts and glass
-surfaces as the member app, with separate sample data and no member-account access.
+Open `/admin` on the main server, or run `npm run build` followed by `npm run start:admin` and open `http://localhost:3001/admin`. The Business dashboard uses the same self-hosted fonts and glass design as the role apps.
 
-Run it on a second port while the member dev server stays on port 3000:
+Every Business destination now reads the same connected records: Members/Trainers, Nutrition, Progress, memberships, schedule, attendance, payments/receipts, reports, Kitchen and Activity. There is no separate seeded administration directory or invoice dataset. Empty records stay empty. Reports total saved records and receipts; they do not process payments or claim profit. The notification bell opens saved coaching tasks, membership renewals and Kitchen order alerts.
 
-```sh
-npm run build
-npm run start:admin
-```
+Choose **Open owner local preview** to read this browser's member/trainer accounts and journals plus the server preview Kitchen queue. For shared server records, configure `FORM_OWNER_ACCESS_CODE`, create an owner account and sign in. Owner sessions are independent of member/trainer/Kitchen sessions. Studio-name changes require an authenticated owner; preview is read-only for the shared name.
 
-Open http://localhost:3001/admin. The server binds to `0.0.0.0`, so the same route
-is available at your machine’s LAN address on port 3001.
+## Role navigation
 
-The owner preview includes membership plans, a searchable member directory,
-check-ins, trainer assignments, class capacity and sample bookings, invoice payment
-recording, reports, CSV exports, notifications and editable studio settings. Changes
-live only in the current page session. Refresh restores the sample dataset. It has
-no live payment processing, owner authentication or connected production database.
-Trend charts are illustrative sample history; operational totals derive from the
-sample records and update as you use the workspace.
-
-
-The owner Nutrition section shows sample daily-summary sharing, meal-logging
-consistency, calories and assigned protein targets, and coach-review prompts.
-Only explicitly shared profiles contribute to aggregates or individual summaries;
-newly added members default to not shared. Detailed foods and photos are not
-exposed. Averages exclude missing/partial-day logs rather than treating them as
-zero intake. Reviews are acknowledged per member and week in page-session state;
-no notification is sent. Date ranges, member search, coach filters and review
-filters are available. This preview is not connected to member food-log APIs.
-
-
-## Completed studio UI workflows
-
-The member app stays on port 3000; the owner workspace stays on port 3001.
-These are local UI demos, with no live payments, external messages or shared backend.
-
-| Area | Review path |
+| Area | Navigation |
 | --- | --- |
-| Member membership | My membership → renew/change plan, freeze/resume, cancel, sample payment receipt and print |
-| Member classes | Classes & bookings → choose date/coach, book, waitlist, cancel, view upcoming bookings |
-| Attendance | Studio pass & visits → locally generated QR pass, preview check-in/out, date-filtered visit history |
-| Nutrition plans | Trainer view → Nutrition planning → select member → assign targets and meal guidance; Member view → My nutrition plan |
-| Sharing | My nutrition plan → summary/detailed-meal sharing; My profile → measurement-summary sharing |
-| Feedback | Trainer view → Coaching inbox, or a member’s session → dated feedback; Member view → Coach feedback → reply |
-| Owner members | Members → edit profile/reassign coach, renew/change membership, freeze, cancel, archive/restore; CSV template, validation and import preview |
-| Owner plans/coaches | Memberships → edit price/benefits; Trainers → edit profile, shift and working days; conflicting existing classes prevent invalid availability changes |
-| Owner classes | Schedule → create/edit/cancel/restore classes, check room/coach overlap, named rosters, class attendance and waitlist promotion |
-| Owner finance | Payments → invoice details, payment method, fixed-amount discount, refund history total, printable receipt; Payments/Reports → expense ledger and operating balance |
-| Owner attendance | Attendance → reception member ID/demo pass, check-in/out, searchable visit history and date range |
-| Owner progress | Progress → member workouts, visits, consent-labelled sample nutrition/measurement summaries |
-| Notifications | Both workspaces → read/unread filters, mark all read, follow relevant action; updates remain inside the preview |
+| Trainer nutrition | My members → select member → Food → Nutrition plan → Assign/Edit nutrition plan |
+| Trainer order visibility | My members → select member → Food → Kitchen orders (read-only) |
+| Member meals | Food → Assigned meals, or Browse kitchen menu |
+| Member order tracking | Menu → Kitchen orders, or View kitchen orders from either meal screen |
+| Planning | Trainer → member → Progress → Monthly priorities / Challenge; Member → Menu → Monthly planner / 100-day challenge (read-only) |
+| Feedback | Trainer → member → feedback control; Member → Coach feedback (read-only) |
+| Business | `/admin` → Members / Trainers / Coaching → View person; Kitchen; Notifications; Activity |
 
-New forms validate missing/duplicate entries, invalid date ranges, conflicts and
-capacity. Destructive actions have confirmation dialogs. Long-form drafts have
-navigation/dismissal protection and browser-unload warnings. Nested dialogs retain
-focus and release page locks correctly. Routes have loading and retry error views.
-Missing measurements, targets, classes, results and invoice ranges have explicit
-empty states. QR codes encode a clearly marked demo pass; no scanner integration
-is claimed. Owner dates and demo fixtures derive from the current local day.
-
-Validation: production build, TypeScript, existing model/data checks, and the
-focused browser suites covering the redesigned screens and new studio workflows.
-The older persistence-dependent tests still describe a retired browser-storage flow.
+Default browser accounts remain local to their browser. Server account mode (`NEXT_PUBLIC_ACCOUNT_MODE=server`) uses authenticated shared journals. No live payments or external messages are sent by these workflows.
 
 ### Trainer training tools
 
@@ -146,3 +101,35 @@ Hydration and smart-bottle settings are member-owned. Trainer Overview > Water >
 Weekly check-ins are trainer-managed: the trainer records all four feeling ratings, wins, barriers, soreness and coaching notes. Members browse saved ratings and notes read-only, including older records, with no sliders, note editors or save actions. Local/server persistence and member Undo block weekly-check-in changes. Daily session readiness remains member-reported.
 
 Assigned workout plans and every assessment field are protected from member journal edits, including deletion; trainers retain assignment and assessment editing. Daily readiness is protected from trainer edits, while trainer session notes remain separate. Weekly check-ins retain trainer-only editing. Waist/body-fat readings now share a dated resolver in Overview, Progress and Monthly review. Manual corrections from monthly entry and composition details write the same dated transformation measurement record, with source/date labels; original scan values remain visible only as labelled historical reports. Legacy monthly readings retain month-only provenance when no per-reading date exists.
+
+## Kitchen workspace, menu and meal orders
+
+Keep the main app running on port 3000, then run `npm run dev:kitchen`. Kitchen listens on `0.0.0.0:3002`: open `http://localhost:3002` or the LAN address printed by the script. This is a separate address/port on the same computer. `KITCHEN_PORT` changes the port; `FORM_APP_URL` selects the main server. `npm run start:kitchen` serves the same proxy against a running production Form server.
+
+- **Trainer assignment:** My members → select member → Food → Nutrition plan → Assign/Edit nutrition plan → set Service from / Service until → Choose from kitchen for a meal slot → select the dish/options → Use for [slot] → Save nutrition plan.
+- **Trainer orders:** member → Food → Kitchen orders. Only linked members' orders are visible in authenticated mode. Trainers cannot place, cancel or prepare them.
+- **Member assigned meals:** Food → Assigned meals → choose an approved dish → Order → pickup day, portions and optional preparation notes → Confirm order.
+- **Member menu:** Food → Browse kitchen menu → choose/customise a published dish → pickup day → Review order → Place order.
+- **Member tracking:** Menu → Kitchen orders (also linked from both meal entry screens). Live and History are the single order-tracking destination. Load older orders retrieves additional history pages.
+- **Kitchen:** port 3002 → Orders → start preparation with a 1–180 minute estimate → Ready → Collected. Staff may revise estimates or mark a Placed/Preparing order Unavailable with a required reason. History → Load older orders exposes older pages.
+- **Kitchen catalogue:** Menu → Add/Edit menu item, customisation groups and availability. Trainers and members cannot edit catalogue items.
+
+Written meal guidance stays visible but is never orderable unless linked to a published Kitchen dish. Each trainer selection saves a stable recipe version and description; changing the recipe requires trainer re-selection before ordering. Availability is checked separately. Existing assignments without recipe review or service dates remain readable and require an explicit trainer update before ordering. Orders must have a valid pickup day, and assigned orders must fall within the plan's service dates. Preparation cannot start before the service day.
+
+Orders preserve immutable dish/choice snapshots and do not change the food diary or trainer plan. Members cancel only Placed orders. Server transactions retain an audit event for placement, every status transition and estimate revision, including actor, time, previous/new status and reason. Stale updates are rejected and repeated order requests do not add duplicate orders/events. Older sample/legacy orders without events are labelled honestly.
+
+The order API provides separate active/history views and cursor pagination (`view=history&before=<cursor>`). Active orders are not hidden by a recent-history cap. Member and Kitchen screens retain loaded history while polling for updates. Estimates show pending/remaining/overdue honestly; they never automatically mark an order Ready.
+
+Default local-account mode uses labelled preview sessions/records, separate from real account orders. Preview assignments come from browser journals. Production preview is disabled unless explicitly enabled for a private preview with `FORM_ALLOW_KITCHEN_PREVIEW=1`. For real accounts use `NEXT_PUBLIC_ACCOUNT_MODE=server`, persistent `FORM_DATA_DIR` and a private `FORM_KITCHEN_ACCESS_CODE` to create Kitchen staff accounts. Real member orders are verified against the server-saved trainer plan and real trainer order access requires a saved trainer/member link.
+
+Local preview includes eight labelled menu examples and Load sample orders. Seeding is idempotent and preserves staff edits, progress and genuine orders. Authenticated menus start empty. Fulfilment is gym pickup; pricing, payment processing and delivery are not implemented.
+
+## Owner connected oversight
+
+Business routes share one snapshot and source label. Members and Trainers use saved account identities and links. Nutrition/Progress open the same person's relevant journal sections. Wellness contains hydration and daily readings, without repeating meals. Schedule deduplicates saved class records and shows saved member bookings; attendance and receipt views read the member journals. Date ranges apply to visits, schedules and receipts. Notifications derive from coaching tasks, membership dates and Kitchen orders and open their related records. Activity includes trainer/member journal changes, server saves and Kitchen audit events.
+
+Coaching → View person includes assessments, workouts/actual logs, optional display-only 3D focus, progression evidence, sessions/readiness, nutrition, progress/photos, wellness/devices, priorities/habits, daily planning/challenges, feedback, membership/visits and change history. These are view-only. Owner Kitchen shows menu availability, orders, preparation estimates and audit details without fulfilment/edit controls. Shared studio-name updates in Settings require a real owner account and are rejected for unsigned, member, trainer, Kitchen and preview sessions.
+
+`/api/owner` requires the separate HTTP-only owner session. It exposes safe identities, links, journals, Kitchen snapshots/events and save events; never password hashes or wearable tokens. Member-scoped wearable reads require an existing member target. Browser-local progress-photo files remain limited to that browser, and missing files/disconnected wearables are shown honestly. This pass does not migrate browser journals or photos into cross-device storage.
+
+Daily planner notes, challenge targets, notes and marks are trainer-owned. Members browse dates/statuses read-only. Local/server journal saves and legacy member Undo enforce those permissions, and trainer planning changes enter change history.

@@ -10,7 +10,7 @@ export type Account = {
   id: string;
   email: string;
   name: string;
-  role: "member" | "trainer";
+  role: "member" | "trainer" | "kitchen" | "owner";
   coachCode: string | null;
 };
 let database: DatabaseSync;
@@ -69,8 +69,10 @@ export function throttle(key: string, limit = 20) {
   );
 }
 export const AUTH_COOKIE = "form-account";
-export function currentAccount(request: NextRequest): Account | null {
-  const token = request.cookies.get(AUTH_COOKIE)?.value;
+export const KITCHEN_COOKIE = "form-kitchen-account";
+export const OWNER_COOKIE = "form-owner-account";
+export function currentAccount(request: NextRequest, cookieName=AUTH_COOKIE): Account | null {
+  const token = request.cookies.get(cookieName)?.value;
   if (!token) return null;
   return (
     (accountDb()
@@ -91,10 +93,10 @@ export function createSession(accountId: string) {
   );
   return token;
 }
-export function deleteSession(request: NextRequest) {
+export function deleteSession(request: NextRequest, cookieName=AUTH_COOKIE) {
   accountDb()
     .prepare("DELETE FROM sessions WHERE token=?")
-    .run(hash(request.cookies.get(AUTH_COOKIE)?.value || ""));
+    .run(hash(request.cookies.get(cookieName)?.value || ""));
 }
 export function canAccess(actor: Account, id: string) {
   return (

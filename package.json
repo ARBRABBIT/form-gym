@@ -13,7 +13,9 @@
     "prepare:ocr": "node scripts/prepare-ocr.mjs",
     "prepare:anatomy": "node scripts/prepare-muscle-model.mjs",
     "postinstall": "npm run prepare:ocr",
-    "start:admin": "next start --hostname 0.0.0.0 --port 3001"
+    "start:admin": "next start --hostname 0.0.0.0 --port 3001",
+    "dev:kitchen": "node scripts/kitchen-server.mjs",
+    "start:kitchen": "node scripts/kitchen-server.mjs"
   },
   "dependencies": {
     "@hugeicons/core-free-icons": "4.4.0",

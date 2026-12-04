@@ -192,7 +192,7 @@ function PlannerContent({ p }: { p: ScreenProps }) {
       </section>
       {open && (
         <Sheet title={formatDate(open)} onClose={() => setOpen("")}>
-          <TextArea
+          {p.trainerMode?<><TextArea
             label="Your plan for this date"
             value={note}
             onChange={setNote}
@@ -209,7 +209,7 @@ function PlannerContent({ p }: { p: ScreenProps }) {
             }}
           >
             Save entry <Check size={16} />
-          </Button>
+          </Button></>:<p className="monthly-priority-reading">{note||'No plan recorded by your trainer for this date.'}</p>}
         </Sheet>
       )}
     </>
@@ -217,11 +217,14 @@ function PlannerContent({ p }: { p: ScreenProps }) {
 }
 export function Habits(p: ScreenProps) {
   const { data, update, date } = p;
+  const readOnly = !p.trainerMode;
+  const Day = readOnly ? "span" : "button";
+  const DailyStatus = readOnly ? "div" : "button";
   const [monthly, setMonthly] = useState(false);
   const [newHabit, setNewHabit] = useState("");
   const [pendingDelete, setPendingDelete] = useState<{ id: string; name: string } | null>(null);
   const toggle = (id: string, d: string) =>
-    update((s) => ({
+    !readOnly && update((s) => ({
       ...s,
       habits: s.habits.map((h) =>
         h.id === id
@@ -238,7 +241,7 @@ export function Habits(p: ScreenProps) {
     <>
       <PageHeading
         title="Habit tracker"
-        description="Daily checkmarks and monthly totals."
+        description={readOnly?"Recorded by your trainer · View-only daily checkmarks and monthly totals.":"Manage daily checkmarks and monthly totals for this member."}
         back={back(p)}
       />
       {monthField(p)}
@@ -267,13 +270,13 @@ export function Habits(p: ScreenProps) {
       <div className="habit-card-list" aria-label="Habits">
         {data.habits.length === 0 && (
           <p className="empty-state">
-            Your next good habit starts here. Add one below.
+            {readOnly?"Your trainer has not assigned any habits yet.":"Your next good habit starts here. Add one below."}
           </p>
         )}
         {data.habits.map((h) => (
-          <article key={h.id} className="panel habit-detail" aria-label={h.name || "Habit"}>
+          <article key={h.id} className="panel habit-detail" data-readonly={readOnly} aria-label={h.name || "Habit"}>
             <div className="habit-detail-heading">
-              <Field
+              {readOnly?<div className="habit-name-reading"><span>Habit</span><h3>{h.name||'Unnamed habit'}</h3></div>:<Field
                 label="Habit name"
                 value={h.name}
                 onChange={(v) =>
@@ -284,12 +287,12 @@ export function Habits(p: ScreenProps) {
                     ),
                   }))
                 }
-              />
+              />}
               <strong className="habit-total">
                 {h.marks.filter((d) => d.startsWith(data.month)).length}
                 <span>Total this month</span>
               </strong>
-              <details className="habit-actions" onBlur={(event) => {
+              {!readOnly&&<details className="habit-actions" onBlur={(event) => {
                 if (!event.currentTarget.contains(event.relatedTarget as Node | null)) event.currentTarget.open = false;
               }} onKeyDown={(event) => {
                 if (event.key === "Escape") {
@@ -306,13 +309,13 @@ export function Habits(p: ScreenProps) {
                     setPendingDelete({ id: h.id, name: h.name });
                   }}>Delete</button>
                 </div>
-              </details>
+              </details>}
             </div>
             {h.kind && (
               <p className="helper">
                 {h.kind === "break"
-                  ? "Habit to break · Check a day you avoided it."
-                  : "Habit to build · Check a day you practised it."}
+                  ? "Habit to break · Days recorded as avoided."
+                  : "Habit to build · Days recorded as practised."}
               </p>
             )}
             {monthly ? (
@@ -320,33 +323,33 @@ export function Habits(p: ScreenProps) {
                 {Array.from({ length: daysInMonth(data.month) }, (_, i) => {
                   const d = `${data.month}-${String(i + 1).padStart(2, "0")}`;
                   return (
-                    <button
-                      aria-label={`${h.name}, ${formatDate(d)}`}
-                      aria-pressed={h.marks.includes(d)}
+                    <Day
+                      aria-label={`${h.name}, ${formatDate(d)}${readOnly?(h.marks.includes(d)?', completed':', not completed'):''}`}
+                      aria-pressed={readOnly?undefined:h.marks.includes(d)}
                       className={h.marks.includes(d) ? "marked" : ""}
                       key={d}
-                      onClick={() => toggle(h.id, d)}
+                      onClick={readOnly?undefined:() => toggle(h.id, d)}
                     >
                       {String(i + 1).padStart(2, "0")}
                       {h.marks.includes(d) && <Check size={10} />}
-                    </button>
+                    </Day>
                   );
                 })}
               </div>
             ) : (
-              <button
+              <DailyStatus
                 className={`daily-check ${h.marks.includes(date) ? "checked" : ""}`}
-                onClick={() => toggle(h.id, date)}
+                onClick={readOnly?undefined:() => toggle(h.id, date)}
               >
                 <span className="check-box">
                   {h.marks.includes(date) && <Check size={13} />}
                 </span>
-                {h.marks.includes(date) ? "Completed today" : "Mark complete"}
-              </button>
+                {h.marks.includes(date) ? "Completed today" : readOnly?"Not completed":"Mark complete"}
+              </DailyStatus>
             )}
           </article>
         ))}
-        <div className="panel inline-add habit-add">
+        {!readOnly&&<div className="panel inline-add habit-add">
           <Field
             label="New habit"
             value={newHabit}
@@ -373,9 +376,9 @@ export function Habits(p: ScreenProps) {
             <Plus size={16} />
             Add habit
           </Button>
-        </div>
+        </div>}
       </div>
-      {pendingDelete && <Sheet title="Delete habit?" onClose={() => setPendingDelete(null)}>
+      {!readOnly&&pendingDelete && <Sheet title="Delete habit?" onClose={() => setPendingDelete(null)}>
         <p>Delete “{pendingDelete.name}” and its checkmarks? This cannot be undone.</p>
         <div className="form-actions">
           <Button variant="secondary" onClick={() => setPendingDelete(null)}>Cancel</Button>
@@ -398,16 +401,16 @@ export function Challenge(p: ScreenProps) {
     <>
       <PageHeading
         title="100-day challenge"
-        description="Mark each day you complete your target."
+        description={p.trainerMode?"Record the member’s challenge target and completed days.":"Trainer-recorded challenge · Read-only."}
         back={back(p)}
       />
       <section className="panel" aria-label="100-day challenge">
-        <Field
+        {p.trainerMode?<Field
           label="Target"
           value={data.challengeTarget}
           onChange={(v) => update((s) => ({ ...s, challengeTarget: v }))}
           placeholder="What will you commit to?"
-        />
+        />:<div className="monthly-priority-reading"><h2>Target</h2><p>{data.challengeTarget||'Your trainer has not set a challenge yet.'}</p></div>}
         <div className="challenge-progress">
           <strong>
             {data.challenge.length}
@@ -422,6 +425,7 @@ export function Challenge(p: ScreenProps) {
           {Array.from({ length: visibleCount }, (_, i) => (
             <button
               key={i}
+              disabled={!p.trainerMode}
               aria-label={`Challenge day ${i + 1}`}
               aria-pressed={data.challenge.includes(i + 1)}
               className={data.challenge.includes(i + 1) ? "marked" : ""}
@@ -449,13 +453,13 @@ export function Challenge(p: ScreenProps) {
             </Button>
           </div>
         )}
-        <TextArea
+        {p.trainerMode?<TextArea
           label="Note"
           value={data.challengeNote}
           onChange={(v) => update((s) => ({ ...s, challengeNote: v }))}
-        />
+        />:<div className="monthly-priority-reading"><h2>Trainer note</h2><p>{data.challengeNote||'No note recorded.'}</p></div>}
       </section>
-      <SaveJournal p={p} />
+      {p.trainerMode&&<SaveJournal p={p} />}
     </>
   );
 }
@@ -737,7 +741,7 @@ export function NutritionScreen(
             back={back(p)}
           />
           {p.trainerMode&&<section className="trainer-tool-permission" aria-label="Food diary permissions"><h2>Member food diary</h2><p>Add and update this member’s meals here. Assigned nutrition targets are managed separately.</p><Button variant="secondary" onClick={()=>p.navigate('nutrition-plan')}>{workspace(data).nutritionPlans.alex?'Edit nutrition plan':'Assign nutrition plan'}</Button></section>}
-          {!p.trainerMode&&<section className="trainer-tool-permission" aria-label="Food diary permissions"><h2>Your food diary · Read-only</h2><p>Your trainer records and updates your meal entries. Review your meals and nutrition totals here.</p></section>}
+          {!p.trainerMode&&<section className="trainer-tool-permission member-food-entry" aria-label="Food diary permissions"><div className="member-food-entry-heading"><h2>Your food diary</h2><span>Read-only</span></div><p>Meals and nutrition, updated by your trainer.</p><div className="member-food-entry-actions"><Button variant="secondary" onClick={()=>p.navigate('kitchen-menu')}>Browse kitchen menu</Button><Button variant="ghost" onClick={()=>p.navigate('meal-plan')}>Assigned meals</Button></div></section>}
           <div className="month-control">
             <Field
               label="Journal date"

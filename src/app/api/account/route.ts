@@ -3,6 +3,8 @@ import { randomBytes, randomUUID } from "node:crypto";
 import {
   accountDb,
   AUTH_COOKIE,
+  KITCHEN_COOKIE,
+  OWNER_COOKIE,
   currentAccount,
   createSession,
   deleteSession,
@@ -36,6 +38,8 @@ export async function POST(request: NextRequest) {
       name,
       signup,
       role,
+      kitchenCode,
+      ownerCode,
     } = await request.json();
     const email =
       typeof rawEmail === "string" ? rawEmail.trim().toLowerCase() : "";
@@ -58,11 +62,13 @@ export async function POST(request: NextRequest) {
     const db = accountDb();
     let account: Account;
     if (signup) {
+      if(role==="owner"&&(!process.env.FORM_OWNER_ACCESS_CODE||ownerCode!==process.env.FORM_OWNER_ACCESS_CODE))return json({error:"A valid owner access code is required."},403);
+      if(role==="kitchen"&&(!process.env.FORM_KITCHEN_ACCESS_CODE||kitchenCode!==process.env.FORM_KITCHEN_ACCESS_CODE))return json({error:"A valid kitchen access code is required. Ask your gym administrator."},403);
       if (
         typeof name !== "string" ||
         !name.trim() ||
         name.length > 100 ||
-        !["member", "trainer"].includes(role)
+        !["member", "trainer", "kitchen", "owner"].includes(role)
       )
         return json({ error: "Enter your name and account type." }, 400);
       if (db.prepare("SELECT 1 FROM accounts WHERE email=?").get(email))
@@ -102,7 +108,7 @@ export async function POST(request: NextRequest) {
       if (role !== undefined && role !== row.role)
         return json(
           {
-            error: `This is a ${row.role} account. Select ${row.role === "trainer" ? "Trainer" : "Member"} to log in.`,
+            error: `This is a ${row.role} account. Select ${row.role === "trainer" ? "Trainer" : row.role === "kitchen"?"Kitchen":row.role === "owner"?"Owner":"Member"} to log in.`,
           },
           403,
         );
@@ -114,9 +120,9 @@ export async function POST(request: NextRequest) {
         coachCode: row.coachCode,
       };
     }
-    deleteSession(request);
+    deleteSession(request,account.role==="owner"?OWNER_COOKIE:account.role==="kitchen"?KITCHEN_COOKIE:AUTH_COOKIE);
     const response = json({ account });
-    response.cookies.set(AUTH_COOKIE, createSession(account.id), {
+    response.cookies.set(account.role==="owner"?OWNER_COOKIE:account.role==="kitchen"?KITCHEN_COOKIE:AUTH_COOKIE, createSession(account.id), {
       httpOnly: true,
       secure: request.nextUrl.protocol === "https:",
       sameSite: "lax",

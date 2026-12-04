@@ -17,9 +17,9 @@ import {
   type Workout,
   type WorkoutTemplate,
 } from "@/lib/model";
-import { WorkoutEditor } from "./workouts";
+import { WorkoutEditor, WorkoutRead } from "./workouts";
 import { Button, Field, PageHeading, Section } from "./ui";
-export default function WorkoutLibrary({ data, update, trainerMode=false,memberTools=false }: ScreenProps) {
+export default function WorkoutLibrary({ data, update, trainerMode=false }: ScreenProps) {
   const templates = data.workoutLibrary || [];
   const [editing, setEditing] = useState(false),
     [id, setId] = useState<string | null>(null),
@@ -27,6 +27,7 @@ export default function WorkoutLibrary({ data, update, trainerMode=false,memberT
     [draft, setDraft] = useState<Workout>(emptyWorkout),
     [query, setQuery] = useState("");
   const edit = (template?: WorkoutTemplate) => {
+    if (!trainerMode) { setId(template?.id || null); return; }
     setId(template?.id || null);
     setName(template?.name || "");
     setDraft(template ? structuredClone(template.workout) : emptyWorkout());
@@ -34,7 +35,7 @@ export default function WorkoutLibrary({ data, update, trainerMode=false,memberT
     window.scrollTo({ top: 0, behavior: "instant" });
   };
   const save = () => {
-    if (!name.trim()) return;
+    if (!trainerMode || !name.trim()) return;
     const template: WorkoutTemplate = {
       id: id || uid(),
       name: name.trim(),
@@ -54,7 +55,13 @@ export default function WorkoutLibrary({ data, update, trainerMode=false,memberT
     );
     setEditing(false);
   };
-  if (editing)
+  const viewed = !trainerMode && templates.find(template => template.id === id);
+  if (viewed) return <>
+    <button className="back-link" onClick={() => setId(null)}><ArrowLeft size={16}/>Back to workout library</button>
+    <PageHeading title={viewed.name} description="Read-only workout reference. Your trainer manages saved workouts."/>
+    <WorkoutRead workout={viewed.workout}/>
+  </>;
+  if (trainerMode && editing)
     return (
       <>
         <button className="back-link" onClick={() => setEditing(false)}>
@@ -74,7 +81,7 @@ export default function WorkoutLibrary({ data, update, trainerMode=false,memberT
             placeholder="e.g. Upper body A"
           />
         </Section>
-        <WorkoutEditor draft={draft} setDraft={setDraft} trainer selectionMode={trainerMode||memberTools} />
+        <WorkoutEditor draft={draft} setDraft={setDraft} trainer selectionMode={trainerMode} />
         <div className="form-actions">
           <Button variant="secondary" onClick={() => setEditing(false)}>
             Cancel
@@ -95,8 +102,8 @@ export default function WorkoutLibrary({ data, update, trainerMode=false,memberT
     <>
       <PageHeading
         title="Workout library"
-        description="Your master workouts, ready to use when assigning a session."
-        action={
+        description={trainerMode?"Your master workouts, ready to use when assigning a session.":"Browse saved workouts read-only. Your trainer manages these templates."}
+        action={trainerMode &&
           <Button onClick={() => edit()}>
             <Plus size={17} />
             New workout
@@ -113,14 +120,13 @@ export default function WorkoutLibrary({ data, update, trainerMode=false,memberT
             {templates.length === 1 ? "workout" : "workouts"}
           </strong>
           <p>
-            Build once, reuse in assignments. Each assigned workout is saved as
-            an independent copy.
+            {trainerMode?"Build once, reuse in assignments. Each assigned workout is saved as an independent copy.":"View exercises, sets and workout instructions. Your assigned plan is available in Workouts."}
           </p>
         </div>
       </div>
       <Section
         title="Saved workouts"
-        action={<span className="muted">Master data</span>}
+        action={<span className="muted">{trainerMode?"Master data":"Read-only"}</span>}
       >
         <label className="search-field library-search">
           <Search size={17} />
@@ -138,13 +144,12 @@ export default function WorkoutLibrary({ data, update, trainerMode=false,memberT
             </span>
             <h3>No saved workouts yet</h3>
             <p>
-              Add a workout with its exercises, sets and instructions. Your
-              trainer can select it when creating an assignment.
+              {trainerMode?"Add a workout with its exercises, sets and instructions to reuse in assignments.":"Saved workout references will appear here when your trainer adds them."}
             </p>
-            <Button onClick={() => edit()}>
+            {trainerMode&&<Button onClick={() => edit()}>
               <Plus size={16} />
               Create your first workout
-            </Button>
+            </Button>}
           </div>
         ) : !results.length ? (
           <p className="empty-state">
@@ -155,7 +160,7 @@ export default function WorkoutLibrary({ data, update, trainerMode=false,memberT
             {results.map((t) => (
               <button
                 className="workout-library-row"
-                aria-label={`Edit ${t.name}`}
+                aria-label={`${trainerMode?"Edit":"View"} ${t.name}`}
                 key={t.id}
                 onClick={() => edit(t)}
               >

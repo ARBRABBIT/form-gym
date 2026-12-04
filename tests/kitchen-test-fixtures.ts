@@ -1,0 +1,5 @@
+import type {APIRequestContext} from '@playwright/test';
+import {kitchenRecipeVersion,type KitchenMenuItem} from '../src/lib/kitchen-menu';
+import {TODAY} from '../src/lib/model';
+export async function menuOrder(client:APIRequestContext,requestId:string){const body=await(await client.get('/api/kitchen/menu?preview=1')).json();const item:KitchenMenuItem=body.items.find((item:KitchenMenuItem)=>item.id==='menu-demo-paneer');return{requestId,source:'menu',menuItemId:item.id,menuVersion:JSON.stringify(item),quantity:1,notes:'',customizations:{base:'Brown rice',dressing:'On the side'}};}
+export function assignedPlan(item:KitchenMenuItem){return{validFrom:TODAY,validUntil:TODAY,calories:2100,protein:130,carbs:240,fat:60,notes:'Trainer guidance',updated:TODAY,meals:[{id:'meal-0',name:'Breakfast',time:'08:00',description:'Assigned kitchen breakfast',kitchenMeal:{menuItemId:item.id,name:item.name,description:item.description,menuVersion:kitchenRecipeVersion(item),choices:{base:'Brown rice',dressing:'On the side'}}}]};}

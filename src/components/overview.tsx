@@ -183,12 +183,13 @@ export default function Dashboard({
               </TextLink>
             </header>
             <div className="habits-list">
-              {data.habits.map((h) => (
-                <button
+              {data.habits.map((h) => {
+                const HabitRow=trainerMode?'button':'div';
+                return <HabitRow
                   key={h.id}
                   className={`habit-row ${h.marks.includes(date) ? "checked" : ""}`}
-                  aria-pressed={h.marks.includes(date)}
-                  onClick={() =>
+                  aria-pressed={trainerMode?h.marks.includes(date):undefined}
+                  onClick={trainerMode?() =>
                     update((s) => ({
                       ...s,
                       habits: s.habits.map((item) =>
@@ -201,7 +202,7 @@ export default function Dashboard({
                             }
                           : item,
                       ),
-                    }))
+                    })):undefined
                   }
                 >
                   <span className="check-box">
@@ -209,10 +210,10 @@ export default function Dashboard({
                   </span>
                   <span>{h.name || "Unnamed habit"}</span>
                   <span className="habit-status">
-                    {h.marks.includes(date) ? "Complete" : "To do"}
+                    {h.marks.includes(date) ? "Complete" : trainerMode?"To do":"Not completed"}
                   </span>
-                </button>
-              ))}
+                </HabitRow>;
+              })}
             </div>
           </section>
           <section className="daily-nutrition-section">

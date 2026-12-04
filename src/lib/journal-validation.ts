@@ -1,3 +1,4 @@
+import {validKitchenPlan} from "./kitchen";
 import type { Store } from "./model";
 type Check = (value: unknown) => boolean;
 const text: Check = (v) => typeof v === "string";
@@ -101,7 +102,7 @@ const optional: Record<string, Check> = {
     receipts:array(fields({id:text,date:text,plan:text,amount:number,method:text,status:text})),
     classes:array(fields({id:text,name:text,date:text,time:text,duration:number,coach:text,room:text,capacity:number,bookings:array(fields({memberId:text,status:text}))})),
     messages:array(fields({id:text,memberId:text,date:text,author:v=>v==='Coach'||v==='Member',text,read:v=>typeof v==='boolean'})),
-    nutritionPlans:record(fields({calories:v=>number(v)&&Number(v)>0,protein:v=>number(v)&&Number(v)>=0,carbs:v=>number(v)&&Number(v)>=0,fat:v=>number(v)&&Number(v)>=0,notes:text,updated:text,meals:array(fields({id:text,name:text,time:text,description:text}))})),
+    nutritionPlans:record(v=>validKitchenPlan(v)&&fields({calories:v=>number(v)&&Number(v)>0,protein:v=>number(v)&&Number(v)>=0,carbs:v=>number(v)&&Number(v)>=0,fat:v=>number(v)&&Number(v)>=0,notes:text,updated:text,meals:array(fields({id:text,name:text,time:text,description:text}))})(v)),
     sharing:record(v=>typeof v==='boolean'),
     notifications:array(fields({id:text,title:text,body:text,target:text,date:text,read:v=>typeof v==='boolean'})),
     visits:array(fields({id:text,memberId:text,date:text,in:text,method:text})),

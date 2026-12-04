@@ -15,7 +15,7 @@ export default function RevenueBarChart({values,dates,end,selected,onSelect}:{va
     <div className={styles.referenceBarScroll} tabIndex={0} aria-label="Scroll collection periods">
       <div className={styles.referenceBarPlot}>
         <div className={styles.referenceBarGrid} aria-hidden="true">{[0,1,2,3].map(index=><i key={index}/>)}</div>
-        <div className={styles.referenceBarColumns}>
+        <div className={styles.referenceBarColumns} style={{gridTemplateColumns:`repeat(${Math.max(1,values.length)},minmax(0,1fr))`}}>
           {values.map((value,index)=>{
             const last=index===values.length-1?end:addDays(dates[index+1],-1);
             const firstDay=Number(dates[index].slice(-2)),lastDay=Number(last.slice(-2));

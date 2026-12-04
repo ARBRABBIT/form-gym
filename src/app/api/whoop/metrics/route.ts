@@ -13,6 +13,8 @@ import { emptyHealth } from "@/lib/health";
 
 import {
   currentAccount,
+  OWNER_COOKIE,
+  accountDb,
   canAccess,
   wearableFor,
   saveWearable,
@@ -65,7 +67,8 @@ export async function GET(request: NextRequest) {
     });
   const actor = currentAccount(request);
   const target = request.nextUrl.searchParams.get("memberId");
-  if (target && (!actor || !canAccess(actor, target)))
+  const ownerAccess=!!target&&currentAccount(request,OWNER_COOKIE)?.role==="owner"&&!!accountDb().prepare("SELECT 1 FROM accounts WHERE id=? AND role='member'").get(target);
+  if (target && !ownerAccess && (!actor || !canAccess(actor, target)))
     return json({ error: "Journal not shared" }, 403);
   const owner = target || actor?.id;
   if (!config()) return json(emptyHealth(date));

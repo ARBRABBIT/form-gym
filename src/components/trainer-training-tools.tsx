@@ -7,7 +7,7 @@ import {trainerProgressKeys} from "@/lib/progress-permissions";
 import {canUndoTrainerChange,undoTrainerChange,trainingChangeSummary,type TrainerChange} from '@/lib/trainer-change-history';
 export default function TrainerTrainingTools(p:ScreenProps&{embedded?:boolean;memberMode?:boolean;onOpenLog?:(date:string)=>void}){
  const history=p.memberMode?p.data.memberChanges:p.data.trainerChanges;
- const trainerManaged=(change:TrainerChange)=>!!p.memberMode&&change.patches.some(patch=>([...trainerProgressKeys,'plans','coachingAssessment','goalsByMonth','reviews','nutrition','studio'] as readonly string[]).includes(patch.key));
+ const trainerManaged=(change:TrainerChange)=>!!p.memberMode&&change.patches.some(patch=>([...trainerProgressKeys,'plans','coachingAssessment','workoutLibrary','habits','planner','challenge','challengeTarget','challengeNote','goalsByMonth','reviews','nutrition','studio'] as readonly string[]).includes(patch.key));
  const memberManaged=(change:TrainerChange)=>!p.memberMode&&change.patches.some(patch=>patch.key==='memberSessionCheckIns');
  const canUndo=(change:TrainerChange)=>!trainerManaged(change)&&!memberManaged(change)&&canUndoTrainerChange(p.data,change);
  const [preview,setPreview]=useState<WorkoutImport|null>(null),[filename,setFilename]=useState(''),[notice,setNotice]=useState(''),[undo,setUndo]=useState<TrainerChange|null>(null),[reading,setReading]=useState(false);

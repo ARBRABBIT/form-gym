@@ -1,0 +1,8 @@
+import {NextRequest,NextResponse} from 'next/server';
+import {accountDb,readJournal} from '@/lib/accounts';
+import {ownerAllowed} from '@/lib/owner-server';
+import {kitchenDb,withOrderAudit} from '@/lib/kitchen-server';
+import {menuItems} from '@/lib/kitchen-menu-server';
+import type {OwnerPerson,OwnerSnapshot} from '@/lib/owner-data';
+export const runtime='nodejs';
+export async function GET(request:NextRequest){if(!ownerAllowed(request))return NextResponse.json({error:'Owner sign-in is required.'},{status:403,headers:{'Cache-Control':'no-store'}});const preview=request.nextUrl.searchParams.get('preview')==='1',db=accountDb();const people=preview?[]:db.prepare("SELECT id,name,email,role,CASE WHEN whoop IS NULL THEN 0 ELSE 1 END AS wearableConnected FROM accounts ORDER BY name").all() as unknown as OwnerPerson[];const journals:OwnerSnapshot['journals']={};for(const person of people){const journal=readJournal(person.id);if(journal)journals[person.id]=journal;}const orders=(kitchenDb().prepare('SELECT ownerId,payload FROM kitchen_orders WHERE preview=? ORDER BY rowid DESC').all(Number(preview)) as {ownerId:string;payload:string}[]).map(row=>({...withOrderAudit(JSON.parse(row.payload)),memberAccountId:row.ownerId}));const links=preview?[]:(db.prepare('SELECT trainerId,memberId FROM links').all() as {trainerId:string;memberId:string}[]).map(row=>[row.trainerId,row.memberId] as [string,string]);const changes=preview?[]:db.prepare('SELECT id,accountId,actorId,fields,at FROM changes ORDER BY id DESC').all();const kitchenEvents=orders.flatMap(order=>order.auditTrail||[]);return NextResponse.json({people,links,journals,orders,kitchenEvents,menu:menuItems(preview),changes,preview,syncedAt:new Date().toISOString()},{headers:{'Cache-Control':'no-store'}});}
