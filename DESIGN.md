@@ -886,3 +886,7 @@ Restore the existing owner Overview composition: four pastel summary cards, the 
 ## Owner sample studio preview
 
 The owner local preview may start with a clearly labelled, isolated demo snapshot to illustrate Overview and its existing destinations. Reuse the unchanged owner dashboard layout, approved gradients and typography. In the existing toolbar show Demo data · Sample studio, a short illustrative-data notice and Use connected records; the connected view offers Show demo data. The same sample people, journals and Kitchen orders feed all owner destinations while demo mode is selected. Never merge the fixture into live records, create real accounts/orders, present sample scans as machine readings or enable shared Settings writes in demo mode. Remember the display choice in this browser; real owner sign-in defaults to connected data. Retain owner authentication and read-only oversight.
+
+## Kitchen sign-in only
+
+Kitchen entry offers email/password sign-in for existing staff accounts. Remove the create-access toggle, name/access-code fields and all sign-up copy while preserving the current hero, glass login card, typography, spacing and local-preview action. Kitchen self-service registration is disabled in the account endpoint as well; existing sign-in behavior remains available.

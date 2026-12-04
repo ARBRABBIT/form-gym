@@ -38,7 +38,6 @@ export async function POST(request: NextRequest) {
       name,
       signup,
       role,
-      kitchenCode,
       ownerCode,
     } = await request.json();
     const email =
@@ -63,7 +62,7 @@ export async function POST(request: NextRequest) {
     let account: Account;
     if (signup) {
       if(role==="owner"&&(!process.env.FORM_OWNER_ACCESS_CODE||ownerCode!==process.env.FORM_OWNER_ACCESS_CODE))return json({error:"A valid owner access code is required."},403);
-      if(role==="kitchen"&&(!process.env.FORM_KITCHEN_ACCESS_CODE||kitchenCode!==process.env.FORM_KITCHEN_ACCESS_CODE))return json({error:"A valid kitchen access code is required. Ask your gym administrator."},403);
+      if(role==="kitchen")return json({error:"Kitchen sign-up is disabled. Sign in with an existing kitchen account."},403);
       if (
         typeof name !== "string" ||
         !name.trim() ||
