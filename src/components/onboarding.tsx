@@ -33,7 +33,7 @@ import type { ScreenProps } from "./journal-app";
 const steps = [
   "Monthly priorities",
   "100-day challenge",
-  "Weight tracker",
+  "Weight history",
   "Habit tracker",
   "Connect a wearable",
   "Starting point",

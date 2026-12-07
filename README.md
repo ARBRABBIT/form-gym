@@ -67,7 +67,7 @@ Recent trainer training changes record author, time and affected sections, with 
 
 Trainer Workouts now has one shared member/date hub: **Plan · Coach session · Actual log · History**. The Session coaching shortcut selects Coach session in this same hub. Plan and Actual log are read-only until an explicit edit/record action; Review assignment and Review starting workout open Plan. Saving an editor returns to its originating section, and unsaved changes are guarded when switching sections.
 
-The standalone trainer **Feedback** speech-bubble button opens the selected member’s Coaching inbox directly. Assessment is accessed from Overview → View assessment / Assessment details; Session coaching and History remain under Workouts. The trainer More popup has been removed.
+The standalone trainer **Feedback** speech-bubble button opens the selected member’s Coach feedback directly. Assessment is accessed from Overview → View assessment / Assessment details; Session coaching and History remain under Workouts. The trainer More popup has been removed.
 
 ### Member coaching flow
 
@@ -112,7 +112,7 @@ Keep the main app running on port 3000, then run `npm run dev:kitchen`. Kitchen 
 - **Member menu:** Food → Browse kitchen menu → choose/customise a published dish → pickup day → Review order → Place order.
 - **Member tracking:** Menu → Kitchen orders (also linked from both meal entry screens). Live and History are the single order-tracking destination. Load older orders retrieves additional history pages.
 - **Kitchen:** port 3002 → Orders → start preparation with a 1–180 minute estimate → Ready → Collected. Staff may revise estimates or mark a Placed/Preparing order Unavailable with a required reason. History → Load older orders exposes older pages.
-- **Kitchen catalogue:** Menu → Add/Edit menu item, customisation groups and availability. Trainers and members cannot edit catalogue items.
+- **Kitchen catalogue:** Menu → Add/Edit menu item, customisation groups and availability. Catalogue editing is available in the Kitchen workspace; trainer/member screens remain read-only.
 
 Written meal guidance stays visible but is never orderable unless linked to a published Kitchen dish. Each trainer selection saves a stable recipe version and description; changing the recipe requires trainer re-selection before ordering. Availability is checked separately. Existing assignments without recipe review or service dates remain readable and require an explicit trainer update before ordering. Orders must have a valid pickup day, and assigned orders must fall within the plan's service dates. Preparation cannot start before the service day.
 
@@ -120,7 +120,7 @@ Orders preserve immutable dish/choice snapshots and do not change the food diary
 
 The order API provides separate active/history views and cursor pagination (`view=history&before=<cursor>`). Active orders are not hidden by a recent-history cap. Member and Kitchen screens retain loaded history while polling for updates. Estimates show pending/remaining/overdue honestly; they never automatically mark an order Ready.
 
-Default local-account mode uses labelled preview sessions/records, separate from real account orders. Preview assignments come from browser journals. Production preview is disabled unless explicitly enabled for a private preview with `FORM_ALLOW_KITCHEN_PREVIEW=1`. For real accounts use `NEXT_PUBLIC_ACCOUNT_MODE=server`, persistent `FORM_DATA_DIR` and existing Kitchen staff accounts. Kitchen self-service sign-up is disabled in both the interface and account API. Real member orders are verified against the server-saved trainer plan and real trainer order access requires a saved trainer/member link.
+Default local-account mode uses labelled preview sessions/records, separate from real account orders. Preview assignments come from browser journals. Production preview is disabled unless explicitly enabled for a private preview with `FORM_ALLOW_KITCHEN_PREVIEW=1`. For real member accounts use `NEXT_PUBLIC_ACCOUNT_MODE=server` and persistent `FORM_DATA_DIR`. Kitchen opens directly without a sign-in screen in local preview and production. Opening `/kitchen` creates a Kitchen-only, HTTP-only workstation session; local mode uses the preview queue, and production uses live orders and menu records. Production Kitchen access intentionally does not require account authentication. Kitchen self-service sign-up remains disabled; the former access screen is archived in `bin.md` for later restoration. Real member orders are verified against the server-saved trainer plan and real trainer order access requires a saved trainer/member link.
 
 Local preview includes eight labelled menu examples and Load sample orders. Seeding is idempotent and preserves staff edits, progress and genuine orders. Authenticated menus start empty. Fulfilment is gym pickup; pricing, payment processing and delivery are not implemented.
 

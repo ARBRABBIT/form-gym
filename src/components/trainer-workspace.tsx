@@ -106,8 +106,8 @@ const pageTitles: Record<string, string> = {
   session: "Workouts",
   "workout-log": "Workouts",
   baseline: "Baseline check-in",
-  "weekly-feedback": "Weekly feedback",
-  "coach-feedback": "Coaching inbox",
+  "weekly-feedback": "Weekly review",
+  "coach-feedback": "Coach feedback",
   "training-tools": "Workouts",
   "health-body": "Recovery",
   "health-blood": "Blood health",
@@ -334,7 +334,7 @@ export default function TrainerWorkspace(
             </div>
           </Section>
         )}
-        {p.landingAction&&<p className="coach-notice">Choose a member to open {p.landingAction==='nutrition-plan'?'nutrition planning':'their coaching inbox'}.</p>}
+        {p.landingAction&&<p className="coach-notice">Choose a member to open {p.landingAction==='nutrition-plan'?'nutrition planning':'their coach feedback'}.</p>}
         <TrainerHome people={roster} journals={p.account?summaries:Object.fromEntries(roster.map(member=>[member.id,member.id==='alex'?p.data:p.data.memberJournals?.[member.id]||emptyJournal(member)]))} query={query} onChoose={choose} loading={summaryLoading} error={error||summaryError} onRetry={()=>setSummaryRevision(value=>value+1)}/>
 
       </>

@@ -60,3 +60,9 @@
 .member-food-entry-actions .btn.ghost{background:transparent;border-color:transparent;box-shadow:none;padding-inline:8px}
 @media(max-width:480px){.trainer-tool-permission.member-food-entry{padding:20px}.member-food-entry-actions{gap:8px}.member-food-entry-actions .btn{padding-inline:16px}.member-food-entry-actions .btn.ghost{padding-inline:8px}}
 .challenge-grid button:disabled{opacity:1;cursor:default}
+
+/* A quiet context row keeps the member's meal content in focus. */
+.trainer-food-context{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;margin-block:16px;border:1px solid #fff;border-radius:24px;background:radial-gradient(ellipse at 0 0,#e8e2ef99,transparent 75%),radial-gradient(ellipse at 100% 100%,#d9eeea99,transparent 75%),#ffffff60}
+.trainer-food-context>span{min-width:0;font-size:13px;line-height:1.4;color:#667c91}
+.trainer-food-context .btn{flex-shrink:0;min-height:44px;padding:10px 14px;font-size:13px;line-height:1.4;white-space:normal;text-align:center}
+.trainer-food-context .btn svg{flex-shrink:0}

@@ -102,7 +102,7 @@ const nav = [
   { id: "feedback", label: "Coach feedback", icon: Users },
   { id: "inbox", label: "Notifications", icon: Bell },
   { id: "assessment", label: "My assessment", icon: Target },
-  { id: "weekly-check-in", label: "Weekly check-in", icon: CheckCheck },
+  { id: "weekly-check-in", label: "Weekly review", icon: CheckCheck },
   { id: "workout", label: "My workouts", icon: Dumbbell },
   { id: "library", label: "Workout library", icon: LibraryBig },
   { id: "nutrition", label: "Food & nutrition", icon: Leaf },
@@ -110,7 +110,7 @@ const nav = [
   { id: "planner", label: "Monthly planner", icon: CalendarDays },
   { id: "habits", label: "Habit tracker", icon: CheckCheck },
   { id: "challenge", label: "100-day challenge", icon: Flag },
-  { id: "weight", label: "Weight tracker", icon: ChartNoAxesCombined },
+  { id: "weight", label: "Weight history", icon: ChartNoAxesCombined },
   { id: "results", label: "Progress", icon: Activity },
   { id: "review", label: "Monthly review", icon: BookOpen },
 ];
@@ -580,7 +580,7 @@ export default function JournalApp() {
               ? [
                   { id: "trainer", label: "My members", icon: Users },
                   { id: "trainer-nutrition", label: "Nutrition planning", icon: Leaf },
-                  { id: "trainer-feedback", label: "Coaching inbox", icon: Users },
+                  { id: "trainer-feedback", label: "Coach feedback", icon: Users },
                   {
                     id: "trainer-library",
                     label: "Workout library",

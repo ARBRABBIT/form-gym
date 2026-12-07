@@ -1,4 +1,5 @@
 import type {NutritionPlan} from './studio-workflows';
+import {dateKey,formatDate} from './model';
 export const orderStatuses=['Placed','Preparing','Ready','Collected','Cancelled','Unavailable'] as const;
 export type OrderStatus=typeof orderStatuses[number];
 export type KitchenOrderEvent={id:string;orderId:string;at:string;actorId:string;actorName:string;actorRole:'member'|'kitchen';action:'Placed'|'Status changed'|'Estimate updated';fromStatus:OrderStatus|null;toStatus:OrderStatus;reason:string;preparationMinutes?:number};
@@ -15,6 +16,7 @@ export function canMoveOrder(current:OrderStatus,next:OrderStatus,staff:boolean)
 
 export function validPreparationMinutes(value:unknown):value is number{return Number.isInteger(value)&&Number(value)>=1&&Number(value)<=180;}
 export function preparationEstimate(order:KitchenOrder,now=Date.now()){
+ if(order.status==='Placed'&&order.serviceDate&&validServiceDate(order.serviceDate)&&order.serviceDate>dateKey(new Date(now)))return{value:`Scheduled for ${formatDate(order.serviceDate,{day:'numeric',month:'short',year:'numeric'})}`,detail:'Preparation time will appear on the pickup day, once the kitchen starts your order.'};
  if(order.status==='Placed')return{value:'Awaiting kitchen confirmation',detail:'Preparation time will appear once the kitchen starts your order.'};
  if(order.status==='Ready')return{value:'Ready for pickup',detail:'Your meal is ready to collect from the gym kitchen.'};
  if(order.status!=='Preparing')return null;

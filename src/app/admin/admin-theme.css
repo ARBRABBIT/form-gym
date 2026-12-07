@@ -168,3 +168,12 @@ body:has([data-owner-workspace]) .workflow-loading{background:radial-gradient(el
 [data-owner-workspace] .owner-overview-trainers small{display:block;color:#8091a3;font-size:11px;margin-top:5px}
 @media(max-width:1100px){[data-owner-workspace] .owner-overview-range{align-items:flex-start;flex-direction:column}[data-owner-workspace] .owner-overview-trainers>div:last-child{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){[data-owner-workspace] .owner-overview-ledgers{grid-template-columns:minmax(0,1fr);gap:16px}[data-owner-workspace] .owner-overview-section-heading{align-items:flex-start;flex-wrap:wrap}[data-owner-workspace] .owner-overview-dates{width:100%;gap:8px}[data-owner-workspace] .owner-overview-dates label{flex:1}[data-owner-workspace] .owner-overview-dates input{width:100%;padding-inline:10px}[data-owner-workspace] .owner-overview-trainers>div:last-child{grid-template-columns:minmax(0,1fr)}[data-owner-workspace] .owner-overview-glass-label{display:none}[data-owner-workspace] .owner-overview-ledger dd{font-size:23px}[data-owner-workspace] .owner-overview-ledger dt{font-size:12px}[data-owner-workspace] .owner-connected-overview .owner-connected-toolbar{align-items:flex-start}}
+
+[data-owner-workspace] .owner-member-sections{flex-wrap:nowrap;padding:4px 0}
+[data-owner-workspace] .owner-member-primary>button,[data-owner-workspace] .owner-member-more{flex-shrink:0}
+[data-owner-workspace] .owner-member-primary{display:flex;gap:8px;min-width:0;overflow-x:auto;padding:4px 0}
+[data-owner-workspace] .owner-member-more{position:relative}
+[data-owner-workspace] .owner-member-more>svg{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:#40566c}
+[data-owner-workspace] .owner-member-more select{appearance:none;font:500 13px/1.4 var(--font-urbanist),sans-serif;min-height:44px;max-width:200px;padding:10px 32px 10px 16px;border:1px solid #fff;background-color:#ffffff65;color:#40566c;border-radius:999px}
+[data-owner-workspace] .owner-member-more select[aria-current=page]{background-color:#fff;box-shadow:inset 0 1px 2px #fff}
+[data-owner-workspace] .owner-member-more select:focus-visible{outline:2px solid #40566c;outline-offset:2px}

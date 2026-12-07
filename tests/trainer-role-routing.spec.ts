@@ -12,11 +12,11 @@ const choose=(page:Page)=>page.getByRole('region',{name:'My members',exact:true}
 test('trainer opening a member nutrition link first chooses a member',async({page})=>{
  await enter(page,'trainer','meal-plan');await expect(page).toHaveURL(/#trainer-nutrition$/);
  await expect(page.getByRole('region',{name:'My members',exact:true})).toBeVisible();await expect(page.getByRole('heading',{name:'Your nutrition plan.',exact:true})).toHaveCount(0);
- await choose(page);await expect(page.getByRole('heading',{name:'Member nutrition plan',exact:true})).toBeVisible();await expect(page.getByText('Selected member targets',{exact:true})).toBeVisible();await expect(page.getByText('Trainer root journal must not appear',{exact:true})).toHaveCount(0);
+ await choose(page);await expect(page.getByRole('heading',{name:'Nutrition plan',exact:true})).toBeVisible();await expect(page.getByText('Selected member targets',{exact:true})).toBeVisible();await expect(page.getByText('Trainer root journal must not appear',{exact:true})).toHaveCount(0);
 });
 test('trainer hash links retain the selected member and open equivalent trainer destinations',async({page})=>{
  await enter(page);await choose(page);
- await page.evaluate(()=>{location.hash='meal-plan';});await expect(page).toHaveURL(/#trainer-nutrition$/);await expect(page.getByRole('heading',{name:'Member nutrition plan',exact:true})).toBeVisible();await expect(page.getByText('Selected member targets',{exact:true})).toBeVisible();
+ await page.evaluate(()=>{location.hash='meal-plan';});await expect(page).toHaveURL(/#trainer-nutrition$/);await expect(page.getByRole('heading',{name:'Nutrition plan',exact:true})).toBeVisible();await expect(page.getByText('Selected member targets',{exact:true})).toBeVisible();
  for(const hash of ['feedback','inbox']){await page.evaluate(hash=>{location.hash=hash;},hash);await expect(page).toHaveURL(/#trainer-feedback$/);await expect(page.getByRole('heading',{name:'Feedback for Route Member',exact:true})).toBeVisible();await expect(page.getByLabel('Coach feedback',{exact:true})).toBeVisible();}
  await page.evaluate(()=>{location.hash='meal-plan';});await expect(page.getByText('Selected member targets',{exact:true})).toBeVisible();await expect(page.getByRole('region',{name:'My members',exact:true})).toHaveCount(0);
 });

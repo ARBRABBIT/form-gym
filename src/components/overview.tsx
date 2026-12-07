@@ -364,7 +364,7 @@ export default function Dashboard({
             <h2>In your journal</h2>
             {[
               { label: "Starting point & results", id: "results" },
-              { label: "Weight tracker", id: "weight" },
+              { label: "Weight history", id: "weight" },
               { label: "Monthly review", id: "review" },
             ].map((l) => (
               <button key={l.id} onClick={() => navigate(l.id)}>

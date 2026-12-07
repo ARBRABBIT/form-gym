@@ -130,18 +130,20 @@ export function PageHeading({
   title,
   description,
   back,
+  backLabel = "Back to overview",
   action,
 }: {
   title: string;
   description?: string;
   back?: () => void;
+  backLabel?: string;
   action?: ReactNode;
 }) {
   return (
     <div className="page-heading">
       {back && (
         <button className="back-link" onClick={back}>
-          <ArrowLeft size={16} /> Back to overview
+          <ArrowLeft size={16} /> {backLabel}
         </button>
       )}
       <div className="heading-line">

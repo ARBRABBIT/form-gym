@@ -24,11 +24,11 @@ test('member can book, waitlist, cancel, use a QR preview pass and read notifica
 test('trainer targets and feedback reach the member view while sharing remains member-controlled',async({page})=>{
  await member(page);await page.getByRole('tab',{name:'Trainer view'}).click();await memberNav(page,'Nutrition planning');await page.getByRole('button',{name:'Assign nutrition plan'}).click();
  await page.getByLabel('Calories (kcal)',{exact:true}).fill('2100');await page.getByLabel('Protein (g)',{exact:true}).fill('140');await page.getByLabel('Carbs (g)',{exact:true}).fill('220');await page.getByLabel('Fat (g)',{exact:true}).fill('60');await page.getByLabel('Breakfast guidance').fill('Oats, curd and fruit.');await page.getByRole('button',{name:'Save nutrition plan'}).click();
- await memberNav(page,'Coaching inbox');await page.getByLabel('Coach feedback',{exact:true}).fill('Strong session. Keep the next set controlled.');await page.getByRole('button',{name:'Send feedback',exact:true}).click();
+ await memberNav(page,'Coach feedback');await page.getByLabel('Coach feedback',{exact:true}).fill('Strong session. Keep the next set controlled.');await page.getByRole('button',{name:'Send feedback',exact:true}).click();
  await page.getByRole('tab',{name:'Member view'}).click();await memberNav(page,'My nutrition plan');await expect(page.getByText('Oats, curd and fruit.')).toBeVisible();await page.getByRole('switch',{name:'Share nutrition summaries with my gym'}).check();await expect(page.getByRole('switch',{name:'Share meal entries with my assigned coach'})).toHaveCount(0);
  await memberNav(page,'Food & nutrition');await expect(page.locator('.goal-comparison')).toContainText('2100 kcal');
  await memberNav(page,'Coach feedback');await expect(page.getByText('Strong session. Keep the next set controlled.',{exact:true})).toBeVisible();await page.getByLabel('Your reply').fill('Thanks, I will slow down the lowering phase.');await page.getByRole('button',{name:'Send reply'}).click();
- await page.getByRole('tab',{name:'Trainer view'}).click();await memberNav(page,'Coaching inbox');await expect(page.getByText('Thanks, I will slow down the lowering phase.',{exact:true})).toBeVisible();
+ await page.getByRole('tab',{name:'Trainer view'}).click();await memberNav(page,'Coach feedback');await expect(page.getByText('Thanks, I will slow down the lowering phase.',{exact:true})).toBeVisible();
 });
 test('owner imports valid CSV rows, edits a profile and archives without losing the record',async({page})=>{
  await page.goto('/admin');await ownerNav(page,'Members');await page.getByRole('button',{name:'Import members from CSV'}).click();

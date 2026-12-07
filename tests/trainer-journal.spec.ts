@@ -11,7 +11,7 @@ async function selectMemberSection(page: Page, label: string) {
     name: "Member sections",
     exact: true,
   });
-  if(name==='Coaching inbox')await nav.getByRole('button',{name:'Feedback',exact:true}).click();
+  if(name==='Coach feedback')await nav.getByRole('button',{name:'Feedback',exact:true}).click();
   else if(name==='Assessment'){
     await nav.getByRole('button',{name:'Overview',exact:true}).click();
     await page.getByRole('button',{name:/^(View assessment|Assessment details)$/}).click();
@@ -132,18 +132,18 @@ test("trainer coaching messages stay separate between sample members", async ({
   await expect(
     page.getByRole("article", { name: "Overall body", exact: true }),
   ).toBeVisible();
-  await selectMemberSection(page, "Coaching inbox");
+  await selectMemberSection(page, "Coach feedback");
   await page.getByLabel("Coach feedback", { exact: true }).fill("Shared coach goal");
   await page.getByRole("button",{name:"Send feedback",exact:true}).click();
   await returnToMembers(page);
   await page.getByRole("button", { name: /MI Meera Iyer/ }).click();
-  await selectMemberSection(page, "Coaching inbox");
+  await selectMemberSection(page, "Coach feedback");
   await expect(page.getByText("Shared coach goal",{exact:true})).toHaveCount(0);
   await page.getByLabel("Coach feedback", { exact: true }).fill("Meera only");
   await page.getByRole("button",{name:"Send feedback",exact:true}).click();
   await returnToMembers(page);
   await page.getByRole("button", { name: /AS Arjun Sharma/ }).click();
-  await selectMemberSection(page, "Coaching inbox");
+  await selectMemberSection(page, "Coach feedback");
   await expect(page.getByText("Shared coach goal",{exact:true})).toBeVisible();
   await expect(page.getByText("Meera only",{exact:true})).toHaveCount(0);
 });
@@ -212,8 +212,8 @@ test("trainer has health, food, progress and essential coaching navigation on ph
 
   for (const [label, heading] of [
     ["Food & nutrition", "Daily nutrition totals"],
-    ["Progress", "Weekly transformation"],
-    ["Coaching inbox", "Coaching inbox"],
+    ["Progress", "Transformation check-ins"],
+    ["Coach feedback", "Coach feedback"],
   ]) {
     await selectMemberSection(page, label);
     await expect(
@@ -234,7 +234,7 @@ test("trainer has health, food, progress and essential coaching navigation on ph
     "Body & health",
     "Progress",
     "Assessment",
-    "Coaching inbox",
+    "Coach feedback",
     "Food & nutrition",
     "Workouts",
   ]) {
@@ -299,7 +299,7 @@ test("five tabs, shared date selector and detail Back preserve member context", 
   await expect(calendar).toHaveAttribute("data-date", previousDate!);
   await nav.getByRole('button',{name:'Feedback',exact:true}).click();
   await expect(
-    page.getByRole("heading", { name: "Coaching inbox", exact: true }),
+    page.getByRole("heading", { name: "Coach feedback", exact: true }),
   ).toBeVisible();
   await expect(calendar).toHaveAttribute("data-date", previousDate!);
   await page.getByRole("button", { name: "Back to Overview", exact: true }).click();
@@ -359,12 +359,12 @@ test("five tabs, shared date selector and detail Back preserve member context", 
   ).toBeVisible();
 });
 
-test('Feedback icon opens the member inbox directly and protects unsaved workout drafts',async({page})=>{
+test('Feedback icon opens Coach feedback directly and protects unsaved workout drafts',async({page})=>{
  await page.clock.setFixedTime(new Date('2026-12-01T06:30:00Z'));await page.goto('/');await page.getByRole('button',{name:'Log in',exact:true}).click();await page.getByRole('group',{name:'Choose workspace'}).getByRole('button',{name:'Trainer',exact:true}).click();await page.getByRole('button',{name:'Explore the sample journal'}).click();await page.getByRole('button',{name:/AS Arjun Sharma/}).click();
  const nav=page.getByRole('navigation',{name:'Member sections',exact:true}),feedback=nav.getByRole('button',{name:'Feedback',exact:true}),date=page.getByRole('button',{name:'Member journal date',exact:true});const selectedDate=await date.getAttribute('data-date');
  await expect(nav.getByRole('button')).toHaveCount(5);await expect(nav.getByRole('button',{name:'More',exact:true})).toHaveCount(0);await expect(nav.getByRole('button',{name:'Assessment',exact:true})).toHaveCount(0);await expect(feedback).not.toHaveAttribute('aria-haspopup','dialog');await expect(feedback.locator('svg')).toHaveCount(1);await feedback.screenshot({path:'/tmp/trainer-feedback-button.png'});
- await feedback.click();await expect(page.getByRole('heading',{name:'Coaching inbox',exact:true})).toBeVisible();await expect(page.getByLabel('Coach feedback',{exact:true})).toBeVisible();await expect(feedback).toHaveAttribute('aria-current','page');await expect(page.getByRole('dialog',{name:'More member tools',exact:true})).toHaveCount(0);await expect(date).toHaveAttribute('data-date',selectedDate!);await expect(page.getByRole('heading',{name:'Feedback for Arjun Sharma',exact:true})).toBeVisible();
- await nav.getByRole('button',{name:'Workouts',exact:true}).click();await page.getByRole('button',{name:'Edit assignment',exact:true}).click();await page.getByRole('combobox',{name:'Muscle Group',exact:true}).fill('Unsaved feedback navigation draft');await feedback.click();const guard=page.getByRole('dialog',{name:'Discard unsaved changes?',exact:true});await guard.getByRole('button',{name:'Keep editing',exact:true}).click();await expect(page.getByRole('combobox',{name:'Muscle Group',exact:true})).toHaveValue('Unsaved feedback navigation draft');await feedback.click();await guard.getByRole('button',{name:'Discard changes',exact:true}).click();await expect(feedback).toHaveAttribute('aria-current','page');await expect(page.getByRole('heading',{name:'Coaching inbox',exact:true})).toBeVisible();
+ await feedback.click();await expect(page.getByRole('heading',{name:'Coach feedback',exact:true})).toBeVisible();await expect(page.getByLabel('Coach feedback',{exact:true})).toBeVisible();await expect(feedback).toHaveAttribute('aria-current','page');await expect(page.getByRole('dialog',{name:'More member tools',exact:true})).toHaveCount(0);await expect(date).toHaveAttribute('data-date',selectedDate!);await expect(page.getByRole('heading',{name:'Feedback for Arjun Sharma',exact:true})).toBeVisible();
+ await nav.getByRole('button',{name:'Workouts',exact:true}).click();await page.getByRole('button',{name:'Edit assignment',exact:true}).click();await page.getByRole('combobox',{name:'Muscle Group',exact:true}).fill('Unsaved feedback navigation draft');await feedback.click();const guard=page.getByRole('dialog',{name:'Discard unsaved changes?',exact:true});await guard.getByRole('button',{name:'Keep editing',exact:true}).click();await expect(page.getByRole('combobox',{name:'Muscle Group',exact:true})).toHaveValue('Unsaved feedback navigation draft');await feedback.click();await guard.getByRole('button',{name:'Discard changes',exact:true}).click();await expect(feedback).toHaveAttribute('aria-current','page');await expect(page.getByRole('heading',{name:'Coach feedback',exact:true})).toBeVisible();
  for(const width of [320,390,760,1440]){await page.setViewportSize({width,height:900});await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);const bounds=await feedback.boundingBox();expect(bounds!.width).toBeGreaterThanOrEqual(44);expect(bounds!.height).toBeGreaterThanOrEqual(44);}
 });
 

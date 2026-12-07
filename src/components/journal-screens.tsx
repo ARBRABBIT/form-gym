@@ -740,7 +740,7 @@ export function NutritionScreen(
             description="Meals, nutrition totals and assigned targets."
             back={back(p)}
           />
-          {p.trainerMode&&<section className="trainer-tool-permission" aria-label="Food diary permissions"><h2>Member food diary</h2><p>Add and update this member’s meals here. Assigned nutrition targets are managed separately.</p><Button variant="secondary" onClick={()=>p.navigate('nutrition-plan')}>{workspace(data).nutritionPlans.alex?'Edit nutrition plan':'Assign nutrition plan'}</Button></section>}
+          {p.trainerMode&&<section className="trainer-food-context" aria-label="Food diary actions"><span>Meal diary</span><Button variant="secondary" onClick={()=>p.navigate('nutrition-plan')}>{workspace(data).nutritionPlans.alex?'Edit nutrition plan':'Assign nutrition plan'}<ArrowRight size={16}/></Button></section>}
           {!p.trainerMode&&<section className="trainer-tool-permission member-food-entry" aria-label="Food diary permissions"><div className="member-food-entry-heading"><h2>Your food diary</h2><span>Read-only</span></div><p>Meals and nutrition, updated by your trainer.</p><div className="member-food-entry-actions"><Button variant="secondary" onClick={()=>p.navigate('kitchen-menu')}>Browse kitchen menu</Button><Button variant="ghost" onClick={()=>p.navigate('meal-plan')}>Assigned meals</Button></div></section>}
           <div className="month-control">
             <Field

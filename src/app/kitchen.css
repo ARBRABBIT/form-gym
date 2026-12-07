@@ -75,3 +75,123 @@
 .kitchen-orders-browser .workflow-row>strong{min-width:0;overflow-wrap:anywhere}
 .kitchen-orders-browser article>.workflow-row{flex-wrap:wrap;gap:12px}
 .kitchen-orders-browser .btn{white-space:normal;max-width:100%}
+
+/* Staff console: compact operational hierarchy in the existing Form glass system. */
+.kitchen-console{padding-top:24px}
+.kitchen-console .kitchen-header{margin-bottom:20px}
+.kitchen-console .kitchen-wordmark{font-size:38px}
+.kitchen-console .kitchen-brand>span:last-child{font-size:16px}
+.kitchen-console .kitchen-connection{display:flex;align-items:center;gap:6px;font-size:12px;color:#667c91}
+.kitchen-console .kitchen-connection i{width:6px;height:6px;border-radius:50%;background:#416e74}
+.kitchen-console .kitchen-workspace-tabs{width:fit-content;margin-bottom:20px;padding:4px}
+.kitchen-console .kitchen-workspace-tabs button{min-width:110px;padding:10px 24px}
+.kitchen-console .kitchen-service-strip{padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:24px;border-radius:28px}
+.kitchen-console .kitchen-service-heading{min-width:0}
+.kitchen-console .kitchen-service-heading .kitchen-eyebrow{font-size:10px;letter-spacing:1.5px;color:#ffffffb3}
+.kitchen-console .kitchen-service-heading h1{font-size:26px;line-height:1.2;margin:6px 0 0;letter-spacing:-.6px;color:#fff}
+.kitchen-console .kitchen-service-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));min-width:360px;gap:12px}
+.kitchen-console .kitchen-service-counts button{display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;gap:4px 10px;min-height:76px;min-width:0;padding:8px 16px;border:1px solid #ffffff40;background:#ffffff0d;border-radius:20px;color:#fff;font:inherit;cursor:pointer}
+.kitchen-console .kitchen-service-counts strong{font:400 34px/1 var(--font-roboto-condensed),sans-serif;font-variant-numeric:tabular-nums}
+.kitchen-console .kitchen-service-counts button>span{grid-column:1/-1;font-size:11px;text-align:center;color:#ffffffcf}
+.kitchen-console .kitchen-queue{margin-top:24px}
+.kitchen-console .kitchen-console-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.kitchen-console .kitchen-console-heading h1,.kitchen-console .kitchen-console-heading h2{font-size:26px;line-height:1.2;letter-spacing:-.6px;margin:0 0 4px}
+.kitchen-console .kitchen-console-heading h2>span{font:400 18px var(--font-roboto-condensed),sans-serif;color:#667c91;margin-left:10px}
+.kitchen-console .kitchen-sync{font-size:11px;margin:0;display:block}
+.kitchen-console .kitchen-console-utilities{display:flex;align-items:center;gap:8px}
+.kitchen-console .kitchen-console-utilities .btn{min-height:44px;padding:10px 14px;font-size:12px}
+.kitchen-console .kitchen-console-utilities .btn.ghost{padding-inline:8px}
+.kitchen-console .kitchen-icon-button{display:grid;place-items:center;min-width:44px;width:44px;height:44px;padding:0;background:#ffffff80;border:1px solid #fff;border-radius:50%;color:#40566c;cursor:pointer;box-shadow:inset 0 1px 3px #fff}
+.kitchen-console .kitchen-console-search{display:flex;gap:12px;align-items:center;margin-bottom:16px;min-width:0}
+.kitchen-console .kitchen-search{display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:48px;padding:0 16px;border:1px solid #fff;border-radius:999px;background:#ffffff80;box-shadow:inset 0 1px 3px #fff;color:#667c91}
+.kitchen-console .kitchen-search>svg{flex-shrink:0}
+.kitchen-console .kitchen-search input{background:transparent;border:0;outline:0;padding:12px 0;min-width:0;width:100%;font-size:14px;color:#40566c}
+.kitchen-console .kitchen-search:focus-within{outline:2px solid #40566c;outline-offset:3px}
+.kitchen-console .kitchen-pickup-filter{min-width:0;flex:0 0 auto}
+.kitchen-console .kitchen-pickup-filter select{max-width:150px;min-height:48px;border:1px solid #fff;border-radius:999px;padding:10px 30px 10px 14px;background-color:#ffffff80;color:#40566c;font:13px var(--font-urbanist),sans-serif}
+.kitchen-console .kitchen-status-tabs,.kitchen-console .kitchen-menu-categories{width:100%;padding:4px;gap:4px;margin-bottom:20px}
+.kitchen-console .kitchen-status-tabs button,.kitchen-console .kitchen-menu-categories button{padding:8px 16px;min-height:44px;font-size:13px;display:flex;align-items:center;gap:8px}
+.kitchen-console .kitchen-status-tabs button>span{font:400 14px var(--font-roboto-condensed),sans-serif;opacity:.7}
+.kitchen-console .kitchen-order-grid,.kitchen-console .kitchen-recipe-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.kitchen-console .kitchen-ticket-card{padding:20px;border-radius:28px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.kitchen-console .kitchen-ticket-card header{gap:12px}
+.kitchen-console .kitchen-ticket{font-size:13px;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+.kitchen-console .kitchen-ticket-sample{font:10px var(--font-urbanist),sans-serif;letter-spacing:0;color:#667c91}
+.kitchen-console .kitchen-ticket-card .workflow-badge{font-size:12px;padding:5px 10px;color:#40566c}
+.kitchen-console .kitchen-ticket-person{min-width:0;display:flex;align-items:center;gap:8px;font-size:12px;color:#667c91}
+.kitchen-console .kitchen-person-avatar{display:grid;place-items:center;width:28px;height:28px;flex-shrink:0;border:1px solid #fff;border-radius:50%;background:#ffffff65;font-size:10px;color:#40566c}
+.kitchen-console .kitchen-ticket-card .kitchen-order-title{margin:0;align-items:flex-start;gap:12px}
+.kitchen-console .kitchen-ticket-card h3{font-size:21px;line-height:1.3;letter-spacing:-.5px;margin:0;min-width:0;overflow-wrap:anywhere}
+.kitchen-console .kitchen-ticket-quantity{font:400 28px/1 var(--font-roboto-condensed),sans-serif;color:#40566c;white-space:nowrap;flex-shrink:0}
+.kitchen-console .kitchen-ticket-meta{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-size:11px;color:#667c91}
+.kitchen-console .kitchen-ticket-meta>span{display:flex;align-items:center;gap:5px}
+.kitchen-console .kitchen-ticket-choices{display:flex;flex-wrap:wrap;gap:6px}
+.kitchen-console .kitchen-ticket-choices>span{font-size:11px;line-height:1.4;padding:5px 9px;border:1px solid #ffffffc0;border-radius:999px;background:#ffffff50;color:#40566c;overflow-wrap:anywhere;max-width:100%}
+.kitchen-console .kitchen-ticket-note{display:flex;align-items:flex-start;gap:8px;border:1px solid #ffffffc0;border-radius:16px;background:#ffffff60;padding:10px 12px}
+.kitchen-console .kitchen-ticket-note>svg{flex-shrink:0;margin-top:2px}
+.kitchen-console .kitchen-ticket-note p{margin:0;font-size:12px;line-height:1.5;overflow-wrap:anywhere;min-width:0}
+.kitchen-console .kitchen-ticket-note p>span{display:block;font-size:10px;color:#667c91;margin-bottom:2px}
+.kitchen-console .kitchen-ticket-eta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:12px;color:#40566c}
+.kitchen-console .kitchen-ticket-eta strong{font-weight:500}
+.kitchen-console .kitchen-ticket-eta>span{font-size:11px;color:#667c91;margin-left:auto}
+.kitchen-console .kitchen-ticket-card .kitchen-ticket-footer{display:flex;align-items:center;gap:8px;margin:0;padding-top:4px}
+.kitchen-console .kitchen-ticket-footer .btn{flex:1;min-width:0;min-height:44px;padding:10px 12px;font-size:13px;white-space:normal}
+.kitchen-console .kitchen-ticket-details{display:flex;align-items:center;justify-content:center;gap:2px;min-height:44px;min-width:44px;padding:8px 10px;border:1px solid #fff;border-radius:999px;background:#ffffff65;color:#40566c;font:12px var(--font-urbanist),sans-serif;cursor:pointer}
+.kitchen-console .kitchen-ticket-complete{flex:1;font-size:12px;color:#667c91}
+.kitchen-console .kitchen-empty{padding:28px 20px;margin-top:16px}
+.kitchen-console .kitchen-empty h3{font-size:22px;margin:12px 0 8px}
+.kitchen-console .kitchen-empty p{font-size:13px;margin:0 0 12px}
+.kitchen-console button:focus-visible,.kitchen-console select:focus-visible{outline:2px solid #40566c;outline-offset:3px}
+.kitchen-console .kitchen-recipe-card{padding:20px;gap:12px}
+.kitchen-console .kitchen-recipe-category{min-width:0;flex:1;overflow-wrap:anywhere;display:flex;align-items:center;gap:8px;font-size:11px;color:#667c91}
+.kitchen-console .kitchen-recipe-glyph{display:grid;place-items:center;width:40px;height:40px;border:1px solid #fff;border-radius:50%;background:#ffffff70;color:#40566c;flex-shrink:0}
+.kitchen-console .kitchen-availability-switch{flex-shrink:0;display:flex;align-items:center;gap:6px;border:0;background:transparent;padding:0;min-height:44px;color:#40566c;cursor:pointer}
+.kitchen-console .kitchen-availability-switch>span{display:grid;place-items:center;width:30px;height:20px;border:1px solid #fff;border-radius:999px;background:#ffffff80;color:transparent;box-shadow:inset 0 1px 2px #fff}
+.kitchen-console .kitchen-availability-switch[aria-checked=true]>span{background:#416e74;color:#fff}
+.kitchen-console .kitchen-availability-switch small{font-size:10px}
+.kitchen-console .kitchen-recipe-card h3{font-size:21px;line-height:1.3;letter-spacing:-.5px;overflow-wrap:anywhere}
+.kitchen-console .kitchen-recipe-hint{font-size:11px;color:#667c91}
+.kitchen-console .kitchen-recipe-details{font-size:12px;line-height:1.6;border-top:1px solid #ffffff90}
+.kitchen-console .kitchen-recipe-details summary{min-height:44px;cursor:pointer;padding-block:12px;color:#40566c}
+.kitchen-console .kitchen-recipe-details p{font-size:12px;margin:0 0 12px;overflow-wrap:anywhere}
+.kitchen-console .kitchen-recipe-details strong{font-weight:500}
+.kitchen-console .kitchen-recipe-details small{display:inline;font-size:10px}
+.kitchen-console .kitchen-recipe-card footer{margin:0;padding:0;gap:12px}
+.kitchen-console .kitchen-recipe-card footer>span{font-size:10px;color:#667c91}
+.kitchen-console .kitchen-recipe-card .kitchen-recipe-edit{padding:10px 20px;min-height:44px;font-size:13px;min-width:72px}
+.kitchen-order-detail-sheet .kitchen-detail-heading h3{font:400 24px/1.3 var(--font-urbanist),sans-serif;letter-spacing:-.5px;margin:16px 0 8px;color:#40566c}
+.kitchen-order-detail-sheet .kitchen-detail-heading p{font-size:14px;color:#667c91}
+.kitchen-order-detail-sheet .kitchen-detail-meta{display:grid;gap:0;margin:20px 0}
+.kitchen-order-detail-sheet .kitchen-detail-meta>div{display:flex;gap:16px;justify-content:space-between;padding:10px 0;border-bottom:1px solid #ffffff90;font-size:12px;color:#667c91}
+.kitchen-order-detail-sheet .kitchen-detail-meta dd{margin:0;text-align:right;color:#40566c}
+.kitchen-order-detail-sheet .kitchen-recipe-description{white-space:pre-wrap;font-size:14px;line-height:1.65;color:#40566c}
+.kitchen-order-detail-sheet section>h3{font-size:16px;font-weight:500;color:#40566c}
+.kitchen-order-detail-sheet .workflow-actions{margin-top:24px}
+@media(max-width:1100px){.kitchen-console .kitchen-order-grid,.kitchen-console .kitchen-recipe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ .kitchen-console{padding:20px 16px 40px}
+ .kitchen-console .kitchen-service-strip{padding:16px;gap:12px;display:block}
+ .kitchen-console .kitchen-service-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+ .kitchen-console .kitchen-service-heading h1{font-size:20px;margin:0}
+ .kitchen-console .kitchen-service-heading .kitchen-eyebrow{font-size:9px;letter-spacing:1px}
+ .kitchen-console .kitchen-service-counts{min-width:0;gap:8px}
+ .kitchen-console .kitchen-service-counts button{min-height:64px;padding:8px;gap:2px 6px;border-radius:16px}
+ .kitchen-console .kitchen-service-counts strong{font-size:28px}
+ .kitchen-console .kitchen-service-counts button>span{font-size:10px}
+ .kitchen-console .kitchen-service-counts button>svg{width:16px;height:16px}
+ .kitchen-console .kitchen-workspace-tabs{width:100%}
+ .kitchen-console .kitchen-workspace-tabs button{flex:1;min-width:0}
+ .kitchen-console .kitchen-console-heading h1,.kitchen-console .kitchen-console-heading h2{font-size:24px}
+ .kitchen-console .kitchen-console-search{gap:8px}
+ .kitchen-console .kitchen-search{padding-inline:12px;gap:8px}
+ .kitchen-console .kitchen-search input{font-size:13px}
+ .kitchen-console .kitchen-pickup-filter select{max-width:130px;font-size:12px;padding-left:12px}
+ .kitchen-console .kitchen-status-tabs button,.kitchen-console .kitchen-menu-categories button{padding-inline:14px;gap:6px;font-size:12px}
+ .kitchen-console .kitchen-order-grid,.kitchen-console .kitchen-recipe-grid{grid-template-columns:minmax(0,1fr)}
+ .kitchen-console .kitchen-ticket-card{padding:18px}
+ .kitchen-console .kitchen-ticket-footer .btn{min-height:44px}
+ .kitchen-console .kitchen-console-utilities .btn{font-size:11px;padding:10px 12px}
+}
+@media(prefers-reduced-motion:reduce){.kitchen-console *{scroll-behavior:auto}}
+
+.kitchen-console .kitchen-ticket-person>span:last-child{min-width:0;overflow-wrap:anywhere}

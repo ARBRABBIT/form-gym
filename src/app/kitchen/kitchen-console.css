@@ -1,0 +1,408 @@
+/* Kitchen staff composition; shared member ordering surfaces are unchanged. */
+.kitchen-app.kitchen-console{position:relative;padding-top:28px;max-width:1520px}
+.kitchen-app.kitchen-console .kitchen-header{min-height:48px;margin-bottom:32px}
+.kitchen-app.kitchen-console .kitchen-wordmark{font-size:38px}
+.kitchen-app.kitchen-console .kitchen-connection{min-height:36px;padding:8px 14px;border:1px solid #fff;border-radius:999px;background:#ffffff80;color:#40566c}
+.kitchen-app.kitchen-console .kitchen-workspace-tabs{position:absolute;left:50%;top:28px;transform:translateX(-50%);margin:0;padding:4px;background:radial-gradient(ellipse at 0 0,#e0d5eb,transparent 80%),#dcebe7}
+.kitchen-app.kitchen-console .kitchen-workspace-tabs button{min-width:112px;min-height:44px;padding:10px 24px;font-size:14px;transition:background .18s,box-shadow .18s}
+.kitchen-app.kitchen-console .kitchen-workspace-tabs button[aria-pressed=true]{color:#40566c;background:#fff;box-shadow:inset 0 1px 4px #fff,0 4px 12px #40566c12}
+.kitchen-app.kitchen-console .kitchen-service-overview{display:grid;grid-template-columns:minmax(180px,1fr) 168px minmax(330px,1.1fr);align-items:center;gap:32px;padding:24px 32px;min-height:216px;border-radius:28px;background:radial-gradient(ellipse 70% 110% at 48% 65%,#240a24,transparent 84%),radial-gradient(ellipse 100% 70% at 3% 0%,#c33583,transparent 88%),radial-gradient(ellipse 75% 100% at 100% 100%,#cb0b66,transparent 90%),#790846;box-shadow:inset 0 0 8px 3px #ffffffeb,inset 0 0 24px 8px #ffffff85,inset 0 0 40px 12px #ffffff38}
+.kitchen-app.kitchen-console .kitchen-service-title{min-width:0}
+.kitchen-app.kitchen-console .kitchen-service-title .kitchen-eyebrow{color:#ffffffb3;font-size:10px;letter-spacing:1.8px}
+.kitchen-app.kitchen-console .kitchen-service-title h1{margin:12px 0;font-size:clamp(28px,3vw,40px);line-height:1.08;letter-spacing:-1.3px;color:#fff}
+.kitchen-app.kitchen-console .kitchen-service-title p{margin:0;color:#ffffffcf;font-size:13px}
+.kitchen-app.kitchen-console .kitchen-service-dial{position:relative;aspect-ratio:1;width:168px;isolation:isolate}
+.kitchen-app.kitchen-console .kitchen-service-dial svg{display:block;width:100%;height:100%;overflow:visible}
+.kitchen-app.kitchen-console .kitchen-dial-track{fill:none;stroke:#ffffff24;stroke-width:8}
+.kitchen-app.kitchen-console .kitchen-dial-segment{fill:none;stroke-width:8;stroke-linecap:round}
+.kitchen-app.kitchen-console .kitchen-dial-placed{stroke:#e0d5eb}
+.kitchen-app.kitchen-console .kitchen-dial-preparing{stroke:#edb47d}
+.kitchen-app.kitchen-console .kitchen-dial-ready{stroke:#a8d7cb}
+.kitchen-app.kitchen-console .kitchen-dial-core{fill:#ffffff0d;stroke:#ffffff50;stroke-width:.75}
+.kitchen-app.kitchen-console .kitchen-service-dial>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff}
+.kitchen-app.kitchen-console .kitchen-service-dial strong{font:400 52px/.95 var(--font-roboto-condensed),sans-serif;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.kitchen-app.kitchen-console .kitchen-service-dial span{font-size:11px;color:#ffffffcf}
+.kitchen-app.kitchen-console .kitchen-service-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-width:0}
+.kitchen-app.kitchen-console .kitchen-service-counts button{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:16px;padding:16px;min-height:116px;min-width:0;border:1px solid #ffffff50;border-radius:24px;background:#ffffff0d;box-shadow:inset 0 1px 4px #ffffff30;color:#fff;font:inherit;transition:background .18s,border-color .18s;cursor:pointer}
+.kitchen-app.kitchen-console .kitchen-service-counts button:hover,.kitchen-app.kitchen-console .kitchen-service-counts button[aria-pressed=true]{background:#ffffff24;border-color:#ffffffc0;box-shadow:inset 0 1px 8px #ffffff40}
+.kitchen-app.kitchen-console .kitchen-service-counts .kitchen-service-state{display:flex;align-items:center;gap:6px;font-size:12px;color:#ffffffdf;white-space:nowrap}
+.kitchen-app.kitchen-console .kitchen-service-counts strong{font:400 34px/1 var(--font-roboto-condensed),sans-serif;font-variant-numeric:tabular-nums}
+.kitchen-app.kitchen-console .kitchen-queue{margin-top:28px}
+.kitchen-app.kitchen-console .kitchen-console-heading{margin-bottom:20px}
+.kitchen-app.kitchen-console .kitchen-console-heading h2{font-size:30px;letter-spacing:-.8px}
+.kitchen-app.kitchen-console .kitchen-console-heading h2>span{margin-left:12px;padding:4px 9px;border:1px solid #fff;background:#ffffff65;border-radius:999px;font-size:16px;vertical-align:middle}
+.kitchen-app.kitchen-console .kitchen-sync{font-size:12px;margin-top:6px}
+.kitchen-app.kitchen-console .kitchen-console-search{margin-bottom:16px;gap:12px}
+.kitchen-app.kitchen-console .kitchen-search{min-height:52px;padding:0 18px;box-shadow:inset 0 1px 5px #fff;background:#ffffff90}
+.kitchen-app.kitchen-console .kitchen-search input{font-size:14px}
+.kitchen-app.kitchen-console .kitchen-pickup-filter select{min-height:52px;max-width:160px;font-size:13px}
+.kitchen-app.kitchen-console .kitchen-status-tabs{width:fit-content;max-width:100%;margin-bottom:24px;padding:4px;background:radial-gradient(ellipse at 0 0,#e0d5eb80,transparent 80%),#ffffff70}
+.kitchen-app.kitchen-console .kitchen-status-tabs button{padding:10px 20px;font-size:13px}
+.kitchen-app.kitchen-console .kitchen-status-tabs button[aria-pressed=true]{background:#fff;box-shadow:inset 0 1px 4px #fff,0 3px 10px #40566c10}
+.kitchen-app.kitchen-console .kitchen-order-grid{gap:20px;align-items:start}
+.kitchen-app.kitchen-console .kitchen-live-board{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.kitchen-app.kitchen-console .kitchen-board-lane{min-width:0;padding:0 0 16px}
+.kitchen-app.kitchen-console .kitchen-lane-heading{display:flex;align-items:center;gap:8px;margin:0 4px 16px;padding:0 0 12px;border-bottom:1px solid #40566c24}
+.kitchen-app.kitchen-console .kitchen-lane-heading:before{content:'';width:7px;height:7px;border-radius:50%;background:#e0d5eb}
+.kitchen-app.kitchen-console .kitchen-lane-preparing .kitchen-lane-heading:before{background:#edb47d}
+.kitchen-app.kitchen-console .kitchen-lane-ready .kitchen-lane-heading:before{background:#a8d7cb}
+.kitchen-app.kitchen-console .kitchen-lane-heading h3{font-size:16px;letter-spacing:-.3px;margin:0}
+.kitchen-app.kitchen-console .kitchen-lane-heading>span{margin-left:auto;font:400 18px var(--font-roboto-condensed),sans-serif;color:#667c91}
+.kitchen-app.kitchen-console .kitchen-lane-orders{display:grid;gap:16px}
+.kitchen-app.kitchen-console .kitchen-lane-empty{padding:24px;margin:0;border:1px solid #fff;border-radius:24px;background:#ffffff40;color:#667c91;text-align:center;font-size:13px}
+.kitchen-app.kitchen-console .kitchen-ticket-card{position:relative;padding:22px;gap:16px;border-radius:28px;background:radial-gradient(ellipse 100% 85% at 0 0,#e0d5eb,transparent 85%),radial-gradient(ellipse at 100% 100%,#c5e5df80,transparent 85%),#dbe4ee;box-shadow:inset 0 0 12px 3px #ffffffd9,inset 0 0 30px 6px #ffffff40;animation:kitchen-ticket-in .22s ease-out}
+.kitchen-app.kitchen-console .kitchen-order-preparing{background:radial-gradient(ellipse at 0 0,#edb47d80,transparent 85%),radial-gradient(ellipse at 100% 100%,#e0d5eb80,transparent 90%),#f7eee2}
+.kitchen-app.kitchen-console .kitchen-order-ready{background:radial-gradient(ellipse at 0 0,#a8d7cb,transparent 85%),radial-gradient(ellipse at 100% 100%,#c5e5df,transparent 85%),#e4efeb}
+.kitchen-app.kitchen-console .kitchen-ticket-card header{align-items:center;padding-bottom:12px;border-bottom:1px solid #ffffff90}
+.kitchen-app.kitchen-console .kitchen-ticket{font-size:14px;letter-spacing:.5px;flex-wrap:wrap}
+.kitchen-app.kitchen-console .kitchen-ticket-card .workflow-badge{font-size:11px;line-height:1.2;padding:7px 10px;background:#ffffff55;border:1px solid #ffffffc0;color:#40566c}
+.kitchen-app.kitchen-console .kitchen-ticket-card .kitchen-order-title{align-items:flex-start;gap:12px}
+.kitchen-app.kitchen-console .kitchen-ticket-card h3{font-size:24px;line-height:1.2;letter-spacing:-.65px;color:#40566c}
+.kitchen-app.kitchen-console .kitchen-ticket-quantity{display:grid;place-items:center;min-width:44px;min-height:44px;padding:6px;border:1px solid #ffffffc0;border-radius:50%;background:#ffffff45;font-size:24px}
+.kitchen-app.kitchen-console .kitchen-ticket-person{font-size:13px;gap:8px;color:#40566c}
+.kitchen-app.kitchen-console .kitchen-person-avatar{width:28px;height:28px;font-size:10px;background:#ffffff70}
+.kitchen-app.kitchen-console .kitchen-ticket-meta{font-size:12px;gap:12px}
+.kitchen-app.kitchen-console .kitchen-ticket-meta>span:first-child{padding:6px 10px;border-radius:999px;border:1px solid #ffffffa0;background:#ffffff40;color:#40566c}
+.kitchen-app.kitchen-console .kitchen-ticket-choices{gap:6px}
+.kitchen-app.kitchen-console .kitchen-ticket-choices>span{font-size:12px;padding:6px 10px;background:#ffffff45}
+.kitchen-app.kitchen-console .kitchen-ticket-note{padding:12px;border-radius:16px;background:#ffffff80;box-shadow:inset 0 1px 4px #fff}
+.kitchen-app.kitchen-console .kitchen-ticket-note p{font-size:13px;line-height:1.5;color:#40566c}
+.kitchen-app.kitchen-console .kitchen-ticket-note p>span{font-size:10px;letter-spacing:.6px;text-transform:uppercase}
+.kitchen-app.kitchen-console .kitchen-ticket-eta{padding:10px 12px;border:1px solid #ffffffc0;border-radius:16px;background:#ffffff50;font-size:13px}
+.kitchen-app.kitchen-console .kitchen-ticket-card .kitchen-ticket-footer{gap:10px;padding-top:4px}
+.kitchen-app.kitchen-console .kitchen-ticket-footer .btn.primary{background:#fff;color:#40566c;border:1px solid #fff;box-shadow:inset 0 1px 5px #fff;justify-content:space-between;min-height:48px;padding:6px 8px 6px 16px;font-size:13px}
+.kitchen-app.kitchen-console .kitchen-ticket-footer .btn.primary>svg{width:32px;height:32px;min-width:32px;padding:7px;border-radius:50%;background:#40566c;color:#fff}
+.kitchen-app.kitchen-console .kitchen-ticket-details{width:48px;min-width:48px;height:48px;padding:0;border:1px solid #fff;background:#ffffff60;box-shadow:inset 0 1px 4px #fff}
+.kitchen-app.kitchen-console .kitchen-ticket-footer .btn.primary:disabled{background:#ffffff45;color:#40566c;opacity:.65}
+.kitchen-app.kitchen-console .kitchen-menu-overview{padding:24px 28px;border:1px solid #fff;border-radius:28px;background:radial-gradient(ellipse at 0 0,#e0d5eb,transparent 85%),radial-gradient(ellipse at 100% 100%,#e6cad780,transparent 85%),#f7eee2;box-shadow:inset 0 0 12px 3px #ffffffd9;gap:24px;flex-wrap:nowrap}
+.kitchen-app.kitchen-console .kitchen-menu-overview .kitchen-eyebrow{font-size:10px;letter-spacing:1.5px;color:#667c91}
+.kitchen-app.kitchen-console .kitchen-menu-overview h1{font-size:34px;letter-spacing:-1px;margin:8px 0 0}
+.kitchen-app.kitchen-console .kitchen-menu-reading{display:flex;flex-direction:column;gap:4px;margin-left:auto;color:#40566c;white-space:nowrap}
+.kitchen-app.kitchen-console .kitchen-menu-reading strong{font:400 40px/1 var(--font-roboto-condensed),sans-serif}
+.kitchen-app.kitchen-console .kitchen-menu-reading small{font:400 24px var(--font-roboto-condensed),sans-serif;color:#667c91}
+.kitchen-app.kitchen-console .kitchen-menu-reading>span{font-size:12px;color:#667c91}
+.kitchen-app.kitchen-console .kitchen-menu-categories{width:fit-content;max-width:100%;margin-bottom:24px;background:radial-gradient(ellipse at 0 0,#e0d5eb80,transparent 80%),#ffffff70}
+.kitchen-app.kitchen-console .kitchen-recipe-grid{gap:20px}
+.kitchen-app.kitchen-console .kitchen-recipe-card{padding:24px;gap:16px;box-shadow:inset 0 0 12px 3px #ffffffd9,inset 0 0 30px 6px #ffffff40}
+.kitchen-app.kitchen-console .kitchen-recipe-card:nth-child(3n+2){background:radial-gradient(ellipse at 0 0,#a8d7cb80,transparent 85%),radial-gradient(ellipse at 100% 100%,#c5e5df,transparent 85%),#e4efeb}
+.kitchen-app.kitchen-console .kitchen-recipe-card:nth-child(3n+3){background:radial-gradient(ellipse at 0 0,#e6cad7,transparent 85%),radial-gradient(ellipse at 100% 100%,#e0d5eb80,transparent 85%),#f7eee2}
+.kitchen-app.kitchen-console .kitchen-recipe-card header{gap:12px;align-items:center}
+.kitchen-app.kitchen-console .kitchen-recipe-glyph{width:44px;height:44px}
+.kitchen-app.kitchen-console .kitchen-recipe-category{font-size:12px}
+.kitchen-app.kitchen-console .kitchen-availability-switch{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:4px;min-width:72px;min-height:52px}
+.kitchen-app.kitchen-console .kitchen-availability-switch>span{position:relative;width:40px;height:24px;background:#ffffff80;border-color:#ffffffc0;box-shadow:inset 0 1px 3px #40566c15}
+.kitchen-app.kitchen-console .kitchen-availability-switch>span:before{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border:1px solid #fff;border-radius:50%;background:#fff;box-shadow:0 1px 3px #40566c20;transition:transform .18s}
+.kitchen-app.kitchen-console .kitchen-availability-switch>span>svg{position:absolute;width:12px;height:12px;top:5px;left:5px;color:#667c91;z-index:1;transition:transform .18s}
+.kitchen-app.kitchen-console .kitchen-availability-switch[aria-checked=true]>span{background:#416e74}
+.kitchen-app.kitchen-console .kitchen-availability-switch[aria-checked=true]>span:before,.kitchen-app.kitchen-console .kitchen-availability-switch[aria-checked=true]>span>svg{transform:translateX(16px)}
+.kitchen-app.kitchen-console .kitchen-availability-switch small{font-size:11px}
+.kitchen-app.kitchen-console .kitchen-recipe-title{display:flex;align-items:flex-start;gap:16px}
+.kitchen-app.kitchen-console .kitchen-recipe-title h3{flex:1;min-width:0;font-size:26px;letter-spacing:-.7px;margin:0;line-height:1.2}
+.kitchen-app.kitchen-console .kitchen-recipe-title>span{font:400 28px/1 var(--font-roboto-condensed),sans-serif;color:#667c9160}
+.kitchen-app.kitchen-console .kitchen-recipe-hint{font-size:12px}
+.kitchen-app.kitchen-console .kitchen-recipe-details{font-size:13px}
+.kitchen-app.kitchen-console .kitchen-recipe-details p{font-size:13px}
+.kitchen-app.kitchen-console .kitchen-recipe-edit{background:#fff;color:#40566c}
+.kitchen-time-sheet .kitchen-time-reading{display:flex;align-items:center;justify-content:center;gap:16px;padding:24px;margin:20px 0;border:1px solid #fff;border-radius:28px;background:radial-gradient(ellipse at 0 0,#e0d5eb,transparent 85%),radial-gradient(ellipse at 100% 100%,#c5e5df,transparent 85%),#dbe4ee;box-shadow:inset 0 0 12px 3px #ffffffd9;color:#40566c}
+.kitchen-time-sheet .kitchen-time-reading>div{display:flex;flex-direction:column;gap:8px}
+.kitchen-time-sheet .kitchen-time-reading span{font-size:12px;color:#667c91}
+.kitchen-time-sheet .kitchen-time-reading strong{font:400 40px/1 var(--font-roboto-condensed),sans-serif}
+.kitchen-time-sheet .kitchen-time-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+.kitchen-time-sheet .kitchen-time-options button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:76px;padding:12px;border-radius:24px}
+.kitchen-time-sheet .kitchen-time-options button strong{font:400 28px/1 var(--font-roboto-condensed),sans-serif}
+.kitchen-time-sheet .kitchen-time-options button span{font-size:12px}
+.kitchen-time-sheet .kitchen-custom-time{display:grid;grid-template-columns:minmax(0,1fr) 100px;align-items:center;gap:16px}
+.kitchen-order-detail-sheet .kitchen-detail-heading{padding:20px;border:1px solid #fff;border-radius:24px;background:radial-gradient(ellipse at 0 0,#e0d5eb,transparent 85%),radial-gradient(ellipse at 100% 100%,#c5e5df,transparent 85%),#dbe4ee;box-shadow:inset 0 0 12px 3px #ffffffd9}
+.kitchen-order-detail-sheet .kitchen-detail-heading h3{font-size:28px}
+.kitchen-order-detail-sheet .kitchen-detail-heading p{margin-bottom:0}
+@keyframes kitchen-ticket-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:1100px){
+ .kitchen-app.kitchen-console .kitchen-service-overview{grid-template-columns:minmax(0,1fr) 136px;gap:16px 24px;padding:24px}
+ .kitchen-app.kitchen-console .kitchen-service-dial{width:136px;grid-column:2;grid-row:1/3}
+ .kitchen-app.kitchen-console .kitchen-service-counts{grid-column:1;grid-row:2;max-width:460px}
+ .kitchen-app.kitchen-console .kitchen-service-counts button{min-height:70px;flex-direction:row;align-items:center;padding:12px;gap:8px;border-radius:20px}
+ .kitchen-app.kitchen-console .kitchen-service-state svg{display:none}
+ .kitchen-app.kitchen-console .kitchen-service-counts strong{font-size:28px}
+ .kitchen-app.kitchen-console .kitchen-live-board{grid-template-columns:minmax(0,1fr)}
+ .kitchen-app.kitchen-console .kitchen-board-lane.is-empty{display:none}
+ .kitchen-app.kitchen-console .kitchen-lane-orders{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kitchen-app.kitchen-console .kitchen-menu-overview{flex-wrap:wrap;gap:20px}
+ .kitchen-app.kitchen-console .kitchen-menu-overview .kitchen-console-utilities{margin-left:auto}
+}
+@media(max-width:760px){
+ .kitchen-app.kitchen-console{padding:20px 16px 40px}
+ .kitchen-app.kitchen-console .kitchen-header{min-height:40px;margin-bottom:20px}
+ .kitchen-app.kitchen-console .kitchen-wordmark{font-size:32px}
+ .kitchen-app.kitchen-console .kitchen-brand>span:last-child{font-size:14px}
+ .kitchen-app.kitchen-console .kitchen-connection{font-size:11px;padding:8px 12px}
+ .kitchen-app.kitchen-console .kitchen-workspace-tabs{position:static;transform:none;width:100%;margin:0 0 20px}
+ .kitchen-app.kitchen-console .kitchen-service-overview{grid-template-columns:minmax(0,1fr) 96px;gap:12px;padding:20px;min-height:0}
+ .kitchen-app.kitchen-console .kitchen-service-title .kitchen-eyebrow{font-size:9px;letter-spacing:1.4px}
+ .kitchen-app.kitchen-console .kitchen-service-title h1{font-size:28px;line-height:1.05;margin:8px 0;max-width:9ch;letter-spacing:-.8px}
+ .kitchen-app.kitchen-console .kitchen-service-title p{font-size:11px;line-height:1.4}
+ .kitchen-app.kitchen-console .kitchen-service-dial{width:96px;grid-row:1;grid-column:2}
+ .kitchen-app.kitchen-console .kitchen-service-dial strong{font-size:38px}
+ .kitchen-app.kitchen-console .kitchen-service-dial span{font-size:9px}
+ .kitchen-app.kitchen-console .kitchen-service-counts{grid-row:2;grid-column:1/-1;max-width:none;gap:8px}
+ .kitchen-app.kitchen-console .kitchen-service-counts button{min-height:52px;gap:4px;align-items:center;padding:10px;flex-direction:row;border-radius:16px}
+ .kitchen-app.kitchen-console .kitchen-service-counts .kitchen-service-state{font-size:11px;gap:0}
+ .kitchen-app.kitchen-console .kitchen-service-counts strong{font-size:24px}
+ .kitchen-app.kitchen-console .kitchen-queue{margin-top:24px}
+ .kitchen-app.kitchen-console .kitchen-console-heading h2{font-size:28px}
+ .kitchen-app.kitchen-console .kitchen-console-search{gap:8px}
+ .kitchen-app.kitchen-console .kitchen-search{padding-inline:12px;gap:8px}
+ .kitchen-app.kitchen-console .kitchen-search input{font-size:13px}
+ .kitchen-app.kitchen-console .kitchen-pickup-filter select{font-size:12px;max-width:124px;padding-inline:12px 28px}
+ .kitchen-app.kitchen-console .kitchen-status-tabs{width:100%;margin-bottom:20px}
+ .kitchen-app.kitchen-console .kitchen-status-tabs button{padding-inline:16px;font-size:12px}
+ .kitchen-app.kitchen-console .kitchen-order-grid{grid-template-columns:minmax(0,1fr);gap:16px}
+ .kitchen-app.kitchen-console .kitchen-lane-orders{grid-template-columns:minmax(0,1fr)}
+ .kitchen-app.kitchen-console .kitchen-lane-heading{margin-bottom:12px}
+ .kitchen-app.kitchen-console .kitchen-ticket-card{padding:20px;gap:14px}
+ .kitchen-app.kitchen-console .kitchen-ticket-card h3{font-size:24px}
+ .kitchen-app.kitchen-console .kitchen-menu-overview{padding:20px;gap:16px;align-items:center}
+ .kitchen-app.kitchen-console .kitchen-menu-overview h1{font-size:28px}
+ .kitchen-app.kitchen-console .kitchen-menu-reading strong{font-size:32px}
+ .kitchen-app.kitchen-console .kitchen-menu-reading small{font-size:20px}
+ .kitchen-app.kitchen-console .kitchen-menu-reading>span{font-size:11px}
+ .kitchen-app.kitchen-console .kitchen-menu-overview .kitchen-console-utilities{width:100%;justify-content:space-between}
+ .kitchen-app.kitchen-console .kitchen-recipe-card{padding:22px}
+ .kitchen-app.kitchen-console .kitchen-recipe-title h3{font-size:26px}
+ .kitchen-app.kitchen-console .kitchen-recipe-card footer>span{font-size:11px}
+}
+@media(max-width:360px){
+ .kitchen-app.kitchen-console .kitchen-service-overview{padding:18px;grid-template-columns:minmax(0,1fr) 84px;gap:12px}
+ .kitchen-app.kitchen-console .kitchen-service-dial{width:84px}
+ .kitchen-app.kitchen-console .kitchen-service-dial strong{font-size:32px}
+ .kitchen-app.kitchen-console .kitchen-service-title h1{font-size:24px}
+ .kitchen-app.kitchen-console .kitchen-service-counts button{flex-direction:column;gap:6px;padding:8px;min-height:58px}
+ .kitchen-app.kitchen-console .kitchen-service-counts .kitchen-service-state{font-size:11px}
+ .kitchen-app.kitchen-console .kitchen-search input{font-size:12px}
+ .kitchen-app.kitchen-console .kitchen-pickup-filter select{max-width:112px}
+ .kitchen-app.kitchen-console .kitchen-ticket-card{padding:18px}
+ .kitchen-app.kitchen-console .kitchen-ticket-card h3{font-size:22px}
+}
+@media(prefers-reduced-motion:reduce){.kitchen-app.kitchen-console .kitchen-ticket-card{animation:none}.kitchen-app.kitchen-console *{transition:none!important}}
+
+/* Uploaded food-app references, translated into Form's glass material. */
+.kitchen-app.kitchen-console .kitchen-meal-visual{aspect-ratio:1;flex-shrink:0;background-repeat:no-repeat;background-size:400% 200%;min-width:0}
+.kitchen-app.kitchen-console .kitchen-meal-visual.is-placeholder{display:grid;place-items:center;border:1px solid #ffffffb3;border-radius:50%;background:radial-gradient(ellipse at 30% 20%,#ffffff90,transparent 85%),#ffffff30;color:#667c91;box-shadow:inset 0 1px 10px #fff}
+.kitchen-app.kitchen-console .kitchen-workspace-tabs{gap:4px;background:radial-gradient(ellipse at 0 0,#e0d5eb90,transparent 80%),radial-gradient(ellipse at 100% 100%,#c5e5df80,transparent 85%),#ffffff80;border:1px solid #fff;box-shadow:inset 0 1px 8px #ffffffd9,0 8px 24px #40566c0d}
+.kitchen-app.kitchen-console .kitchen-workspace-tabs button{display:flex;justify-content:center;align-items:center;gap:8px;min-width:100px;padding-inline:18px}
+.kitchen-app.kitchen-console .kitchen-workspace-tabs button[aria-pressed=true]{box-shadow:inset 0 1px 5px #fff,0 4px 12px #40566c15}
+.kitchen-app.kitchen-console .kitchen-service-overview{grid-template-columns:minmax(180px,1fr) 200px minmax(330px,1.1fr);min-height:228px}
+.kitchen-app.kitchen-console .kitchen-service-visual{position:relative;width:200px;aspect-ratio:1;isolation:isolate}
+.kitchen-app.kitchen-console .kitchen-service-visual>.kitchen-meal-visual{position:absolute;inset:0;width:100%}
+.kitchen-app.kitchen-console .kitchen-hero-art-label{position:absolute;top:0;right:0;color:#ffffffb3;font-size:9px}
+.kitchen-app.kitchen-console .kitchen-service-visual .kitchen-service-dial{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:10px;width:max-content;max-width:100%;height:52px;aspect-ratio:auto;padding:8px 16px;border:1px solid #ffffffb3;border-radius:999px;background:#ffffff30;box-shadow:inset 0 1px 7px #ffffff80,0 4px 16px #240a2418;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.kitchen-app.kitchen-console .kitchen-service-visual .kitchen-service-dial strong{font-size:34px}
+.kitchen-app.kitchen-console .kitchen-service-visual .kitchen-service-dial span{font-size:11px;white-space:nowrap;color:#fff}
+.kitchen-app.kitchen-console .kitchen-order-title>.kitchen-meal-visual{width:64px;align-self:center}
+.kitchen-app.kitchen-console .kitchen-order-title>.kitchen-meal-visual.is-placeholder svg{width:28px;height:28px}
+.kitchen-app.kitchen-console .kitchen-order-title h3{flex:1;min-width:0;align-self:center}
+.kitchen-app.kitchen-console .kitchen-ticket-card .kitchen-order-title{gap:10px}
+.kitchen-app.kitchen-console .kitchen-ticket-person{font-size:12px}
+.kitchen-app.kitchen-console .kitchen-ticket-card .kitchen-ticket-footer{padding:6px;border:1px solid #ffffffb3;border-radius:999px;background:#ffffff30;box-shadow:inset 0 1px 6px #ffffffb3;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.kitchen-app.kitchen-console .kitchen-ticket-footer .btn.primary{min-height:44px}
+.kitchen-app.kitchen-console .kitchen-ticket-details{width:44px;min-width:44px;height:44px}
+.kitchen-app.kitchen-console .kitchen-recipe-grid{gap:20px}
+.kitchen-app.kitchen-console .kitchen-recipe-card{padding:22px;gap:8px;overflow:hidden;position:relative;border-radius:28px;box-shadow:inset 0 0 10px 3px #ffffffeb,inset 0 0 28px 7px #ffffff60}
+.kitchen-app.kitchen-console .kitchen-recipe-card header{position:relative;z-index:1;min-height:48px;gap:8px}
+.kitchen-app.kitchen-console .kitchen-recipe-category{font-size:12px;width:fit-content;flex:0 1 auto;border:1px solid #ffffffb3;background:#ffffff50;padding:7px 12px;border-radius:999px;color:#40566c;line-height:1.3}
+.kitchen-app.kitchen-console .kitchen-recipe-card .kitchen-availability-switch{min-width:64px;margin-left:auto}
+.kitchen-app.kitchen-console .kitchen-recipe-title{min-height:0;align-items:flex-start}
+.kitchen-app.kitchen-console .kitchen-recipe-title h3{font-size:28px;line-height:1.1;letter-spacing:-.7px;overflow-wrap:anywhere}
+.kitchen-app.kitchen-console .kitchen-recipe-stage{height:156px;position:relative;display:flex;justify-content:center;align-items:center;min-width:0;margin:-10px -10px 0}
+.kitchen-app.kitchen-console .kitchen-recipe-stage>.kitchen-meal-visual{height:100%;max-width:100%;width:auto;aspect-ratio:1;filter:drop-shadow(0 8px 12px #40566c10)}
+.kitchen-app.kitchen-console .kitchen-recipe-stage>.kitchen-meal-visual.is-placeholder{height:132px}
+.kitchen-app.kitchen-console .kitchen-image-disclaimer{position:absolute;right:10px;bottom:0;font-size:9px;line-height:1.3;color:#667c91;background:#ffffff70;border:1px solid #ffffffb3;padding:4px 8px;border-radius:999px}
+.kitchen-app.kitchen-console .kitchen-recipe-details{border-top:1px solid #ffffff90;margin:0}
+.kitchen-app.kitchen-console .kitchen-recipe-details summary{font-size:12px;min-height:44px;padding-block:10px}
+.kitchen-app.kitchen-console .kitchen-recipe-details p{font-size:13px;line-height:1.6}
+.kitchen-app.kitchen-console .kitchen-recipe-card .kitchen-recipe-dock{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 6px 6px 16px;border:1px solid #fff;border-radius:999px;background:#ffffff40;box-shadow:inset 0 1px 6px #ffffffd9;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.kitchen-app.kitchen-console .kitchen-recipe-dock>span{font-size:12px;line-height:1.2;color:#40566c}
+.kitchen-app.kitchen-console .kitchen-recipe-card .kitchen-recipe-edit{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;min-width:44px;min-height:44px;border-radius:999px;background:#fff;box-shadow:inset 0 1px 3px #fff;color:#40566c;font-size:12px}
+.kitchen-app.kitchen-console .kitchen-recipe-card .kitchen-recipe-edit svg{flex-shrink:0}
+
+/* Portalled staff sheets need their own scope rather than .kitchen-app ancestry. */
+.sheet:is(.kitchen-time-sheet,.kitchen-menu-sheet,.kitchen-order-detail-sheet,.kitchen-decline-sheet){box-sizing:border-box;border:1px solid #fff;border-radius:28px;padding:24px;color:#40566c;background:radial-gradient(ellipse at 0 0,#e0d5eb90,transparent 85%),radial-gradient(ellipse at 100% 100%,#c5e5df90,transparent 85%),#edf0f4;box-shadow:inset 0 0 10px 3px #ffffffeb,inset 0 0 28px 7px #ffffff80,0 20px 70px #40566c26;font-family:var(--font-urbanist),sans-serif}
+.sheet:is(.kitchen-time-sheet,.kitchen-menu-sheet,.kitchen-order-detail-sheet,.kitchen-decline-sheet)>header{gap:16px;padding-bottom:16px;border-bottom:1px solid #ffffffb3;margin-bottom:20px}
+.sheet:is(.kitchen-time-sheet,.kitchen-menu-sheet,.kitchen-order-detail-sheet,.kitchen-decline-sheet)>header h2{font:400 26px/1.15 var(--font-urbanist),sans-serif;letter-spacing:-.6px;color:#40566c;margin:0}
+.sheet:is(.kitchen-time-sheet,.kitchen-menu-sheet,.kitchen-order-detail-sheet,.kitchen-decline-sheet)>header .icon-button{display:grid;place-items:center;width:44px;height:44px;min-width:44px;border:1px solid #fff;border-radius:50%;background:#ffffff60;color:#40566c;box-shadow:inset 0 1px 5px #fff}
+.sheet:is(.kitchen-time-sheet,.kitchen-menu-sheet,.kitchen-order-detail-sheet,.kitchen-decline-sheet) p{font-size:14px;line-height:1.6;color:#40566c;overflow-wrap:anywhere}
+.sheet:is(.kitchen-time-sheet,.kitchen-menu-sheet,.kitchen-order-detail-sheet,.kitchen-decline-sheet) .helper{font-size:12px;color:#667c91}
+.sheet:is(.kitchen-time-sheet,.kitchen-menu-sheet,.kitchen-order-detail-sheet,.kitchen-decline-sheet) .field{display:grid;gap:8px;margin-bottom:16px;min-width:0}
+.sheet:is(.kitchen-time-sheet,.kitchen-menu-sheet,.kitchen-order-detail-sheet,.kitchen-decline-sheet) .field>span{font-size:12px;color:#667c91}
+.sheet:is(.kitchen-time-sheet,.kitchen-menu-sheet,.kitchen-order-detail-sheet,.kitchen-decline-sheet) :is(input:not([type=checkbox]),textarea,select){box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:12px 16px;border:1px solid #fff;border-radius:24px;background:#ffffff60;color:#40566c;box-shadow:inset 0 1px 5px #ffffffc0;font:400 14px/1.5 var(--font-urbanist),sans-serif}
+.sheet:is(.kitchen-time-sheet,.kitchen-menu-sheet,.kitchen-order-detail-sheet,.kitchen-decline-sheet) input[type=checkbox]{accent-color:#416e74}
+.sheet:is(.kitchen-time-sheet,.kitchen-menu-sheet,.kitchen-order-detail-sheet,.kitchen-decline-sheet) textarea{min-height:100px;resize:vertical}
+.sheet:is(.kitchen-time-sheet,.kitchen-menu-sheet,.kitchen-order-detail-sheet,.kitchen-decline-sheet) .workflow-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.sheet:is(.kitchen-time-sheet,.kitchen-menu-sheet,.kitchen-order-detail-sheet,.kitchen-decline-sheet) .btn{min-height:48px;border-radius:999px;font-size:14px;padding:12px 18px;max-width:100%;white-space:normal;color:#40566c}
+.sheet:is(.kitchen-time-sheet,.kitchen-menu-sheet,.kitchen-order-detail-sheet,.kitchen-decline-sheet) .btn.primary{border:1px solid #fff;background:linear-gradient(135deg,#82728f,#426e72);color:#fff;box-shadow:inset 0 1px 6px #ffffffc0}
+.sheet:is(.kitchen-time-sheet,.kitchen-menu-sheet,.kitchen-order-detail-sheet,.kitchen-decline-sheet) .btn.secondary{border:1px solid #fff;background:#ffffff80;box-shadow:inset 0 1px 5px #fff}
+.sheet:is(.kitchen-time-sheet,.kitchen-menu-sheet,.kitchen-order-detail-sheet,.kitchen-decline-sheet) .btn.ghost{border:1px solid #ffffffb3;background:#ffffff40}
+.sheet:is(.kitchen-time-sheet,.kitchen-menu-sheet,.kitchen-order-detail-sheet,.kitchen-decline-sheet) :is(button,input,textarea,select):focus-visible{outline:2px solid #40566c;outline-offset:3px}
+.sheet.kitchen-time-sheet .kitchen-time-reading{background:#ffffff45;border:1px solid #fff;box-shadow:inset 0 1px 10px #ffffffd9}
+.sheet.kitchen-time-sheet .kitchen-time-options button{background:#ffffff40;border:1px solid #fff;box-shadow:inset 0 1px 6px #ffffffc0;color:#40566c}
+.sheet.kitchen-time-sheet .kitchen-time-options button[aria-pressed=true]{background:radial-gradient(ellipse at 0 0,#e0d5eb,transparent 85%),#ffffff90;border-color:#fff;box-shadow:inset 0 1px 8px #fff,0 0 0 2px #40566c}
+.sheet.kitchen-time-sheet .kitchen-custom-time{grid-template-columns:minmax(0,1fr) 100px;align-items:center}
+.sheet.kitchen-time-sheet .kitchen-custom-time input{font:400 24px/1 var(--font-roboto-condensed),sans-serif;text-align:center}
+.sheet.kitchen-menu-sheet .kitchen-menu-group-editor{padding:16px;border:1px solid #fff;border-radius:24px;background:#ffffff35;margin-bottom:16px;min-width:0}
+.sheet.kitchen-menu-sheet .kitchen-menu-availability{min-height:44px;display:flex;align-items:center;gap:10px;font-size:14px}
+.sheet.kitchen-order-detail-sheet .kitchen-detail-heading{background:#ffffff45;box-shadow:inset 0 1px 8px #ffffffd9}
+.sheet.kitchen-order-detail-sheet .kitchen-preparation-note{background:#ffffff65;border:1px solid #fff;padding:16px;border-radius:20px;margin-block:20px}
+.sheet.kitchen-order-detail-sheet .kitchen-estimate{background:#ffffff45;box-shadow:inset 0 1px 6px #fff}
+.sheet.kitchen-order-detail-sheet .kitchen-detail-meta>div{font-size:13px}
+@supports not (backdrop-filter:blur(1px)){
+ .kitchen-app.kitchen-console .kitchen-workspace-tabs,.kitchen-app.kitchen-console .kitchen-recipe-dock,.kitchen-app.kitchen-console .kitchen-ticket-footer{background:#edf0f4}
+ .kitchen-app.kitchen-console .kitchen-service-visual .kitchen-service-dial{background:#790846}
+}
+@media(max-width:1100px){
+ .kitchen-app.kitchen-console .kitchen-service-overview{grid-template-columns:minmax(0,1fr) 168px}
+ .kitchen-app.kitchen-console .kitchen-service-visual{grid-column:2;grid-row:1/3;width:168px}
+ .kitchen-app.kitchen-console .kitchen-service-counts{grid-column:1;grid-row:2}
+}
+@media(max-width:760px){
+ .kitchen-app.kitchen-console{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+ .kitchen-app.kitchen-console .kitchen-workspace-tabs{position:fixed;z-index:90;top:auto;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(calc(100% - 32px),440px);max-width:440px;margin:0;padding:6px;gap:4px;backdrop-filter:blur(20px) saturate(1.25);-webkit-backdrop-filter:blur(20px) saturate(1.25);box-shadow:inset 0 1px 10px #ffffffeb,0 8px 28px #40566c26;background:radial-gradient(ellipse at 0 0,#e0d5eb90,transparent 85%),radial-gradient(ellipse at 100% 100%,#c5e5df90,transparent 85%),#ffffff80}
+ .kitchen-app.kitchen-console .kitchen-workspace-tabs button{flex:1;min-width:0;min-height:52px;gap:6px;padding:10px 12px;font-size:12px}
+ .kitchen-app.kitchen-console .kitchen-workspace-tabs button>svg{width:18px;height:18px;flex-shrink:0}
+ .kitchen-app.kitchen-console .kitchen-service-overview{grid-template-columns:minmax(0,1fr) 120px;padding:20px;gap:12px}
+ .kitchen-app.kitchen-console .kitchen-service-visual{grid-column:2;grid-row:1;width:120px}
+ .kitchen-app.kitchen-console .kitchen-service-visual .kitchen-service-dial{height:40px;padding:6px 10px;gap:6px;bottom:0}
+ .kitchen-app.kitchen-console .kitchen-service-visual .kitchen-service-dial strong{font-size:26px}
+ .kitchen-app.kitchen-console .kitchen-service-visual .kitchen-service-dial span{font-size:10px}
+ .kitchen-app.kitchen-console .kitchen-hero-art-label{font-size:8px;top:-2px}
+ .kitchen-app.kitchen-console .kitchen-service-counts{grid-row:2;grid-column:1/-1}
+ .kitchen-app.kitchen-console .kitchen-order-title>.kitchen-meal-visual{width:52px}
+ .kitchen-app.kitchen-console .kitchen-order-title h3{font-size:22px}
+ .kitchen-app.kitchen-console .kitchen-recipe-card{padding:16px;gap:8px}
+ .kitchen-app.kitchen-console .kitchen-recipe-card header{min-height:44px}
+ .kitchen-app.kitchen-console .kitchen-recipe-category{font-size:11px;padding:6px 8px}
+ .kitchen-app.kitchen-console .kitchen-recipe-card .kitchen-availability-switch{min-width:56px;gap:4px;min-height:44px;padding:0}
+ .kitchen-app.kitchen-console .kitchen-availability-switch small{font-size:9px}
+ .kitchen-app.kitchen-console .kitchen-recipe-title{min-height:0}
+ .kitchen-app.kitchen-console .kitchen-recipe-title h3{font-size:23px;line-height:1.1;letter-spacing:-.5px}
+ .kitchen-app.kitchen-console .kitchen-recipe-stage{height:140px;margin:-8px -8px 0}
+ .kitchen-app.kitchen-console .kitchen-recipe-stage>.kitchen-meal-visual.is-placeholder{height:110px}
+ .kitchen-app.kitchen-console .kitchen-image-disclaimer{font-size:8px;padding:3px 6px;right:8px}
+ .kitchen-app.kitchen-console .kitchen-recipe-details summary{font-size:11px;min-height:44px}
+ .kitchen-app.kitchen-console .kitchen-recipe-card .kitchen-recipe-dock{padding:5px 5px 5px 10px;gap:4px}
+ .kitchen-app.kitchen-console .kitchen-recipe-dock>span{font-size:11px}
+ .kitchen-app.kitchen-console .kitchen-recipe-card .kitchen-recipe-edit{padding:10px;min-width:44px;width:44px;height:44px}
+ .kitchen-app.kitchen-console .kitchen-recipe-edit>span{display:none}
+ .sheet:is(.kitchen-time-sheet,.kitchen-menu-sheet,.kitchen-order-detail-sheet,.kitchen-decline-sheet){padding:20px;border-radius:28px 28px 0 0}
+ .sheet:is(.kitchen-time-sheet,.kitchen-menu-sheet,.kitchen-order-detail-sheet,.kitchen-decline-sheet)>header h2{font-size:24px}
+}
+@media(min-width:380px) and (max-width:760px){
+ .kitchen-app.kitchen-console .kitchen-recipe-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .kitchen-app.kitchen-console .kitchen-recipe-card{padding:14px}
+ .kitchen-app.kitchen-console .kitchen-recipe-title h3{font-size:20px}
+ .kitchen-app.kitchen-console .kitchen-recipe-title{min-height:0}
+ .kitchen-app.kitchen-console .kitchen-recipe-stage{height:112px;margin:-6px -6px 0}
+ .kitchen-app.kitchen-console .kitchen-recipe-category{font-size:10px;padding:5px 7px}
+ .kitchen-app.kitchen-console .kitchen-recipe-dock>span{font-size:10px}
+ .kitchen-app.kitchen-console .kitchen-recipe-card .kitchen-recipe-dock{padding-left:8px}
+}
+@media(max-width:379px){
+ .kitchen-app.kitchen-console .kitchen-service-overview{grid-template-columns:minmax(0,1fr) 100px;padding:18px}
+ .kitchen-app.kitchen-console .kitchen-service-visual{width:100px}
+ .kitchen-app.kitchen-console .kitchen-service-title h1{font-size:24px}
+ .kitchen-app.kitchen-console .kitchen-workspace-tabs button{padding-inline:8px;gap:5px}
+}
+@media(prefers-reduced-motion:reduce){.sheet:is(.kitchen-time-sheet,.kitchen-menu-sheet,.kitchen-order-detail-sheet,.kitchen-decline-sheet) *{transition:none!important;animation:none!important}}
+
+/* Recipe composition for the staff meal editor. */
+.sheet.kitchen-menu-sheet .kitchen-meal-editor{display:grid;gap:20px}
+.sheet.kitchen-menu-sheet .kitchen-editor-hero{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center;padding:20px;border:1px solid #fff;border-radius:28px;background:radial-gradient(ellipse at 0 0,#e0d5eb,transparent 85%),radial-gradient(ellipse at 100% 100%,#c5e5df,transparent 85%),#edf0f4;box-shadow:inset 0 0 10px 3px #ffffffc0}
+.sheet.kitchen-menu-sheet .kitchen-editor-art{min-width:0;text-align:center}
+.sheet.kitchen-menu-sheet .kitchen-editor-art small{font-size:9px;color:#667c91}
+.sheet.kitchen-menu-sheet .kitchen-meal-editor .field{margin:0;gap:8px}
+.sheet.kitchen-menu-sheet .kitchen-editor-name textarea{padding:8px 0;border:0;border-bottom:1px solid #ffffffb3;border-radius:0;box-shadow:none;background:transparent;font-size:24px;line-height:1.2;letter-spacing:-.5px;min-height:100px;resize:none;overflow:auto}
+.sheet.kitchen-menu-sheet .kitchen-editor-toggle{display:flex;align-items:center;gap:12px;min-height:44px;position:relative;font-size:13px;cursor:pointer}
+.sheet.kitchen-menu-sheet .kitchen-editor-hero>.kitchen-editor-toggle{grid-column:1/-1;border-top:1px solid #ffffff90;padding-top:8px}
+.sheet.kitchen-menu-sheet .kitchen-editor-toggle>span{flex:1}
+.sheet.kitchen-menu-sheet .kitchen-editor-toggle input{position:absolute;right:0;width:52px;height:44px;opacity:0;cursor:pointer;z-index:1;margin:0}
+.sheet.kitchen-menu-sheet .kitchen-editor-toggle i{width:52px;height:30px;border:1px solid #fff;border-radius:999px;background:#ffffff60;box-shadow:inset 0 1px 5px #ffffffb3;display:flex;align-items:center;padding:3px;box-sizing:border-box;flex-shrink:0}
+.sheet.kitchen-menu-sheet .kitchen-editor-toggle i:before{content:'';width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 4px #40566c20;transition:transform .15s}
+.sheet.kitchen-menu-sheet .kitchen-editor-toggle i svg{display:none}
+.sheet.kitchen-menu-sheet .kitchen-editor-toggle input:checked+i{background:#426e72}
+.sheet.kitchen-menu-sheet .kitchen-editor-toggle input:checked+i:before{transform:translateX(22px)}
+.sheet.kitchen-menu-sheet .kitchen-editor-toggle input:focus-visible+i{outline:2px solid #40566c;outline-offset:3px}
+.sheet.kitchen-menu-sheet .kitchen-editor-section{display:grid;gap:16px;padding:20px;border:1px solid #fff;border-radius:24px;background:#ffffff35;box-shadow:inset 0 1px 8px #ffffff90;min-width:0}
+.sheet.kitchen-menu-sheet .kitchen-editor-section h3{display:flex;align-items:center;gap:12px;margin:0;color:#40566c;font:400 20px/1.2 var(--font-urbanist),sans-serif;letter-spacing:-.4px}
+.sheet.kitchen-menu-sheet .kitchen-editor-section h3>span,.sheet.kitchen-menu-sheet .kitchen-editor-group-heading>span{font:400 18px/1 var(--font-roboto-condensed),sans-serif;color:#667c91}
+.sheet.kitchen-menu-sheet .kitchen-editor-section textarea{min-height:96px;border-radius:20px;background:#ffffff40}
+.sheet.kitchen-menu-sheet .kitchen-editor-categories,.sheet.kitchen-menu-sheet .kitchen-editor-choice-preview{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.sheet.kitchen-menu-sheet .kitchen-editor-categories button{min-height:44px;padding:10px 16px;border:1px solid #fff;border-radius:999px;background:#ffffff40;color:#40566c;font:400 13px var(--font-urbanist),sans-serif;cursor:pointer}
+.sheet.kitchen-menu-sheet .kitchen-editor-categories button[aria-pressed=true]{background:#fff;box-shadow:0 3px 12px #40566c15,inset 0 1px 6px #fff}
+.sheet.kitchen-menu-sheet .kitchen-editor-category input{background:transparent;box-shadow:none;border:0;border-bottom:1px solid #ffffffb3;border-radius:0;padding:8px 0;min-height:44px}
+.sheet.kitchen-menu-sheet .kitchen-editor-ingredients{background:radial-gradient(ellipse at 100% 0,#c5e5df80,transparent 90%),#ffffff35}
+.sheet.kitchen-menu-sheet .kitchen-meal-editor .helper{margin:0}
+.sheet.kitchen-menu-sheet .kitchen-editor-empty{margin:0;font-size:13px;color:#667c91}
+.sheet.kitchen-menu-sheet .kitchen-meal-editor .kitchen-menu-group-editor{display:grid;gap:16px;margin:0;padding:16px;background:#ffffff35}
+.sheet.kitchen-menu-sheet .kitchen-menu-group-editor legend{font-size:12px;padding:0 8px;color:#667c91}
+.sheet.kitchen-menu-sheet .kitchen-editor-group-heading{display:flex;align-items:center;justify-content:space-between}
+.sheet.kitchen-menu-sheet .kitchen-editor-remove{width:44px;height:44px;border:1px solid #fff;border-radius:50%;display:grid;place-items:center;background:#ffffff65;color:#40566c;cursor:pointer}
+.sheet.kitchen-menu-sheet .kitchen-editor-choice-preview:empty{display:none}
+.sheet.kitchen-menu-sheet .kitchen-editor-choice-preview>span{padding:7px 12px;border:1px solid #fff;border-radius:999px;font-size:12px;background:#ffffff70;overflow-wrap:anywhere;max-width:100%}
+.sheet.kitchen-menu-sheet .kitchen-meal-editor .kitchen-editor-actions{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr)}
+@media(max-width:379px){.sheet.kitchen-menu-sheet .kitchen-editor-hero{grid-template-columns:72px minmax(0,1fr);padding:16px;gap:12px}.sheet.kitchen-menu-sheet .kitchen-editor-name textarea{font-size:20px}.sheet.kitchen-menu-sheet .kitchen-editor-section{padding:16px}.sheet.kitchen-menu-sheet .kitchen-editor-categories button{padding-inline:12px}}
+@media(prefers-reduced-motion:reduce){.sheet.kitchen-menu-sheet .kitchen-editor-toggle i:before{transition:none}}
+
+/* Feather the sprite boundary and separate the count rim from the plate. */
+.kitchen-app.kitchen-console .kitchen-service-visual{margin-bottom:24px}
+.kitchen-app.kitchen-console .kitchen-service-visual>.kitchen-meal-visual{mask-image:radial-gradient(ellipse at center,#000 58%,#000c 65%,transparent 72%);-webkit-mask-image:radial-gradient(ellipse at center,#000 58%,#000c 65%,transparent 72%)}
+.kitchen-app.kitchen-console .kitchen-service-visual .kitchen-service-dial{bottom:-24px}
+@media(max-width:760px){.kitchen-app.kitchen-console .kitchen-service-visual{margin-bottom:28px}.kitchen-app.kitchen-console .kitchen-service-visual .kitchen-service-dial{bottom:-28px}}
+
+/* Match the Form reference navbar with an expanding white selection. */
+.kitchen-app.kitchen-console .kitchen-workspace-tabs{display:flex;align-items:stretch;width:340px;max-width:100%;padding:4px;gap:4px;overflow:visible;border:1px solid #ffffff40;border-radius:999px;background:linear-gradient(155deg,#303237db,#16181cc2 45%,#24262adb);backdrop-filter:blur(14px) saturate(145%);-webkit-backdrop-filter:blur(14px) saturate(145%);box-shadow:inset 0 1px 2px #ffffff8c,inset 1px 0 3px #ffffff33,inset 0 -1px 3px #ffffff4d,0 5px 18px #0a0c1038}
+.kitchen-app.kitchen-console .kitchen-workspace-tabs::before{content:'';position:absolute;inset:1px;border:1px solid #ffffff40;border-radius:inherit;pointer-events:none;background:radial-gradient(ellipse at 20% 0%,#ffffff1a,transparent 48%)}
+.kitchen-app.kitchen-console .kitchen-workspace-tabs button{position:relative;flex:1 1 0;min-width:0;min-height:52px;padding:8px 12px;gap:8px;border:0;border-radius:999px;color:#fff;background:transparent;box-shadow:none;transition:flex-grow 220ms ease,background-color 160ms ease,color 160ms ease}
+.kitchen-app.kitchen-console .kitchen-workspace-tabs button>svg{width:28px;height:28px;flex-shrink:0}
+.kitchen-app.kitchen-console .kitchen-workspace-tabs button>span{display:none}
+.kitchen-app.kitchen-console .kitchen-workspace-tabs button[aria-pressed=true]{flex-grow:2;color:#171717;background:#fff;box-shadow:inset 0 1px 2px #fffffff2,inset 0 -1px 2px #ffffffb3,0 1px 5px #1f2a3714}
+.kitchen-app.kitchen-console .kitchen-workspace-tabs button[aria-pressed=true]>span{display:block;font:700 16px/1 var(--font-urbanist),sans-serif;white-space:nowrap}
+.kitchen-app.kitchen-console .kitchen-workspace-tabs button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+.kitchen-app.kitchen-console .kitchen-workspace-tabs button[aria-pressed=true]:focus-visible{outline-color:#171717}
+@media(max-width:760px){.kitchen-app.kitchen-console .kitchen-workspace-tabs{width:min(calc(100% - 32px),440px);padding:5px}.kitchen-app.kitchen-console .kitchen-workspace-tabs button{min-height:56px}.kitchen-app.kitchen-console .kitchen-workspace-tabs button>svg{width:30px;height:30px}}
+@media(max-width:379px){.kitchen-app.kitchen-console .kitchen-workspace-tabs button{padding-inline:8px;gap:6px}.kitchen-app.kitchen-console .kitchen-workspace-tabs button[aria-pressed=true]>span{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.kitchen-app.kitchen-console .kitchen-workspace-tabs button{transition:none}}
+@supports not (backdrop-filter:blur(1px)){.kitchen-app.kitchen-console .kitchen-workspace-tabs{background:#303237}}
+
+/* Food-led order ticket: keep every operational detail outside the artwork. */
+.kitchen-app.kitchen-console .kitchen-ticket-meal{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:12px;align-items:center;min-width:0}
+.kitchen-app.kitchen-console .kitchen-ticket-meal-copy{display:grid;gap:12px;min-width:0}
+.kitchen-app.kitchen-console .kitchen-ticket-meal .kitchen-order-title{margin:0}
+.kitchen-app.kitchen-console .kitchen-ticket-meal .kitchen-order-title h3{margin:0;font-size:24px;line-height:1.15;overflow-wrap:anywhere}
+.kitchen-app.kitchen-console .kitchen-ticket-meal .kitchen-ticket-quantity{width:fit-content;min-width:44px;min-height:32px;border-radius:999px;font-size:20px;padding:4px 12px}
+.kitchen-app.kitchen-console .kitchen-ticket-food{position:relative;min-width:0;align-self:center}
+.kitchen-app.kitchen-console .kitchen-ticket-food>.kitchen-meal-visual{width:100%;mask-image:radial-gradient(ellipse at center,#000 58%,#000c 65%,transparent 72%);-webkit-mask-image:radial-gradient(ellipse at center,#000 58%,#000c 65%,transparent 72%)}
+.kitchen-app.kitchen-console .kitchen-ticket-food>.is-placeholder{mask-image:none;-webkit-mask-image:none}
+.kitchen-app.kitchen-console .kitchen-ticket-food>small{display:block;text-align:center;font-size:9px;line-height:1.3;color:#667c91}
+.kitchen-app.kitchen-console .kitchen-ticket-person{flex-wrap:nowrap;overflow-wrap:anywhere;line-height:1.3}
+.kitchen-app.kitchen-console .kitchen-ticket-person .kitchen-person-avatar{flex-shrink:0}
+@media(max-width:379px){.kitchen-app.kitchen-console .kitchen-ticket-meal{grid-template-columns:minmax(0,1fr) 104px;gap:8px}.kitchen-app.kitchen-console .kitchen-ticket-meal .kitchen-order-title h3{font-size:22px}}
+
+/* Give the meal name room and group secondary information into one row. */
+.kitchen-app.kitchen-console .kitchen-ticket-meal{grid-template-columns:minmax(0,1fr) 112px;gap:16px}
+.kitchen-app.kitchen-console .kitchen-ticket-meal-copy{gap:16px}
+.kitchen-app.kitchen-console .kitchen-ticket-meal .kitchen-order-title h3{font-size:22px;line-height:1.25;letter-spacing:-.4px}
+.kitchen-app.kitchen-console .kitchen-ticket-member-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;min-width:0}
+.kitchen-app.kitchen-console .kitchen-ticket-member-name{font-size:13px;line-height:1.4;color:#667c91;overflow-wrap:anywhere}
+.kitchen-app.kitchen-console .kitchen-ticket-meal .kitchen-ticket-quantity{min-width:32px;min-height:28px;padding:3px 8px;font-size:16px;line-height:1;flex-shrink:0}
+@media(max-width:379px){.kitchen-app.kitchen-console .kitchen-ticket-meal{grid-template-columns:minmax(0,1fr) 96px;gap:12px}.kitchen-app.kitchen-console .kitchen-ticket-meal .kitchen-order-title h3{font-size:22px}}
+
+/* Compact glass status lenses; every destination stays visible on phones. */
+.kitchen-app.kitchen-console .kitchen-status-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:min(100%,680px);max-width:100%;gap:4px;padding:6px;border:1px solid #fff;border-radius:999px;background:radial-gradient(ellipse at 0 0,#e0d5eb90,transparent 85%),radial-gradient(ellipse at 100% 100%,#c5e5df80,transparent 85%),#ffffff60;box-shadow:inset 0 1px 8px #ffffffd9,0 5px 18px #40566c0d;overflow:visible;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);scrollbar-width:none}
+.kitchen-app.kitchen-console .kitchen-status-tabs::-webkit-scrollbar{display:none}
+.kitchen-app.kitchen-console .kitchen-status-tabs button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:48px;padding:8px 10px;border:1px solid transparent;border-radius:999px;background:transparent;color:#40566c;transition:background-color 160ms ease,box-shadow 160ms ease}
+.kitchen-app.kitchen-console .kitchen-status-tabs .kitchen-status-label{font:400 13px/1.2 var(--font-urbanist),sans-serif;color:inherit;opacity:1}
+.kitchen-app.kitchen-console .kitchen-status-tabs .kitchen-status-count{display:grid;place-items:center;min-width:26px;height:26px;padding:3px 6px;border:1px solid #ffffffb3;border-radius:50%;background:#ffffff60;color:inherit;font:400 18px/1 var(--font-roboto-condensed),sans-serif}
+.kitchen-app.kitchen-console .kitchen-status-tabs button[aria-pressed=true]{background:radial-gradient(ellipse at 0 0,#790846,transparent 90%),#240a24;color:#fff;border-color:#ffffffb3;box-shadow:inset 0 1px 6px #ffffff80,0 3px 12px #240a2426}
+.kitchen-app.kitchen-console .kitchen-status-tabs button[aria-pressed=true] .kitchen-status-count{background:#ffffff20;border-color:#ffffff60}
+.kitchen-app.kitchen-console .kitchen-status-tabs button:focus-visible{outline:2px solid #40566c;outline-offset:2px}
+@media(max-width:760px){.kitchen-app.kitchen-console .kitchen-status-tabs{border-radius:28px;gap:2px;padding:5px;width:100%}.kitchen-app.kitchen-console .kitchen-status-tabs button{flex-direction:column-reverse;gap:5px;padding:8px 2px;min-height:64px;border-radius:22px}.kitchen-app.kitchen-console .kitchen-status-tabs .kitchen-status-label{font-size:11px}.kitchen-app.kitchen-console .kitchen-status-tabs .kitchen-status-count{font-size:20px;width:28px;height:28px}}
+@media(prefers-reduced-motion:reduce){.kitchen-app.kitchen-console .kitchen-status-tabs button{transition:none}}
+@supports not (backdrop-filter:blur(1px)){.kitchen-app.kitchen-console .kitchen-status-tabs{background:#edf0f4}}
