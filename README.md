@@ -104,6 +104,8 @@ Assigned workout plans and every assessment field are protected from member jour
 
 ## Kitchen workspace, menu and meal orders
 
+Helpdesk approvals run at **http://localhost:3000/kitchen-dashboard**; preparation remains at **http://localhost:3000/kitchen** (or the separate Kitchen proxy below). New member orders wait in Pending. The helpdesk reviews meal choices, pickup dates and preparation/allergy notes, then approves the order to send it to Kitchen or declines with a reason visible to the member. Pending orders are excluded from Kitchen’s server responses, and Kitchen cannot start them by calling the update API directly. Decisions are saved with helpdesk audit events and concurrent-update checks. Older unstarted orders also require helpdesk approval; work already in preparation or completed remains compatible. Local preview offers **Load sample orders** in the helpdesk dashboard; sample decisions stay separate from live orders.
+
 Keep the main app running on port 3000, then run `npm run dev:kitchen`. Kitchen listens on `0.0.0.0:3002`: open `http://localhost:3002` or the LAN address printed by the script. This is a separate address/port on the same computer. `KITCHEN_PORT` changes the port; `FORM_APP_URL` selects the main server. `npm run start:kitchen` serves the same proxy against a running production Form server.
 
 - **Trainer assignment:** My members → select member → Food → Nutrition plan → Assign/Edit nutrition plan → set Service from / Service until → Choose from kitchen for a meal slot → select the dish/options → Use for [slot] → Save nutrition plan.
@@ -111,8 +113,10 @@ Keep the main app running on port 3000, then run `npm run dev:kitchen`. Kitchen 
 - **Member assigned meals:** Food → Assigned meals → choose an approved dish → Order → pickup day, portions and optional preparation notes → Confirm order.
 - **Member menu:** Food → Browse kitchen menu → choose/customise a published dish → pickup day → Review order → Place order.
 - **Member tracking:** Menu → Kitchen orders (also linked from both meal entry screens). Live and History are the single order-tracking destination. Load older orders retrieves additional history pages.
-- **Kitchen:** port 3002 → Orders → start preparation with a 1–180 minute estimate → Ready → Collected. Staff may revise estimates or mark a Placed/Preparing order Unavailable with a required reason. History → Load older orders exposes older pages.
-- **Kitchen catalogue:** Menu → Add/Edit menu item, customisation groups and availability. Catalogue editing is available in the Kitchen workspace; trainer/member screens remain read-only.
+- **Kitchen:** port 3002 → Orders → start preparation with a 1–180 minute estimate → Ready → Collected. Kitchen staff may revise preparation estimates; helpdesk handles unavailability with a required reason. History → Load older orders exposes older pages.
+- **Inventory:** Kitchen dashboard → Inventory → Add ingredient. Record unit, opening stock, minimum level, supplier and optional nearest expiry. Restock/Manage → Restock, Use, Waste or Stock count → quantity and reason → Save stock change. Manage also exposes ingredient details, zero-stock archival/restoration and paginated stock history. Kitchen → Inventory is read-only. Preview offers Load sample stock. Quantities are manually maintained; orders do not automatically deduct ingredients or alter meal availability.
+- **Helpdesk catalogue:** Kitchen dashboard → Menu → Add/Edit menu item, customisation groups and availability. Kitchen → Menu is read-only, alongside trainer/member catalogue views.
+- **Cannot prepare:** Kitchen dashboard → Orders → Approved/All → View details → Cannot prepare → enter the reason → Mark unavailable. Available for approved Placed/Preparing orders; members and Kitchen see the saved reason.
 
 Written meal guidance stays visible but is never orderable unless linked to a published Kitchen dish. Each trainer selection saves a stable recipe version and description; changing the recipe requires trainer re-selection before ordering. Availability is checked separately. Existing assignments without recipe review or service dates remain readable and require an explicit trainer update before ordering. Orders must have a valid pickup day, and assigned orders must fall within the plan's service dates. Preparation cannot start before the service day.
 

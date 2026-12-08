@@ -177,3 +177,17 @@ body:has([data-owner-workspace]) .workflow-loading{background:radial-gradient(el
 [data-owner-workspace] .owner-member-more select{appearance:none;font:500 13px/1.4 var(--font-urbanist),sans-serif;min-height:44px;max-width:200px;padding:10px 32px 10px 16px;border:1px solid #fff;background-color:#ffffff65;color:#40566c;border-radius:999px}
 [data-owner-workspace] .owner-member-more select[aria-current=page]{background-color:#fff;box-shadow:inset 0 1px 2px #fff}
 [data-owner-workspace] .owner-member-more select:focus-visible{outline:2px solid #40566c;outline-offset:2px}
+
+/* Human-readable Kitchen customisation groups, without internal record fields. */
+.owner-connected-kitchen .owner-menu-options{display:grid;gap:12px;margin:16px 0}
+.owner-connected-kitchen .owner-menu-option{min-width:0;padding:8px 12px;border:1px solid #fff;border-radius:16px;background:#ffffff45}
+.owner-connected-kitchen .owner-menu-option>summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none;color:#40566c;font-size:14px}
+.owner-connected-kitchen .owner-menu-option>summary::-webkit-details-marker{display:none}
+.owner-connected-kitchen .owner-menu-option>summary>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.owner-connected-kitchen .owner-menu-option>summary>.workflow-badge{flex-shrink:0;font-size:11px}
+.owner-connected-kitchen .owner-menu-option>summary>svg{flex-shrink:0;transition:rotate 160ms ease}
+.owner-connected-kitchen .owner-menu-option[open]>summary>svg{rotate:180deg}
+.owner-connected-kitchen .owner-menu-option>summary:focus-visible{outline:2px solid #40566c;outline-offset:2px;border-radius:8px}
+.owner-connected-kitchen .owner-menu-choice-pills{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0}
+.owner-connected-kitchen .owner-menu-choice-pills>span{max-width:100%;overflow-wrap:anywhere;padding:7px 12px;border:1px solid #fff;border-radius:999px;background:#ffffff65;color:#40566c;font-size:13px;line-height:1.4}
+@media(prefers-reduced-motion:reduce){.owner-connected-kitchen .owner-menu-option>summary>svg{transition:none}}

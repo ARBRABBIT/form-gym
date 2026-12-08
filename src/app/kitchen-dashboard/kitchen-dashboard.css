@@ -1,0 +1,94 @@
+/* Helpdesk approval desk: Form's Kitchen palette and frosted materials. */
+.helpdesk-app{max-width:1520px;color:#40566c;padding:28px 40px 48px}
+.helpdesk-header,.helpdesk-brand,.helpdesk-kitchen-link{display:flex;align-items:center;gap:16px}
+.helpdesk-header{justify-content:space-between;margin-bottom:28px;min-height:48px}
+.helpdesk-brand{color:#40566c;text-decoration:none;font-size:16px}
+.helpdesk-brand>span+span{border-left:1px solid #40566c30;padding-left:16px}
+.helpdesk-brand .kitchen-wordmark{font-size:38px}
+.helpdesk-kitchen-link{gap:8px;border:1px solid #fff;border-radius:999px;background:#ffffff80;box-shadow:inset 0 1px 4px #fff;padding:12px 20px;color:#40566c;text-decoration:none;font-size:14px;min-height:44px}
+.helpdesk-hero{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;padding:32px 40px;border:1px solid #fff;border-radius:32px;color:white;background:radial-gradient(ellipse 70% 110% at 48% 65%,#240a24,transparent 84%),radial-gradient(ellipse 100% 70% at 3% 0%,#c33583,transparent 88%),radial-gradient(ellipse 75% 100% at 100% 100%,#cb0b66,transparent 90%),#790846;box-shadow:inset 0 0 8px 3px #ffffffeb,inset 0 0 24px 8px #ffffff85,inset 0 0 40px 12px #ffffff38}
+.helpdesk-hero h1{font:500 clamp(28px,3vw,40px)/1.1 var(--font-urbanist),sans-serif;letter-spacing:-1.4px;color:#fff;margin:16px 0}
+.helpdesk-hero p{margin:0 0 16px;font-size:14px;color:#ffffffdf}
+.helpdesk-eyebrow{font-size:11px;letter-spacing:1.8px;color:#ffffffc0}
+.helpdesk-mode{display:inline-block;font-size:11px;border:1px solid #ffffff70;border-radius:999px;padding:6px 12px;background:#ffffff15}
+.helpdesk-hero-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.helpdesk-hero-counts>div{padding:20px 16px;border:1px solid #ffffff70;background:#ffffff15;border-radius:24px;box-shadow:inset 0 1px 4px #ffffff50;min-width:0}
+.helpdesk-hero-counts span{display:block;font-size:12px;min-height:36px;color:#ffffffdf}
+.helpdesk-hero-counts strong{display:block;color:#fff;font:400 56px/1.1 var(--font-roboto-condensed),sans-serif;font-variant-numeric:tabular-nums}
+.helpdesk-orders{margin-top:32px}
+.helpdesk-section-heading,.helpdesk-utilities{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.helpdesk-section-heading h2{font-size:28px;line-height:1.2;letter-spacing:-.6px;font-weight:500;margin:0}
+.helpdesk-section-heading p{font-size:12px;color:#667c91;margin:8px 0 0}
+.helpdesk-utilities{gap:8px}
+.helpdesk-refresh{display:grid;place-items:center;flex-shrink:0;width:44px;height:44px;border:1px solid #fff;border-radius:50%;background:#ffffff80;color:#40566c;cursor:pointer}
+.helpdesk-toolbar{display:flex;align-items:center;gap:12px;margin:24px 0}
+.helpdesk-tabs{display:flex;padding:4px;border:1px solid #fff;border-radius:999px;background:radial-gradient(ellipse at 0 0,#e0d5eb,transparent 80%),#dcebe7;flex-shrink:0}
+.helpdesk-tabs button{border:0;border-radius:999px;min-height:44px;background:transparent;color:#40566c;padding:10px 20px;font:500 14px var(--font-urbanist),sans-serif;cursor:pointer}
+.helpdesk-tabs button[aria-pressed=true]{background:#fff;box-shadow:0 4px 12px #40566c12}
+.helpdesk-search{display:flex;align-items:center;gap:12px;flex:1;min-width:120px;background:#ffffff80;border:1px solid #fff;border-radius:999px;padding:0 16px;min-height:52px}
+.helpdesk-search input{width:100%;min-width:0;border:0;outline:none;background:none;color:#40566c;font:400 14px var(--font-urbanist),sans-serif;padding:12px 0}
+.helpdesk-search:focus-within{outline:2px solid #40566c;outline-offset:2px}
+.helpdesk-search svg{flex-shrink:0}
+.helpdesk-pickup{position:relative;flex-shrink:0}
+.helpdesk-pickup select{appearance:none;border:1px solid #fff;background:#ffffff80;border-radius:999px;min-height:52px;padding:12px 36px 12px 20px;color:#40566c;font:400 14px var(--font-urbanist),sans-serif}
+.helpdesk-pickup svg{position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none}
+.helpdesk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+.helpdesk-order{min-width:0;border:1px solid #fff;border-radius:28px;background:radial-gradient(ellipse at 8% 0%,#e0d5eb,transparent 80%),radial-gradient(ellipse at 95% 100%,#cde8df,transparent 80%),#e1e8ef;box-shadow:inset 0 0 8px 2px #ffffffeb,inset 0 0 20px 4px #ffffff60;padding:20px}
+.helpdesk-order>header{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:11px;color:#667c91;margin-bottom:20px;flex-wrap:wrap}
+.helpdesk-order .workflow-badge{color:#40566c;background:#ffffff65;border-color:#fff;font-size:11px}
+.helpdesk-meal{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;align-items:center}
+.helpdesk-app .kitchen-meal-visual{width:104px;aspect-ratio:1;background-repeat:no-repeat;background-size:400% 200%}
+.helpdesk-app .kitchen-meal-visual.is-placeholder{display:grid;place-items:center;border:1px solid #fff;border-radius:24px;background:#ffffff50;color:#667c91}
+.helpdesk-meal h3{font:500 22px/1.2 var(--font-urbanist),sans-serif;letter-spacing:-.5px;margin:8px 0;overflow-wrap:anywhere}
+.helpdesk-meal>div>span{font-size:12px;color:#667c91}
+.helpdesk-meal>div>.helpdesk-member{font-size:14px;color:#40566c}
+.helpdesk-order-date{display:grid;gap:8px;margin:20px 0;font-size:12px;color:#667c91}
+.helpdesk-order-date>span{display:flex;gap:8px;align-items:center}
+.helpdesk-order-date svg{flex-shrink:0}
+.helpdesk-prep-note{display:flex;gap:12px;border-top:1px solid #ffffffb0;padding-top:16px;margin:16px 0;min-width:0}
+.helpdesk-prep-note>svg{flex-shrink:0;margin-top:2px}
+.helpdesk-prep-note span{font-size:11px;color:#667c91}
+.helpdesk-prep-note p{font-size:14px;line-height:1.5;margin:6px 0 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.helpdesk-order footer{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.helpdesk-app .helpdesk-order footer .btn{flex:1;white-space:normal;padding:12px 16px;min-width:100px}
+.helpdesk-decision{display:flex;gap:8px;align-items:center;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.helpdesk-empty{padding:48px 24px;text-align:center;color:#667c91}
+.helpdesk-empty h3{color:#40566c;font-size:22px;font-weight:500;margin:16px 0 8px}
+.helpdesk-empty p{font-size:14px;margin:0 0 16px}
+.helpdesk-loading{padding:48px;text-align:center;color:#667c91}
+.helpdesk-notice{display:flex;gap:12px;align-items:center;padding:16px;border:1px solid #fff;border-radius:16px;background:#ffffff80;font-size:14px}
+.helpdesk-notice svg{flex-shrink:0}
+.helpdesk-review{color:#40566c;overflow-wrap:anywhere}
+.helpdesk-review h3{font-size:24px;line-height:1.2;font-weight:500}
+.helpdesk-review p{font-size:14px;line-height:1.5;white-space:pre-wrap}
+.helpdesk-review-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.helpdesk-app button:focus-visible,.helpdesk-app a:focus-visible,.helpdesk-app select:focus-visible{outline:2px solid #40566c;outline-offset:3px}
+.helpdesk-app button:disabled{cursor:not-allowed}
+@media(max-width:1100px){.helpdesk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.helpdesk-toolbar{flex-wrap:wrap}.helpdesk-tabs{flex:1}.helpdesk-search{flex:1}.helpdesk-hero{gap:24px;padding:28px}.helpdesk-hero-counts{gap:8px}.helpdesk-hero-counts>div{padding:16px 12px}}
+@media(max-width:760px){.helpdesk-app{padding:20px 16px 40px}.helpdesk-header{gap:12px;margin-bottom:20px}.helpdesk-brand{font-size:13px;gap:8px}.helpdesk-brand .kitchen-wordmark{font-size:30px}.helpdesk-brand>span+span{padding-left:8px}.helpdesk-kitchen-link{font-size:12px;padding:10px 12px;gap:4px}.helpdesk-hero{grid-template-columns:1fr;padding:24px;gap:24px;border-radius:28px}.helpdesk-hero h1{font-size:32px;margin:12px 0}.helpdesk-hero-counts span{min-height:32px;font-size:11px}.helpdesk-hero-counts strong{font-size:40px}.helpdesk-hero-counts>div{padding:12px;border-radius:20px}.helpdesk-grid{grid-template-columns:1fr}.helpdesk-section-heading{align-items:flex-start;flex-wrap:wrap}.helpdesk-section-heading h2{font-size:26px}.helpdesk-utilities{margin-left:auto}.helpdesk-toolbar{gap:12px}.helpdesk-tabs{width:100%;flex-basis:100%;justify-content:space-between}.helpdesk-tabs button{flex:1;padding:10px 12px;font-size:13px}.helpdesk-search{flex:1;min-width:100px}.helpdesk-pickup select{max-width:140px}.helpdesk-order{padding:20px}.helpdesk-meal{grid-template-columns:96px minmax(0,1fr)}.helpdesk-app .kitchen-meal-visual{width:96px}.helpdesk-meal h3{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.helpdesk-app *{scroll-behavior:auto;animation:none;transition:none}}
+.sheet.helpdesk-sheet{color:#40566c;border:1px solid #fff;border-radius:28px;background:radial-gradient(ellipse at 0 0,#e0d5eb,transparent 85%),radial-gradient(ellipse at 100% 100%,#cde8df,transparent 85%),#e7edf0;box-shadow:inset 0 0 8px 2px #ffffffc0,0 20px 60px #40566c25}
+.sheet.helpdesk-sheet>header{border-color:#ffffffb0}
+.sheet.helpdesk-sheet>header h2{color:#40566c;font:500 26px/1.2 var(--font-urbanist),sans-serif;letter-spacing:-.6px}
+.sheet.helpdesk-sheet .icon-button{background:#ffffff80;color:#40566c;border:1px solid #fff;border-radius:50%}
+.sheet.helpdesk-sheet .field>span{color:#667c91;font-size:13px}
+.sheet.helpdesk-sheet textarea{background:#ffffff65;border:1px solid #fff;border-radius:20px;color:#40566c;font:400 16px/1.5 var(--font-urbanist),sans-serif;min-height:112px;padding:16px}
+.sheet.helpdesk-sheet textarea:focus-visible{outline:2px solid #40566c;outline-offset:2px}
+.sheet.helpdesk-sheet .btn{border-radius:999px;min-height:44px;padding:12px 20px;font:500 14px var(--font-urbanist),sans-serif}
+.sheet.helpdesk-sheet .btn.primary{background:linear-gradient(135deg,#82728f,#416e74);border:1px solid #ffffffb0;color:#fff;box-shadow:inset 0 1px 5px #ffffffb0}
+.sheet.helpdesk-sheet .btn.secondary,.sheet.helpdesk-sheet .btn.ghost{border:1px solid #fff;background:#ffffff65;color:#40566c}
+.sheet.helpdesk-sheet .workflow-badge{color:#667c91;background:#ffffff65;border-color:#fff}
+@media(max-width:760px){.sheet.helpdesk-sheet{border-radius:28px 28px 0 0}.helpdesk-app .helpdesk-order footer .btn.primary{flex:1.2}.helpdesk-app .helpdesk-order footer .btn.secondary{flex:1}}
+.helpdesk-workspace-tabs{display:flex;gap:4px;width:max-content;margin:0 0 24px;padding:4px;border:1px solid #fff;border-radius:999px;background:radial-gradient(ellipse at 0 0,#e0d5eb,transparent 80%),#dcebe7}
+.helpdesk-workspace-tabs button{min-height:44px;padding:10px 24px;border:0;border-radius:999px;font:500 14px var(--font-urbanist),sans-serif;background:transparent;color:#40566c;cursor:pointer}
+.helpdesk-workspace-tabs button[aria-pressed=true]{background:#fff;box-shadow:inset 0 1px 4px #fff,0 4px 12px #40566c12}
+.helpdesk-app .helpdesk-menu-panel.kitchen-app.kitchen-console{padding:0;max-width:none;margin:0}
+.helpdesk-app .helpdesk-menu-panel .kitchen-menu-manager{margin-top:0}
+.helpdesk-stage-hint{margin:-8px 0 20px;color:#667c91;font-size:12px;line-height:1.5}
+@media(max-width:760px){.helpdesk-toolbar.has-stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.helpdesk-toolbar.has-stage .helpdesk-tabs,.helpdesk-toolbar.has-stage .helpdesk-search{grid-column:1/-1}.helpdesk-toolbar.has-stage .helpdesk-pickup{min-width:0}.helpdesk-toolbar.has-stage .helpdesk-pickup select{width:100%;max-width:none;padding-left:16px}}
+.helpdesk-summary{min-width:0}
+.helpdesk-summary-label{display:block;color:#ffffffdf;font-size:12px;margin-bottom:12px}
+.helpdesk-list-title{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.helpdesk-result-count{display:inline-block;color:#667c91;font-size:12px;line-height:1.4;border:1px solid #fff;border-radius:999px;padding:6px 12px;background:#ffffff80}
+.helpdesk-review-context{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.helpdesk-review-context>strong{color:#40566c;font:500 14px/1.4 var(--font-urbanist),sans-serif}

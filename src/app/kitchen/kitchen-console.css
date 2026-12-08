@@ -406,3 +406,7 @@
 @media(max-width:760px){.kitchen-app.kitchen-console .kitchen-status-tabs{border-radius:28px;gap:2px;padding:5px;width:100%}.kitchen-app.kitchen-console .kitchen-status-tabs button{flex-direction:column-reverse;gap:5px;padding:8px 2px;min-height:64px;border-radius:22px}.kitchen-app.kitchen-console .kitchen-status-tabs .kitchen-status-label{font-size:11px}.kitchen-app.kitchen-console .kitchen-status-tabs .kitchen-status-count{font-size:20px;width:28px;height:28px}}
 @media(prefers-reduced-motion:reduce){.kitchen-app.kitchen-console .kitchen-status-tabs button{transition:none}}
 @supports not (backdrop-filter:blur(1px)){.kitchen-app.kitchen-console .kitchen-status-tabs{background:#edf0f4}}
+
+.kitchen-app.kitchen-console .kitchen-workspace-tabs[data-inventory=true]{width:400px}
+.kitchen-app.kitchen-console .kitchen-workspace-tabs[data-inventory=true] button[aria-pressed=true]{flex-grow:3}
+@media(max-width:760px){.kitchen-app.kitchen-console .kitchen-workspace-tabs[data-inventory=true]{width:min(calc(100% - 32px),440px)}}

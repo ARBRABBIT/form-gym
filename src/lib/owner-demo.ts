@@ -59,7 +59,7 @@ export function ownerDemoSnapshot(today=TODAY):OwnerSnapshot{
  });
  const statuses:OrderStatus[]=['Placed','Preparing','Ready','Collected','Collected','Unavailable','Cancelled','Placed','Preparing','Ready','Collected','Preparing'];
  statuses.forEach((status,i)=>{
-  const dish=snapshot.menu[i%snapshot.menu.length],member=snapshot.people.find(p=>p.id===`owner-demo-member-${i}`)!,id=`owner-demo-order-${i}`,createdAt=at(today,`0${7+i%3}:10`),reason=status==='Unavailable'?'Sample: ingredient unavailable.':status==='Cancelled'?'Sample: member cancelled before preparation.':'';
+  const dish=snapshot.menu[i%snapshot.menu.length],member=snapshot.people.find(p=>p.id===`owner-demo-member-${i}`)!,id=`D${(i+1).toString(16).padStart(5,'0')}-owner-demo-order-${i}`,createdAt=at(today,`0${7+i%3}:10`),reason=status==='Unavailable'?'Sample: ingredient unavailable.':status==='Cancelled'?'Sample: member cancelled before preparation.':'';
   const audit:NonNullable<OwnerSnapshot['kitchenEvents']>=[{id:`${id}-placed`,orderId:id,at:createdAt,actorId:member.id,actorName:member.name,actorRole:'member',action:'Placed',fromStatus:null,toStatus:'Placed',reason:''}];
   const transitions:OrderStatus[]=status==='Collected'?['Preparing','Ready','Collected']:status==='Ready'?['Preparing','Ready']:status==='Placed'?[]:[status];
   transitions.forEach((next,j)=>audit.push({id:`${id}-status-${j}`,orderId:id,at:at(today,`10:${String(j*10).padStart(2,'0')}`),actorId:next==='Cancelled'?member.id:'owner-demo-kitchen',actorName:next==='Cancelled'?member.name:'Kitchen team',actorRole:next==='Cancelled'?'member':'kitchen',action:'Status changed',fromStatus:j?transitions[j-1]:'Placed',toStatus:next,reason:next===status?reason:''}));

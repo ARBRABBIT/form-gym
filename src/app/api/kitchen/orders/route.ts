@@ -2,7 +2,7 @@ import {NextRequest,NextResponse} from 'next/server';
 import {randomUUID} from 'node:crypto';
 import {readJournal,throttle,currentAccount,canAccess,accountDb} from '@/lib/accounts';
 import {kitchenActor,kitchenDb,readOrder,previewSession,appendOrderEvent,withOrderAudit} from '@/lib/kitchen-server';
-import {canMoveOrder,orderableMeals,validKitchenPlan,validPreparationMinutes,validServiceDate,type KitchenOrder,type OrderStatus,type KitchenOrderEvent} from '@/lib/kitchen';
+import {canMoveOrder,orderableMeals,validKitchenPlan,validPreparationMinutes,validServiceDate,isKitchenApproved,type KitchenOrder,type OrderStatus,type KitchenOrderEvent} from '@/lib/kitchen';
 import {menuItem} from '@/lib/kitchen-menu-server';
 import {kitchenRecipeVersion,resolveMealChoices,type MealCustomisation} from '@/lib/kitchen-menu';
 import {dateKey} from '@/lib/model';
@@ -23,6 +23,7 @@ export async function GET(request:NextRequest){
  if(!['all','active','history'].includes(view)||!Number.isInteger(limit)||limit<1||limit>100||cursor!==null&&(!/^\d+$/.test(cursor)||!Number.isSafeInteger(Number(cursor))||Number(cursor)<1))return json({error:'Invalid history page.'},400);
  const clauses=['preview=?'],values:(string|number)[]=[Number(actor.preview)];
  if(ownerId!==null){clauses.push('ownerId=?');values.push(ownerId!);}
+ if(actor.staff)clauses.push("((json_extract(payload,'$.approval.state') IS NULL AND json_extract(payload,'$.status')!='Placed') OR json_extract(payload,'$.approval.state')='Approved')");
  if(view==='active')clauses.push("json_extract(payload,'$.status') IN ('Placed','Preparing','Ready')");
  if(view==='history')clauses.push("json_extract(payload,'$.status') IN ('Collected','Cancelled','Unavailable')");
  if(cursor){clauses.push('rowid<?');values.push(Number(cursor));}
@@ -66,7 +67,7 @@ export async function POST(request:NextRequest){
    customizations=choices;meal={...assigned,name:`${assigned.name} · ${item.name}`,description:item.description+(assigned.description!==assigned.kitchenMeal.name&&assigned.description.trim()?`\nCoach guidance: ${assigned.description}`:'')};
   }
   if(!Number.isInteger(body.quantity)||body.quantity<1||body.quantity>10||typeof body.notes!=='string'||body.notes.length>500)return json({error:'Choose 1–10 portions and notes of up to 500 characters.'},400);
-  const now=new Date().toISOString(),order:KitchenOrder={id:randomUUID(),memberName:actor.name,mealId:meal.id,mealName:meal.name,description:meal.description,mealTime:meal.time,quantity:body.quantity,notes:body.notes.trim(),status:'Placed',reason:'',createdAt:now,updatedAt:now,serviceDate,preview:actor.preview,source:body.source==='menu'?'menu':'assigned',customizations};
+  const now=new Date().toISOString(),order:KitchenOrder={id:randomUUID(),memberName:actor.name,mealId:meal.id,mealName:meal.name,description:meal.description,mealTime:meal.time,quantity:body.quantity,notes:body.notes.trim(),status:'Placed',approval:{state:'Pending'},reason:'',createdAt:now,updatedAt:now,serviceDate,preview:actor.preview,source:body.source==='menu'?'menu':'assigned',customizations};
   db.exec('BEGIN IMMEDIATE');try{
    const inserted=db.prepare('INSERT OR IGNORE INTO kitchen_orders VALUES(?,?,?,?,?)').run(order.id,actor.id,Number(actor.preview),body.requestId,JSON.stringify(order));
    if(inserted.changes)appendOrderEvent(actor.id,actor.preview,{id:randomUUID(),orderId:order.id,at:now,actorId:actor.id,actorName:actor.name,actorRole:'member',action:'Placed',fromStatus:null,toStatus:'Placed',reason:''});
@@ -84,6 +85,8 @@ export async function PATCH(request:NextRequest){
   const body=await request.json();if(typeof body.id!=='string')return json({error:'Choose an order.'},400);
   const row=readOrder(body.id);if(!row||Boolean(row.preview)!==actor.preview||!actor.staff&&row.ownerId!==actor.id)return json({error:'Order not found.'},404);
   const order=row.order;
+  if(actor.staff&&body.status==='Unavailable')return json({error:'Only helpdesk can mark an order unavailable.'},403);
+  if(actor.staff&&!isKitchenApproved(order))return json({error:'This order must be approved by helpdesk before the kitchen can change it.'},409);
   if(body.expectedStatus!==order.status||body.expectedUpdatedAt!==order.updatedAt)return json({error:'This order or its estimate changed. Refresh before updating it.',order:withOrderAudit(order)},409);
   if(!actor.staff&&['preparationMinutes','estimatedReadyAt','preparationStartedAt'].some(key=>Object.hasOwn(body,key)))return json({error:'Only kitchen staff can set preparation estimates.'},403);
   const estimateEdit=actor.staff&&order.status==='Preparing'&&body.status==='Preparing'&&body.preparationMinutes!==undefined;

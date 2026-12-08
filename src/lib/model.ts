@@ -466,6 +466,13 @@ export function formatDate(
 ) {
   return new Date(date + "T12:00:00").toLocaleDateString("en-US", options);
 }
+/** Read-only calendar date, independent of the browser timezone. */
+export function shortDateLabel(value?: string, fallback = "Not recorded") {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return fallback;
+  const date = new Date(`${value}T12:00:00Z`);
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== value) return fallback;
+  return date.toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric", timeZone: "UTC"});
+}
 export function monthLabel(month: string) {
   return new Date(month + "-01T12:00:00").toLocaleDateString("en-US", {
     month: "long",

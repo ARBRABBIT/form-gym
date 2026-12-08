@@ -40,6 +40,7 @@ import "./measurement-composer.css";
 import "./workout-session-composer.css";
 import "./selection-controls.css";
 import "./kitchen.css";
+import "./kitchen-inventory.css";
 import "./trainer-exercise-controls.css";
 import "./journey-progress-dial.css";
 import "./assessment-review-brief.css";

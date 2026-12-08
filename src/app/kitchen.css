@@ -195,3 +195,12 @@
 @media(prefers-reduced-motion:reduce){.kitchen-console *{scroll-behavior:auto}}
 
 .kitchen-console .kitchen-ticket-person>span:last-child{min-width:0;overflow-wrap:anywhere}
+
+/* Member Kitchen parity: one heading and the same known sample-food visuals. */
+.kitchen-orders-browser .kitchen-order-tools{justify-content:flex-end}
+.member-kitchen-menu .member-menu-card>header{position:relative;display:block}
+.member-kitchen-menu .member-menu-card>header>.workflow-badge{position:absolute;right:8px;top:8px;background:#ffffffb3;border:1px solid #fff}
+.member-kitchen-menu .member-menu-food{position:relative;display:flex;align-items:center;justify-content:center;height:160px;border:1px solid #fff;border-radius:20px;background:#ffffff30;box-shadow:inset 0 0 8px 2px #ffffffc0}
+.member-kitchen-menu .member-menu-food>.kitchen-meal-visual{width:144px;max-width:100%;aspect-ratio:1;background-repeat:no-repeat;background-size:400% 200%}
+.member-kitchen-menu .member-menu-food>.kitchen-meal-visual.is-placeholder{display:grid;place-items:center;width:84px;border:1px solid #fff;border-radius:50%;background:#ffffff50;color:#667c91;box-shadow:inset 0 1px 6px #fff}
+.member-kitchen-menu .member-menu-food>small{position:absolute;right:8px;bottom:8px;font-size:9px;line-height:1.3;padding:4px 8px;border:1px solid #fff;border-radius:999px;background:#ffffff80;color:#667c91}
